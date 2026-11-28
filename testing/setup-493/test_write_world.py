@@ -3031,7 +3031,7 @@ class Check(unittest.TestCase):
         """The team packs' Charter says who the keeper's AI is by its seat, and that the keeper or the
         keeper's AI does the changes, never "their AI"; the report skill tells the human the same; the
         set-up skill's question 4 seats the keeper's own AI on a co-builder's seat, step 3 says what a
-        contributor's seat costs (no AI completes the reports), and step 3 takes the filled text from
+        contributor's seat costs (no AI makes the changes or completes the reports), and step 3 takes the filled text from
         `--check` on the plan and the folder the run will use."""
         packs = self.SKILL_DIR / "packs"
         for pack in TEAM_PACKS:
@@ -3054,8 +3054,9 @@ class Check(unittest.TestCase):
         self.assertIn("python scripts/write_world.py PLAN OUT --check", step3)
         self.assertIn("When the user picks contributor for the keeper's own AI, the plan says, beside that seat, that "
                       "this AI hands in reports like every member's AI and that only an AI on a co-builder's seat whose "
-                      "human holds the Title Keeper completes reports, so until one sits there they stay handed in "
-                      "unless the keeper completes them by hand; the user can still pick co-builder.", step3)
+                      "human holds the Title Keeper completes reports, so until one sits there the changes the reports "
+                      "call for stay unmade and the reports stay handed in, unless the keeper does that work by hand; "
+                      "the user can still pick co-builder.", step3)
         self.assertNotIn("completes the reports themselves", setup)
         self.assertIn("Never change the pack's sentences at set-up, and never edit what the writer wrote, before the "
                       "upload or after it", step3)
