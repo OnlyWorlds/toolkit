@@ -3030,8 +3030,9 @@ class Check(unittest.TestCase):
     def test_24e_the_keeper_or_the_keepers_ai(self):
         """The team packs' Charter says who the keeper's AI is by its seat, and that the keeper or the
         keeper's AI does the changes, never "their AI"; the report skill tells the human the same; the
-        set-up skill's question 4 seats the keeper's own AI on a co-builder's seat, and step 3 takes the
-        filled text from `--check` on the plan and the folder the run will use."""
+        set-up skill's question 4 seats the keeper's own AI on a co-builder's seat, step 3 says what a
+        contributor's seat costs (no AI completes the reports), and step 3 takes the filled text from
+        `--check` on the plan and the folder the run will use."""
         packs = self.SKILL_DIR / "packs"
         for pack in TEAM_PACKS:
             with self.subTest(pack=pack):
@@ -3051,9 +3052,11 @@ class Check(unittest.TestCase):
         self.assertIn("co-builder", q4)
         step3 = next(ln for ln in setup.split("\n") if ln.startswith("3. **Show the plan"))
         self.assertIn("python scripts/write_world.py PLAN OUT --check", step3)
-        self.assertIn("When the user picks contributor for the keeper's own AI, the plan says that this AI hands in "
-                      "reports like every member's AI, and that the keeper makes the changes the reports call for and "
-                      "completes the reports themselves.", step3)
+        self.assertIn("When the user picks contributor for the keeper's own AI, the plan says, beside that seat, that "
+                      "this AI hands in reports like every member's AI and that only an AI on a co-builder's seat whose "
+                      "human holds the Title Keeper completes reports, so until one sits there they stay handed in "
+                      "unless the keeper completes them by hand; the user can still pick co-builder.", step3)
+        self.assertNotIn("completes the reports themselves", setup)
         self.assertIn("Never change the pack's sentences at set-up, and never edit what the writer wrote, before the "
                       "upload or after it", step3)
 
