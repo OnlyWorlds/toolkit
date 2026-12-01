@@ -215,18 +215,20 @@ def writers_key(k, charter=False):
     return isinstance(k, str) and (k in WRITERS_KEYS or k.startswith("x_charter_") or (charter and k in CHARTER_KEYS))
 
 
-def set_by_writer(where, k, row_type=None):
-    """The refusal of a plan that sets one of the writer's keys, true of that key: `type` is no key of a
-    body at all, `x_seat` comes from a row's "seat", and the rest the writer sets itself. `row_type` is
-    the row's "type"; None for the charter."""
-    if k == "type":
-        whose = f"its row's own \"type\" ({row_type!r})" if row_type is not None else "law, the Charter's"
-        return f"{where}.type: an element's file holds no type, since its type is {whose}; leave type out"
-    if k == "x_seat":
-        return (f"{where}.x_seat: a plan's x_seat is not written, since the writer writes it from a Character "
-                f"row's \"seat\"; give that row \"seat\": {{\"role\": ...}} and leave x_seat out")
-    return (f"{where}.{k}: the writer sets {k} itself, so a plan's {k} is not written; leave {k} out"
-            + (" (a field that names another element's id takes {{id:<its key>}})" if k == "id" else ""))
+# A hint after the refusal, only where its fact holds: (row or charter, fields or links, key) -> hint.
+SEAT_HINT = 'a seat is given on a Character row as "seat": {"role": ...}'
+TYPE_HINT = 'a row\'s type is its own "type"'
+HINTS = {("row", "fields", "id"): "a field that names another element's id takes {{id:<its key>}}",
+         ("row", "fields", "type"): TYPE_HINT, ("row", "links", "type"): TYPE_HINT,
+         ("row", "fields", "x_seat"): SEAT_HINT, ("row", "links", "x_seat"): SEAT_HINT,
+         ("charter", "links", "x_checks_rules"): "the charter's rules go in charter.x_checks_rules"}
+
+
+def set_by_writer(where, part, k):
+    """The refusal of a plan that sets one of the writer's keys: `where` names a row, or is "charter";
+    `part` is fields or links. One sentence for every key; a hint only where HINTS holds one."""
+    hint = HINTS.get(("charter" if where == "charter" else "row", part, k))
+    return f"{where}, {part}.{k}: a plan does not set {k}; leave it out" + (f" ({hint})" if hint else "")
 
 
 def uuid7():
@@ -750,11 +752,11 @@ def write_world(argv, state):
         for part in ("fields", "links"):  # a plan sets no key the writer sets itself on that element
             for k in (e[part] if isinstance(e.get(part), dict) else {}):
                 if writers_key(k):
-                    problems.append(set_by_writer(f"plan element {e.get('key')!r}, {part}", k, e.get("type")))
+                    problems.append(set_by_writer(f"plan element {e.get('key')!r}", part, k))
     charter_links = plan.get("charter", {}).get("links") if isinstance(plan.get("charter"), dict) else None
     for k in (charter_links if isinstance(charter_links, dict) else {}):
         if writers_key(k, charter=True):
-            problems.append(set_by_writer("charter, links", k))
+            problems.append(set_by_writer("charter", "links", k))
     keys = [e.get("key") for e in plan["elements"]]
     for k in dict.fromkeys(k for k in keys if keys.count(k) > 1):  # a key is one element's one id
         types = ", ".join(str(e.get("type")) for e in plan["elements"] if e.get("key") == k)

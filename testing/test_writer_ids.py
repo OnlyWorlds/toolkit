@@ -18,8 +18,8 @@ eight characters.
   When this test fails, an id the writer did not make has reached a file name. Then the writer
   rules of folder spec 3.2 for handed ids must be built before the folder's 0.3.26 stamp stands.
 - test_a_tail_collision_is_named_by_the_spec: uuid7 replaced by a maker whose ids all end in the
-  same eight characters, made counting down, counting up, or neither (2, 0, 1); two or three
-  Objects named Twin. The spec (3.2, the writer collision rule): fall back to the full id, "with an
+  same eight characters; two Objects named Twin made counting down and up, and three in all six
+  orders. The spec (3.2, the writer collision rule): fall back to the full id, "with an
   id-ascending tie-break, compared by code point", the full id taking the tail's place after the
   name (Atlas's elementFilenameFullId). So the Twin with the smallest id keeps twin--<tail>.json, whichever row
   it is, and each other Twin is written twin--<its full id>.json. In each case every id the maker
@@ -30,8 +30,9 @@ eight characters.
   A row's fields.id or links.id would put an id in the file that its name and every link to it do
   not carry; links.x_charter_of would mark an element that is no reading aid; fields.type would
   make the body declare another type than its folder; the charter's links.id or links.name would
-  overwrite what the writer gave the Charter. Each run is refused, names the row (or the charter)
-  and the key, and writes nothing.
+  overwrite what the writer gave the Charter. Each run is refused in one sentence, "a plan does not
+  set <key>; leave it out", naming the row (or the charter) and the key, with a hint only where its
+  fact holds (each case says which), and writes nothing.
 
 OW_WRITE_WORLD points at another copy of write_world.py (an older one, to show this test is red on
 it); simple_fold.py must sit beside it.
@@ -41,6 +42,7 @@ Runs under pytest, or alone:
 
 Python 3, stdlib only.
 """
+import itertools
 import json
 import os
 import re
@@ -117,12 +119,11 @@ def test_a_tail_collision_is_named_by_the_spec():
     base = json.loads(PLAN.read_text(encoding="utf-8"))
     wrong = []
     rows_before = len(base["elements"])
-    # The Twins' ids by the order they are made in: down, up, and neither (made 2, 0, 1: the smallest
-    # is neither the first nor the last made). The plan's other rows count up before them, the world's,
-    # the Charter's and the skills' after them.
-    for case, order in (("two, counting down", (1, 0)), ("two, counting up", (0, 1)),
-                        ("three, counting down", (2, 1, 0)), ("three, counting up", (0, 1, 2)),
-                        ("three, made 2, 0, 1", (2, 0, 1))):
+    # The Twins' ids by the order they are made in: two, down and up; three, in all six orders, so no
+    # writer that compares a new Twin with the wrong id passes. The plan's other rows count up before
+    # them, the world's, the Charter's and the skills' after them.
+    orders = [(1, 0), (0, 1)] + list(itertools.permutations((0, 1, 2)))
+    for case, order in ((f"made {', '.join(map(str, o))}", o) for o in orders):
         rows = len(order)
         numbers = ([0x8000 + n for n in range(rows_before)] + [0x9000 + n for n in order]
                    + [0xa000 + n for n in range(20)])
@@ -167,23 +168,20 @@ def test_a_key_given_twice_is_refused():
 def test_a_key_the_writer_sets_is_refused():
     base = json.loads(PLAN.read_text(encoding="utf-8"))
     odd = {"key": "odd", "type": "object", "fields": {"name": "Odd"}}
-    # (case, where the plan sets it, the key, its value, the refusal's ending after "<where>.<key>: ").
-    sets = "the writer sets {k} itself, so a plan's {k} is not written; leave {k} out"
-    cases = (("a row's fields.id", "fields", "id", "../x", sets.format(k="id")
-              + " (a field that names another element's id takes {{id:<its key>}})"),
-             ("a row's links.id", "links", "id", "host", sets.format(k="id")
-              + " (a field that names another element's id takes {{id:<its key>}})"),
-             ("a row's links.x_charter_of", "links", "x_charter_of", "host", sets.format(k="x_charter_of")),
-             ("a row's fields.type", "fields", "type", "location",
-              "an element's file holds no type, since its type is its row's own \"type\" ('object'); leave type out"),
-             ("a row's fields.x_seat", "fields", "x_seat", {"role": "guest"},
-              "a plan's x_seat is not written, since the writer writes it from a Character row's \"seat\"; give "
-              "that row \"seat\": {\"role\": ...} and leave x_seat out"),
-             ("the charter's links.id", "charter", "id", "host", sets.format(k="id")
-              + " (a field that names another element's id takes {{id:<its key>}})"),
-             ("the charter's links.name", "charter", "name", "host", sets.format(k="name")))
+    # (where the plan sets it, the key, its value, the hint after the one sentence, or None): a hint
+    # stands only where its fact holds.
+    id_hint = "a field that names another element's id takes {{id:<its key>}}"
+    type_hint = 'a row\'s type is its own "type"'
+    seat_hint = 'a seat is given on a Character row as "seat": {"role": ...}'
+    cases = (("fields", "id", "../x", id_hint), ("links", "id", "host", None),
+             ("links", "x_charter_of", "host", None), ("fields", "type", "location", type_hint),
+             ("links", "type", "host", type_hint), ("fields", "x_seat", {"role": "guest"}, seat_hint),
+             ("links", "x_seat", "host", seat_hint), ("charter", "id", "host", None),
+             ("charter", "name", "host", None), ("charter", "type", "host", None),
+             ("charter", "x_seat", "host", None),
+             ("charter", "x_checks_rules", "host", "the charter's rules go in charter.x_checks_rules"))
     wrong = []
-    for case, part, key, value, ending in cases:
+    for part, key, value, hint in cases:
         plan = json.loads(json.dumps(base))
         if part == "charter":
             plan["charter"].setdefault("links", {})[key] = value
@@ -193,11 +191,12 @@ def test_a_key_the_writer_sets_is_refused():
             row.setdefault(part, {})[key] = value
             plan["elements"].append(row)
             where = f"plan element 'odd', {part}"
-        line = f"REFUSED {where}.{key}: {ending}"
+        case = f"{where}.{key}"
+        line = f"REFUSED {where}.{key}: a plan does not set {key}; leave it out" + (f" ({hint})" if hint else "")
         with tempfile.TemporaryDirectory() as tmp:
             world, _, out = write(tmp, plan, code=None)
             wrote = world.exists() and any(world.iterdir())
-        if line not in out or wrote:
+        if line not in out.splitlines() or wrote:
             wrong.append(f"{case}: {'files were written; ' if wrote else ''}the run printed {out.strip()[-300:]!r}")
     assert not wrong, "\n".join(wrong)
 
