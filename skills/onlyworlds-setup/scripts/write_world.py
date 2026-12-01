@@ -15,7 +15,9 @@ The model fills the plan from the interview; this script does the counting: it m
 fills every placeholder, writes each file by the folder format's writer rules, checks the sizes,
 and writes the harness copies of the world skill. It refuses, and writes nothing, when OUT_FOLDER
 already holds files, a `{{` is left after filling (it names the file and the line), a link names
-no element, the charter is over its budget, a plan value it puts on a line of a text holds a line
+no element, a key is given to two rows (each key is one element's one id), a plan sets a key the
+writer sets itself on that element (WRITERS_KEYS, under a row's fields or links or the charter's
+links, and on the charter also CHARTER_KEYS; it names the row and the key), the charter is over its budget, a plan value it puts on a line of a text holds a line
 break or a control character (it names the key), a string value under a plan row's fields has the toolkit's old
 Source line as its first line (`Source: ... · as of YYYY-MM-DD`, the form a plan saved before 5.11.0
 holds, read after the placeholders are filled, so `{{today}}` for the date, or a placeholder that fills
@@ -80,7 +82,7 @@ the Charter, and every element whose type and supertype, trimmed and case-folded
 defines, are `law`/`Charter`, `construct`/`Guide` or `construct`/`Domain`. Its value is the id of the
 world the element is in: the folder's minted id for a folder world, the server's (`online.world_id`)
 for an online one, whose elements live in the server world. Without the mark a reader treats the three
-as lore. The key is the writer's: a plan that sets any `x_charter_` field itself is refused, and so is
+as lore. The key is the writer's: a plan that sets any `x_charter_` key itself is refused, and so is
 a plan row whose pair is `law`/`Charter`, since the pack's charter is the world's one Charter.
 
 A seat (question 4) is a Character row's "seat": its role (owner, co_builder, contributor, guest)
@@ -159,6 +161,13 @@ EXTRA_SKILLS = (("design", "design skill", "How an agent talks a design through 
 IF = re.compile(r"^<!-- if (folder|online) -->$")
 END = "<!-- end -->"
 NAMED = 8
+# The keys the writer sets on an element itself, which a plan sets on no element, under fields or links:
+# `id` (every row's and the Charter's), `x_seat` (a seat's), `x_charter_of` and any other `x_charter_`
+# key (a reading aid's mark), `x_checks_rules` (the Charter's checks slot) and `type` (the element's
+# folder, which a body's `type` would contradict). The Charter's links also never set the four keys the
+# writer gives the Charter before its links: its name, supertype, description and date.
+WRITERS_KEYS = ("id", "type", "x_seat", "x_checks_rules")
+CHARTER_KEYS = ("name", "supertype", "description", "date")
 ROLES = {"owner": "owner", "co_builder": "co-builder", "contributor": "contributor", "guest": "guest"}
 RANK = {"owner": 3, "co_builder": 2, "contributor": 1, "guest": 0}
 # The charter profile's three reading-aid pairs, folded; trimmed by Unicode's White_Space set, as the
@@ -199,6 +208,14 @@ PROPOSER = {"folder": "your Character's id", "online": "your membership id"}
 GITATTRIBUTES = ("* text=auto eol=lf\n*.png binary\n*.jpg binary\n*.jpeg binary\n*.gif binary\n"
                  "*.webp binary\n*.pdf binary\n*.zip binary\n*.owworld binary\n")
 GITIGNORE = ".*/\n!.agents/\n!.claude/\n.env\n.env.*\n"
+
+
+def writers_key(k, charter=False):
+    return isinstance(k, str) and (k in WRITERS_KEYS or k.startswith("x_charter_") or (charter and k in CHARTER_KEYS))
+
+
+def set_by_writer(where, k):
+    return f"{where}.{k}: the writer sets {k} on this element itself, so a plan's {k} is not written; leave {k} out"
 
 
 def uuid7():
@@ -719,10 +736,15 @@ def write_world(argv, state):
         if e.get("type") not in TYPES:
             problems.append(f"plan element {e.get('key')!r}, type {e.get('type')!r}: one of the 22 element "
                             f"types, lowercase ({', '.join(TYPES)})")
-        if isinstance(e.get("fields"), dict) and "id" in e["fields"]:  # one id, made here, in the name and the file
-            problems.append(f"plan element {e.get('key')!r}, fields: an id is not taken from a plan, since the "
-                            f"writer makes every element's id; leave id out of the row's fields")
-    keys = [e.get("key") for e in plan["elements"]]
+        for part in ("fields", "links"):  # a plan sets no key the writer sets itself on that element
+            for k in (e[part] if isinstance(e.get(part), dict) else {}):
+                if writers_key(k):
+                    problems.append(set_by_writer(f"plan element {e.get('key')!r}, {part}", k))
+    charter_links = plan.get("charter", {}).get("links") if isinstance(plan.get("charter"), dict) else None
+    for k in (charter_links if isinstance(charter_links, dict) else {}):
+        if writers_key(k, charter=True):
+            problems.append(set_by_writer("charter, links", k))
+    keys =[e.get("key") for e in plan["elements"]]
     for k in dict.fromkeys(k for k in keys if keys.count(k) > 1):  # a key is one element's one id
         types = ", ".join(str(e.get("type")) for e in plan["elements"] if e.get("key") == k)
         problems.append(f"plan element {k!r}: the key is given to {keys.count(k)} rows ({types}), which could "
@@ -880,10 +902,6 @@ def write_world(argv, state):
     def fields_of(raw, where):
         body = {}
         for k, v in raw.items():
-            if k.startswith("x_charter_"):  # the reading-aid mark is the writer's, by the pair
-                problems.append(f"{where}, {k}: the writer sets x_charter_of on a reading aid itself; "
-                                f"a plan never names an x_charter_ key")
-                continue
             if isinstance(v, str):
                 v = fill(v, f"{where}, {k}")  # fill first: "day:{{today}}" is a date once filled
                 m = DAY.match(v)

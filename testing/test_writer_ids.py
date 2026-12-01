@@ -18,16 +18,20 @@ eight characters.
   When this test fails, an id the writer did not make has reached a file name. Then the writer
   rules of folder spec 3.2 for handed ids must be built before the folder's 0.3.26 stamp stands.
 - test_a_tail_collision_is_named_by_the_spec: uuid7 replaced by a maker whose ids all end in the
-  same eight characters, each made smaller than the one before; two Objects named Twin. The spec
+  same eight characters, counting down or counting up; two or three Objects named Twin. The spec
   (3.2, the writer collision rule): fall back to the full id, "with an id-ascending tie-break,
   compared by code point", the full id taking the tail's place after the name (Atlas's
-  elementFilenameFullId). So the later row, whose id is smaller, keeps twin--<tail>.json, and the
-  first row is written twin--<its full id>.json.
+  elementFilenameFullId). So the Twin with the smallest id keeps twin--<tail>.json, whichever row
+  it is, and each other Twin is written twin--<its full id>.json. In each case every id the maker
+  made but the world's is in exactly one element file, so no Twin is written over another.
 - test_a_key_given_twice_is_refused: two Object rows with one key would be written under one id,
   two files for one element; the run is refused, names the key, and writes nothing.
-- test_an_id_in_a_rows_fields_is_refused: a row's fields holding id would write an id in the file
-  that its name and every link to it do not carry; the run is refused, names the row, and writes
-  nothing.
+- test_a_key_the_writer_sets_is_refused: a plan sets no key the writer sets itself on that element.
+  A row's fields.id or links.id would put an id in the file that its name and every link to it do
+  not carry; links.x_charter_of would mark an element that is no reading aid; fields.type would
+  make the body declare another type than its folder; the charter's links.id or links.name would
+  overwrite what the writer gave the Charter. Each run is refused, names the row (or the charter)
+  and the key, and writes nothing.
 
 OW_WRITE_WORLD points at another copy of write_world.py (an older one, to show this test is red on
 it); simple_fold.py must sit beside it.
@@ -52,30 +56,35 @@ WRITE_WORLD = Path(os.environ.get("OW_WRITE_WORLD")
                    or ROOT / "skills" / "onlyworlds-setup" / "scripts" / "write_world.py")
 PLAN = HERE / "setup-493" / "plans" / "workshop.json"
 UUID7 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
-# The writer run with its id maker replaced: ids that share their last eight, each smaller than the last.
+# The writer run with its id maker replaced: ids that share their last eight, counting by STEP from
+# 0x8000; every id made is written to LOG, one a line.  python -c FORCED WRITE_WORLD STEP LOG PLAN OUT
 FORCED = """
-import importlib.util, sys
-path = sys.argv[1]
-sys.path.insert(0, str(__import__("pathlib").Path(path).parent))
+import importlib.util, pathlib, sys
+path, step, log = sys.argv[1], int(sys.argv[2]), pathlib.Path(sys.argv[3])
+sys.path.insert(0, str(pathlib.Path(path).parent))
 spec = importlib.util.spec_from_file_location("write_world", path)
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
-made = iter(range(0xffff, 0, -1))
-mod.uuid7 = lambda: f"0695db83-0000-7000-8000-{next(made):04x}0000ab0e"
-sys.exit(mod.main(sys.argv[2:]))
+made, given = iter(range(0x8000, 0x8000 + 1000 * step, step)), []
+def uuid7():
+    given.append(f"0695db83-0000-7000-8000-{next(made):04x}0000ab0e")
+    log.write_text(" ".join(given), encoding="utf-8")
+    return given[-1]
+mod.uuid7 = uuid7
+sys.exit(mod.main(sys.argv[4:]))
 """
 
 
 def write(tmp, plan, prefix=None, code=0):
     """(world folder, plan text, what the run printed) for a plan written into the empty folder tmp;
-    the run's exit is `code`."""
+    the run's exit is `code` (None: any). `prefix` stands in for the writer's path (python -c FORCED ...)."""
     tmp = Path(tmp)
     plan = dict(plan, copies="none", agents_md=False)
     plan_path = tmp / "plan.json"
     plan_path.write_text(json.dumps(plan, indent=1), encoding="utf-8")
-    run = (prefix or []) + [str(WRITE_WORLD), str(plan_path), str(tmp / "world")]
+    run = (prefix or [str(WRITE_WORLD)]) + [str(plan_path), str(tmp / "world")]
     r = subprocess.run([sys.executable] + run, capture_output=True, text=True, encoding="utf-8")
-    assert r.returncode == code, r.stdout + r.stderr
+    assert code is None or r.returncode == code, r.stdout + r.stderr
     return tmp / "world", plan_path.read_text(encoding="utf-8"), r.stdout + r.stderr
 
 
@@ -104,19 +113,28 @@ def test_every_id_in_a_file_name_is_one_the_writer_made():
 
 
 def test_a_tail_collision_is_named_by_the_spec():
-    plan = json.loads(PLAN.read_text(encoding="utf-8"))
-    plan["elements"] = plan["elements"] + [
-        {"key": "twin-a", "type": "object", "fields": {"name": "Twin", "description": "Made first."}},
-        {"key": "twin-b", "type": "object", "fields": {"name": "Twin", "description": "Made second."}}]
-    with tempfile.TemporaryDirectory() as tmp:
-        world, _, _ = write(tmp, plan, ["-c", FORCED])
-        twins = {body["description"]: (p.name, body["id"]) for p, body in element_files(world)
-                 if body.get("name") == "Twin"}
-    (a_name, a_id), (b_name, b_id) = twins["Made first."], twins["Made second."]
-    assert b_id < a_id and a_id[-8:] == b_id[-8:], (a_id, b_id)
-    assert b_name == f"twin--{b_id[-8:]}.json", b_name
-    assert a_name == f"twin--{a_id}.json", a_name
-
+    base = json.loads(PLAN.read_text(encoding="utf-8"))
+    wrong = []
+    for case, rows, step in (("two, counting down", 2, -1), ("two, counting up", 2, 1),
+                             ("three, counting down", 3, -1), ("three, counting up", 3, 1)):
+        plan = dict(base, elements=base["elements"] + [
+            {"key": f"twin-{n}", "type": "object", "fields": {"name": "Twin", "description": f"Row {n}."}}
+            for n in range(rows)])
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "made.txt"
+            world, _, _ = write(tmp, plan, ["-c", FORCED, str(WRITE_WORLD), str(step), str(log)])
+            files = [(p.name, body["id"], body.get("name")) for p, body in element_files(world)]
+            made = log.read_text(encoding="utf-8").split()
+            world_id = json.loads((world / "world.json").read_text(encoding="utf-8"))["id"]
+        if sorted(i for _, i, _ in files) != sorted(i for i in made if i != world_id):
+            wrong.append(f"{case}: {len(files)} element files for {len(made) - 1} ids made but the world's; "
+                         f"each id made belongs in exactly one file")
+        twins = sorted((i, name) for name, i, n in files if n == "Twin")
+        want = [(i, f"twin--{i[-8:]}.json" if k == 0 else f"twin--{i}.json") for k, (i, _) in enumerate(twins)]
+        if len(twins) != rows or twins != want:
+            wrong.append(f"{case}: {len(twins)} of {rows} Twins written, as {[n for _, n in twins]}; for those "
+                         f"ids the spec gives {[n for _, n in want]}")
+    assert not wrong, "\n".join(wrong)
 
 
 def refused(plan):
@@ -137,13 +155,34 @@ def test_a_key_given_twice_is_refused():
             "have an id of their own; give each row its own key") in out, out
 
 
-def test_an_id_in_a_rows_fields_is_refused():
-    plan = json.loads(PLAN.read_text(encoding="utf-8"))
-    plan["elements"] = plan["elements"] + [
-        {"key": "odd", "type": "object", "fields": {"id": "../x", "name": "Odd"}}]
-    out = refused(plan)
-    assert ("REFUSED plan element 'odd', fields: an id is not taken from a plan, since the writer makes every "
-            "element's id; leave id out of the row's fields") in out, out
+def test_a_key_the_writer_sets_is_refused():
+    base = json.loads(PLAN.read_text(encoding="utf-8"))
+    odd = {"key": "odd", "type": "object", "fields": {"name": "Odd"}}
+    # (case, where the plan sets it, the key, its value): each a row's or the charter's.
+    cases = (("a row's fields.id", "fields", "id", "../x"), ("a row's links.id", "links", "id", "host"),
+             ("a row's links.x_charter_of", "links", "x_charter_of", "host"),
+             ("a row's fields.type", "fields", "type", "location"),
+             ("the charter's links.id", "charter", "id", "host"),
+             ("the charter's links.name", "charter", "name", "host"))
+    wrong = []
+    for case, part, key, value in cases:
+        plan = json.loads(json.dumps(base))
+        if part == "charter":
+            plan["charter"].setdefault("links", {})[key] = value
+            where = "charter, links"
+        else:
+            row = json.loads(json.dumps(odd))
+            row.setdefault(part, {})[key] = value
+            plan["elements"].append(row)
+            where = f"plan element 'odd', {part}"
+        line = (f"REFUSED {where}.{key}: the writer sets {key} on this element itself, so a plan's {key} is not "
+                f"written; leave {key} out")
+        with tempfile.TemporaryDirectory() as tmp:
+            world, _, out = write(tmp, plan, code=None)
+            wrote = world.exists() and any(world.iterdir())
+        if line not in out or wrote:
+            wrong.append(f"{case}: {'files were written; ' if wrote else ''}the run printed {out.strip()[-300:]!r}")
+    assert not wrong, "\n".join(wrong)
 
 
 if __name__ == "__main__":
