@@ -139,7 +139,7 @@ TYPES = ("ability", "character", "collective", "construct", "creature", "event",
 LINE_BREAKS = ("\r\n", "\r", "\n")
 SEPARATORS = (chr(0x2028), chr(0x2029))
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-FORMAT_VERSION = "0.3.25"
+FORMAT_VERSION = "0.3.26"
 EPOCH = datetime.date(1970, 1, 1)
 PACKS = Path(__file__).resolve().parent.parent / "packs"
 PH = re.compile(r"\{\{([a-z_]+(?::[A-Za-z0-9_-]+)?)\}\}")
@@ -969,7 +969,7 @@ def write_world(argv, state):
              "utility": utility + " Copy the description, whole, to where your harness reads skills, as SKILL.md."})
 
     counts = {"law": 1, "object": 1 + len(extras)}
-    taken = set(files)
+    held = {}  # an element's short file name -> the id that holds it
     for e in rows:
         if e["key"] in from_seat:
             continue
@@ -985,11 +985,20 @@ def write_world(argv, state):
                 problems.append(f"{where}: the pack writes the Charter; a plan row cannot be a second one")
                 continue
             body["x_charter_of"] = charter_of
-        name = slug(body.get("name", "")) or ids[e["key"]]
-        rel = f"elements/{t}/{name}--{ids[e['key']][-8:]}.json" if name != ids[e["key"]] else f"elements/{t}/{name}.json"
-        if rel in taken:
-            rel = f"elements/{t}/{ids[e['key']]}.json"
-        taken.add(rel)
+        i, name = ids[e["key"]], slug(body.get("name", ""))
+        rel = f"elements/{t}/{name}--{i[-8:]}.json" if name else f"elements/{t}/{i}.json"
+        # Folder spec 3.2's collision rule: two of one type with one name and one tail. The id first in
+        # code point order keeps the name; each other takes its full id in place of the tail.
+        if rel in held:
+            later = max(i, held[rel])
+            alt = f"elements/{t}/{name}--{later}.json" if name else f"elements/{t}/{later}.json"
+            if later != i:  # the one written before comes later: it moves to its full id
+                files[alt], origin[alt] = files.pop(rel), origin.pop(rel)
+                held[rel] = i
+            else:
+                rel = alt
+        else:
+            held[rel] = i
         files[rel] = dump(body)
         origin[rel] = (f"plan element {e['key']!r}, type", t)
         counts[t] = counts.get(t, 0) + 1
