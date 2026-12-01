@@ -18,10 +18,10 @@ eight characters.
   When this test fails, an id the writer did not make has reached a file name. Then the writer
   rules of folder spec 3.2 for handed ids must be built before the folder's 0.3.26 stamp stands.
 - test_a_tail_collision_is_named_by_the_spec: uuid7 replaced by a maker whose ids all end in the
-  same eight characters, counting down or counting up; two or three Objects named Twin. The spec
-  (3.2, the writer collision rule): fall back to the full id, "with an id-ascending tie-break,
-  compared by code point", the full id taking the tail's place after the name (Atlas's
-  elementFilenameFullId). So the Twin with the smallest id keeps twin--<tail>.json, whichever row
+  same eight characters, made counting down, counting up, or neither (2, 0, 1); two or three
+  Objects named Twin. The spec (3.2, the writer collision rule): fall back to the full id, "with an
+  id-ascending tie-break, compared by code point", the full id taking the tail's place after the
+  name (Atlas's elementFilenameFullId). So the Twin with the smallest id keeps twin--<tail>.json, whichever row
   it is, and each other Twin is written twin--<its full id>.json. In each case every id the maker
   made but the world's is in exactly one element file, so no Twin is written over another.
 - test_a_key_given_twice_is_refused: two Object rows with one key would be written under one id,
@@ -56,16 +56,17 @@ WRITE_WORLD = Path(os.environ.get("OW_WRITE_WORLD")
                    or ROOT / "skills" / "onlyworlds-setup" / "scripts" / "write_world.py")
 PLAN = HERE / "setup-493" / "plans" / "workshop.json"
 UUID7 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
-# The writer run with its id maker replaced: ids that share their last eight, counting by STEP from
-# 0x8000; every id made is written to LOG, one a line.  python -c FORCED WRITE_WORLD STEP LOG PLAN OUT
+# The writer run with its id maker replaced: ids that share their last eight, the n-th made from the
+# n-th number of NUMBERS (comma-separated); every id made is written to LOG.
+#     python -c FORCED WRITE_WORLD NUMBERS LOG PLAN OUT
 FORCED = """
 import importlib.util, pathlib, sys
-path, step, log = sys.argv[1], int(sys.argv[2]), pathlib.Path(sys.argv[3])
+path, numbers, log = sys.argv[1], sys.argv[2].split(","), pathlib.Path(sys.argv[3])
 sys.path.insert(0, str(pathlib.Path(path).parent))
 spec = importlib.util.spec_from_file_location("write_world", path)
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
-made, given = iter(range(0x8000, 0x8000 + 1000 * step, step)), []
+made, given = iter(int(n) for n in numbers), []
 def uuid7():
     given.append(f"0695db83-0000-7000-8000-{next(made):04x}0000ab0e")
     log.write_text(" ".join(given), encoding="utf-8")
@@ -115,14 +116,22 @@ def test_every_id_in_a_file_name_is_one_the_writer_made():
 def test_a_tail_collision_is_named_by_the_spec():
     base = json.loads(PLAN.read_text(encoding="utf-8"))
     wrong = []
-    for case, rows, step in (("two, counting down", 2, -1), ("two, counting up", 2, 1),
-                             ("three, counting down", 3, -1), ("three, counting up", 3, 1)):
+    rows_before = len(base["elements"])
+    # The Twins' ids by the order they are made in: down, up, and neither (made 2, 0, 1: the smallest
+    # is neither the first nor the last made). The plan's other rows count up before them, the world's,
+    # the Charter's and the skills' after them.
+    for case, order in (("two, counting down", (1, 0)), ("two, counting up", (0, 1)),
+                        ("three, counting down", (2, 1, 0)), ("three, counting up", (0, 1, 2)),
+                        ("three, made 2, 0, 1", (2, 0, 1))):
+        rows = len(order)
+        numbers = ([0x8000 + n for n in range(rows_before)] + [0x9000 + n for n in order]
+                   + [0xa000 + n for n in range(20)])
         plan = dict(base, elements=base["elements"] + [
             {"key": f"twin-{n}", "type": "object", "fields": {"name": "Twin", "description": f"Row {n}."}}
             for n in range(rows)])
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "made.txt"
-            world, _, _ = write(tmp, plan, ["-c", FORCED, str(WRITE_WORLD), str(step), str(log)])
+            world, _, _ = write(tmp, plan, ["-c", FORCED, str(WRITE_WORLD), ",".join(map(str, numbers)), str(log)])
             files = [(p.name, body["id"], body.get("name")) for p, body in element_files(world)]
             made = log.read_text(encoding="utf-8").split()
             world_id = json.loads((world / "world.json").read_text(encoding="utf-8"))["id"]
@@ -158,14 +167,23 @@ def test_a_key_given_twice_is_refused():
 def test_a_key_the_writer_sets_is_refused():
     base = json.loads(PLAN.read_text(encoding="utf-8"))
     odd = {"key": "odd", "type": "object", "fields": {"name": "Odd"}}
-    # (case, where the plan sets it, the key, its value): each a row's or the charter's.
-    cases = (("a row's fields.id", "fields", "id", "../x"), ("a row's links.id", "links", "id", "host"),
-             ("a row's links.x_charter_of", "links", "x_charter_of", "host"),
-             ("a row's fields.type", "fields", "type", "location"),
-             ("the charter's links.id", "charter", "id", "host"),
-             ("the charter's links.name", "charter", "name", "host"))
+    # (case, where the plan sets it, the key, its value, the refusal's ending after "<where>.<key>: ").
+    sets = "the writer sets {k} itself, so a plan's {k} is not written; leave {k} out"
+    cases = (("a row's fields.id", "fields", "id", "../x", sets.format(k="id")
+              + " (a field that names another element's id takes {{id:<its key>}})"),
+             ("a row's links.id", "links", "id", "host", sets.format(k="id")
+              + " (a field that names another element's id takes {{id:<its key>}})"),
+             ("a row's links.x_charter_of", "links", "x_charter_of", "host", sets.format(k="x_charter_of")),
+             ("a row's fields.type", "fields", "type", "location",
+              "an element's file holds no type, since its type is its row's own \"type\" ('object'); leave type out"),
+             ("a row's fields.x_seat", "fields", "x_seat", {"role": "guest"},
+              "a plan's x_seat is not written, since the writer writes it from a Character row's \"seat\"; give "
+              "that row \"seat\": {\"role\": ...} and leave x_seat out"),
+             ("the charter's links.id", "charter", "id", "host", sets.format(k="id")
+              + " (a field that names another element's id takes {{id:<its key>}})"),
+             ("the charter's links.name", "charter", "name", "host", sets.format(k="name")))
     wrong = []
-    for case, part, key, value in cases:
+    for case, part, key, value, ending in cases:
         plan = json.loads(json.dumps(base))
         if part == "charter":
             plan["charter"].setdefault("links", {})[key] = value
@@ -175,8 +193,7 @@ def test_a_key_the_writer_sets_is_refused():
             row.setdefault(part, {})[key] = value
             plan["elements"].append(row)
             where = f"plan element 'odd', {part}"
-        line = (f"REFUSED {where}.{key}: the writer sets {key} on this element itself, so a plan's {key} is not "
-                f"written; leave {key} out")
+        line = f"REFUSED {where}.{key}: {ending}"
         with tempfile.TemporaryDirectory() as tmp:
             world, _, out = write(tmp, plan, code=None)
             wrote = world.exists() and any(world.iterdir())
