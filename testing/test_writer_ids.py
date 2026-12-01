@@ -23,6 +23,11 @@ eight characters.
   compared by code point", the full id taking the tail's place after the name (Atlas's
   elementFilenameFullId). So the later row, whose id is smaller, keeps twin--<tail>.json, and the
   first row is written twin--<its full id>.json.
+- test_a_key_given_twice_is_refused: two Object rows with one key would be written under one id,
+  two files for one element; the run is refused, names the key, and writes nothing.
+- test_an_id_in_a_rows_fields_is_refused: a row's fields holding id would write an id in the file
+  that its name and every link to it do not carry; the run is refused, names the row, and writes
+  nothing.
 
 OW_WRITE_WORLD points at another copy of write_world.py (an older one, to show this test is red on
 it); simple_fold.py must sit beside it.
@@ -61,16 +66,17 @@ sys.exit(mod.main(sys.argv[2:]))
 """
 
 
-def write(tmp, plan, prefix=None):
-    """(world folder, plan text) for a plan written into the empty folder tmp."""
+def write(tmp, plan, prefix=None, code=0):
+    """(world folder, plan text, what the run printed) for a plan written into the empty folder tmp;
+    the run's exit is `code`."""
     tmp = Path(tmp)
     plan = dict(plan, copies="none", agents_md=False)
     plan_path = tmp / "plan.json"
     plan_path.write_text(json.dumps(plan, indent=1), encoding="utf-8")
     run = (prefix or []) + [str(WRITE_WORLD), str(plan_path), str(tmp / "world")]
     r = subprocess.run([sys.executable] + run, capture_output=True, text=True, encoding="utf-8")
-    assert r.returncode == 0, r.stdout + r.stderr
-    return tmp / "world", plan_path.read_text(encoding="utf-8")
+    assert r.returncode == code, r.stdout + r.stderr
+    return tmp / "world", plan_path.read_text(encoding="utf-8"), r.stdout + r.stderr
 
 
 def element_files(world):
@@ -80,7 +86,7 @@ def element_files(world):
 
 def test_every_id_in_a_file_name_is_one_the_writer_made():
     with tempfile.TemporaryDirectory() as tmp:
-        world, plan_text = write(tmp, json.loads(PLAN.read_text(encoding="utf-8")))
+        world, plan_text, _ = write(tmp, json.loads(PLAN.read_text(encoding="utf-8")))
         files = list(element_files(world))
     wrong, seen = [], 0
     for p, body in files:
@@ -103,13 +109,41 @@ def test_a_tail_collision_is_named_by_the_spec():
         {"key": "twin-a", "type": "object", "fields": {"name": "Twin", "description": "Made first."}},
         {"key": "twin-b", "type": "object", "fields": {"name": "Twin", "description": "Made second."}}]
     with tempfile.TemporaryDirectory() as tmp:
-        world, _ = write(tmp, plan, ["-c", FORCED])
+        world, _, _ = write(tmp, plan, ["-c", FORCED])
         twins = {body["description"]: (p.name, body["id"]) for p, body in element_files(world)
                  if body.get("name") == "Twin"}
     (a_name, a_id), (b_name, b_id) = twins["Made first."], twins["Made second."]
     assert b_id < a_id and a_id[-8:] == b_id[-8:], (a_id, b_id)
     assert b_name == f"twin--{b_id[-8:]}.json", b_name
     assert a_name == f"twin--{a_id}.json", a_name
+
+
+
+def refused(plan):
+    """What a plain run printed for a plan it refuses; it wrote nothing."""
+    with tempfile.TemporaryDirectory() as tmp:
+        world, _, out = write(tmp, plan, code=1)
+        assert not world.exists() or not any(world.iterdir()), "a refused plan wrote files"
+    return out
+
+
+def test_a_key_given_twice_is_refused():
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    plan["elements"] = plan["elements"] + [
+        {"key": "twin", "type": "object", "fields": {"name": "Twin A"}},
+        {"key": "twin", "type": "object", "fields": {"name": "Twin B"}}]
+    out = refused(plan)
+    assert ("REFUSED plan element 'twin': the key is given to 2 rows (object, object), which could not each "
+            "have an id of their own; give each row its own key") in out, out
+
+
+def test_an_id_in_a_rows_fields_is_refused():
+    plan = json.loads(PLAN.read_text(encoding="utf-8"))
+    plan["elements"] = plan["elements"] + [
+        {"key": "odd", "type": "object", "fields": {"id": "../x", "name": "Odd"}}]
+    out = refused(plan)
+    assert ("REFUSED plan element 'odd', fields: an id is not taken from a plan, since the writer makes every "
+            "element's id; leave id out of the row's fields") in out, out
 
 
 if __name__ == "__main__":

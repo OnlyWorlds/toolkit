@@ -719,6 +719,14 @@ def write_world(argv, state):
         if e.get("type") not in TYPES:
             problems.append(f"plan element {e.get('key')!r}, type {e.get('type')!r}: one of the 22 element "
                             f"types, lowercase ({', '.join(TYPES)})")
+        if isinstance(e.get("fields"), dict) and "id" in e["fields"]:  # one id, made here, in the name and the file
+            problems.append(f"plan element {e.get('key')!r}, fields: an id is not taken from a plan, since the "
+                            f"writer makes every element's id; leave id out of the row's fields")
+    keys = [e.get("key") for e in plan["elements"]]
+    for k in dict.fromkeys(k for k in keys if keys.count(k) > 1):  # a key is one element's one id
+        types = ", ".join(str(e.get("type")) for e in plan["elements"] if e.get("key") == k)
+        problems.append(f"plan element {k!r}: the key is given to {keys.count(k)} rows ({types}), which could "
+                        f"not each have an id of their own; give each row its own key")
     if problems:
         for p in problems:
             print("REFUSED", p, file=sys.stdout or sys.stderr)
