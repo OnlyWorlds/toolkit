@@ -31,7 +31,7 @@ eight characters.
   not carry; links.x_charter_of would mark an element that is no reading aid; fields.type would
   make the body declare another type than its folder; the charter's links.id or links.name would
   overwrite what the writer gave the Charter. Each run is refused in one sentence, "a plan does not
-  set <key>; leave it out", naming the row (or the charter) and the key, with a hint only where its
+  set <key> here; leave it out", naming the row (or the charter) and the key, with a hint only where its
   fact holds (each case says which), and writes nothing.
 
 OW_WRITE_WORLD points at another copy of write_world.py (an older one, to show this test is red on
@@ -192,7 +192,7 @@ def test_a_key_the_writer_sets_is_refused():
             plan["elements"].append(row)
             where = f"plan element 'odd', {part}"
         case = f"{where}.{key}"
-        line = f"REFUSED {where}.{key}: a plan does not set {key}; leave it out" + (f" ({hint})" if hint else "")
+        line = f"REFUSED {where}.{key}: a plan does not set {key} here; leave it out" + (f" ({hint})" if hint else "")
         with tempfile.TemporaryDirectory() as tmp:
             world, _, out = write(tmp, plan, code=None)
             wrote = world.exists() and any(world.iterdir())

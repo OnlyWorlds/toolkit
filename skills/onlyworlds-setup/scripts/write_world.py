@@ -228,7 +228,7 @@ def set_by_writer(where, part, k):
     """The refusal of a plan that sets one of the writer's keys: `where` names a row, or is "charter";
     `part` is fields or links. One sentence for every key; a hint only where HINTS holds one."""
     hint = HINTS.get(("charter" if where == "charter" else "row", part, k))
-    return f"{where}, {part}.{k}: a plan does not set {k}; leave it out" + (f" ({hint})" if hint else "")
+    return f"{where}, {part}.{k}: a plan does not set {k} here; leave it out" + (f" ({hint})" if hint else "")
 
 
 def uuid7():
