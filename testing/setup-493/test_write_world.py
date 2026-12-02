@@ -3087,7 +3087,9 @@ class Check(unittest.TestCase):
         and no sentence says nothing online happens before it (6.1 makes the empty world before the
         plan is shown); step 3 has the plan say which working files exist and where; step 8's report
         says where the plan file is, that a later online write reads it, and that it is the user's to
-        keep or delete, a temporary folder said to be one."""
+        keep or delete, a temporary folder said to be one. 6.1 puts the write key the account-token
+        call answers into the working files' `.env`, never into chat: the words are pinned, not that no
+        other sentence contradicts them."""
         setup = read(self.SKILL_DIR / "SKILL.md").split("\n")
         step3 = next(ln for ln in setup if ln.startswith("3. **Show the plan"))
         step8 = next(ln for ln in setup if ln.startswith("8. **Report**"))
@@ -3099,6 +3101,7 @@ class Check(unittest.TestCase):
                       listed)
         self.assertNotIn("anything online", "\n".join(setup))
         self.assertIn("6.1 and 6.2 before step 3 shows the plan", "\n".join(setup))
+        self.assertIn("which goes into `OW_API_KEY=` in that `.env`, never into chat", "\n".join(setup))
         for words in ("where the plan file is", "written again from that plan (6.2)",
                       "the user's to keep or delete", "A plan in a temporary folder is said to be there",
                       "for an online world it also says where the upload's body is, and that once sent it is the "
