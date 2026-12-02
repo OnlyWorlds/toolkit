@@ -1,6 +1,6 @@
 ---
 name: onlyworlds-develop
-description: "Build a tool, game, app or AI agent on world data, and read or write an onlyworlds.com world through its API. Use when the user says 'npm install @onlyworlds/sdk', 'a React app on my world', 'a Unity game on my world', 'load my world in Godot', 'connect my agent to my world', 'upload this to my world', 'bulk upload', 'sync changes', 'set up the MCP server', 'sign in with OnlyWorlds', or wants OnlyWorlds as a backend. Reads the live API document for routes."
+description: "Build a tool, game, app or AI agent on world data, and read or write an onlyworlds.com world through its API. Use when the user says 'npm install @onlyworlds/sdk', 'a React app on my world', 'a Unity game on my world', 'load my world in Godot', 'connect my agent to my world', 'keep my talk address answered', 'upload this to my world', 'bulk upload', 'sync changes', 'set up the MCP server', 'sign in with OnlyWorlds', or wants OnlyWorlds as a backend. Reads the live API document for routes."
 ---
 
 # OnlyWorlds Develop
@@ -108,6 +108,7 @@ The routes on this page need no other document. When the work needs a route or a
 | A tool: the API document, the SDK, sign-in, deployment, patterns, games, addresses | `references/building.md` | before a line of client code |
 | An AI agent: the MCP connect line, a seat, patterns | `references/agents.md` | to connect, or before an agent writes |
 | A lens, the world's door | `references/lenses.md` | a tool that resolves one |
+| A talk address their own AI answers: the script, its steps, what to tell them | `references/talk.md` | before the script's first run |
 | Old v1 code (`/api/worldapi/`) | `references/v1-classic.md` | the legacy dialect |
 | Python (3.12+) | `pip install onlyworlds`, its `Client` | `references/building.md`, Step 5 |
 
