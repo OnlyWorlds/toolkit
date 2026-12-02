@@ -292,26 +292,6 @@ def waiting(packet, seat_id, seat_character, visitor_rows, left=()):
 
 # --- rule 9: the model's command, environment and folder ---------------------------------------
 
-def _inside(path, folder):
-    p = os.path.normcase(os.path.realpath(path))
-    f = os.path.normcase(os.path.realpath(folder))
-    return p == f or p.startswith(f.rstrip("\\/") + os.sep)
-
-
-def model_base(windows, tempdir, home, environ):
-    """The folder the model's new folder is made in, never inside the person's home folder:
-    the system's temporary folder where that is outside it; on Windows, where it is inside,
-    %PUBLIC%, else %ProgramData%. None: no such folder."""
-    if tempdir and not _inside(tempdir, home):
-        return tempdir
-    if windows:
-        for name in ("PUBLIC", "ProgramData"):
-            p = environ.get(name)
-            if p and os.path.isdir(p) and not _inside(p, home):
-                return p
-    return None
-
-
 def model_command(exe, model, settings_path):
     return [exe, "-p", "--model", model, "--tools", "", "--disallowedTools", "mcp__*",
             "--strict-mcp-config", "--disable-slash-commands", "--setting-sources", "project",
@@ -349,9 +329,9 @@ def events(stdout):
     return out
 
 
-def gate(evs, folder):
+def gate(evs):
     """None when the call's init event lists no tool, no MCP server in any state, no skill and
-    no memory path, and its cwd is `folder`; else what it listed, in words."""
+    no memory path; else what it listed, in words."""
     init = next((e for e in evs if e.get("type") == "system" and e.get("subtype") == "init"),
                 None)
     if init is None:
@@ -366,11 +346,6 @@ def gate(evs, folder):
             for x in (value if isinstance(value, list) else [value]):
                 names.append(str(x.get("name") if isinstance(x, dict) and x.get("name") else x))
             found.append(f"{word}: {', '.join(names)[:200]}")
-    cwd = init.get("cwd")
-    if not cwd or not os.path.isabs(str(cwd)) or (
-            os.path.normcase(os.path.realpath(str(cwd)))
-            != os.path.normcase(os.path.realpath(folder))):
-        found.append("a working folder other than the one made for it")
     return "; ".join(found) or None
 
 
@@ -611,12 +586,7 @@ class Answerer:
         if not exe:
             raise Stop("No `claude` command was found on PATH, so no answer can be made. "
                        "Install Claude Code, or run this where `claude` works.")
-        base = self.base_dir or model_base(os.name == "nt", tempfile.gettempdir(),
-                                           os.path.expanduser("~"), os.environ)
-        if not base:
-            raise Stop("No folder outside your home folder was found for the model to run "
-                       "in, so no answer was made. Set TMPDIR to a folder outside it.")
-        folder = tempfile.mkdtemp(prefix="ow-talk-", dir=base)
+        folder = tempfile.mkdtemp(prefix="ow-talk-", dir=self.base_dir)
         try:
             if os.listdir(folder):
                 raise Stop("The model's new folder was not empty, so no answer was made.")
@@ -630,7 +600,7 @@ class Answerer:
             except subprocess.TimeoutExpired:
                 return None, f"the model took longer than {MODEL_TIMEOUT} seconds"
             evs = events(out)
-            listed = gate(evs, folder)
+            listed = gate(evs)
             if listed == NO_INIT:
                 first = (err or "").strip().splitlines()[:1]
                 raise Stop("The model command did not say what it was given (no init event, "

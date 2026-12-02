@@ -483,21 +483,6 @@ def test_rule9_the_environment():
                    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
 
 
-def test_rule9_the_folder_is_never_inside_the_home_folder(tmp_path):
-    home = tmp_path / "home"
-    inside, outside = home / "AppData" / "Temp", tmp_path / "tmp"
-    public, data = tmp_path / "Public", tmp_path / "ProgramData"
-    for p in (inside, outside, public, data):
-        p.mkdir(parents=True)
-    env = {"PUBLIC": str(public), "ProgramData": str(data)}
-    assert ta.model_base(False, str(outside), str(home), env) == str(outside)
-    assert ta.model_base(True, str(outside), str(home), env) == str(outside)
-    assert ta.model_base(True, str(inside), str(home), env) == str(public)
-    assert ta.model_base(True, str(inside), str(home), {"ProgramData": str(data)}) == str(data)
-    assert ta.model_base(True, str(inside), str(home), {}) is None
-    assert ta.model_base(False, str(inside), str(home), env) is None
-
-
 def test_rule9_one_call_from_a_new_folder_with_the_settings_file(platform):
     code, out, model, _ = run(platform)
     call = model.calls[0]
@@ -509,16 +494,20 @@ def test_rule9_one_call_from_a_new_folder_with_the_settings_file(platform):
     assert not os.path.exists(call["cwd"])
 
 
-def test_rule9_no_folder_outside_home_no_run(platform, monkeypatch):
-    monkeypatch.setattr(ta, "model_base", lambda *a: None)
-    out = []
+def test_rule9_the_folder_is_made_in_the_persons_temporary_folder(platform):
+    """Without rule 9's folder, the call would run where the script was started."""
+    out, model, clock = [], Model(), Clock(passes=2)
     folder = folder_with(f"OW_API_KEY={KEY}\nOW_API_PIN={PIN}\nOW_API_BASE={platform.base}\n")
     try:
-        code = ta.main([], folder=folder, say=out.append, runner=Model(), exe="claude",
-                       clock=Clock(passes=2), sleep=lambda s: None)
+        ta.main([], folder=folder, say=out.append, runner=model, exe="claude", clock=clock,
+                sleep=clock.sleep)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
-    assert code != 0 and "home folder" in out[-1] and platform.posts == []
+    cwd = model.calls[0]["cwd"]
+    same = os.path.normcase(os.path.realpath(os.path.dirname(cwd)))
+    assert same == os.path.normcase(os.path.realpath(tempfile.gettempdir()))
+    assert os.path.basename(cwd).startswith("ow-talk-") and not os.path.exists(cwd)
+    assert platform.posts
 
 
 # --- rule 10 -------------------------------------------------------------------------------------
@@ -531,7 +520,7 @@ def _init(folder, **over):
 
 
 def test_rule10_the_recorded_init_event_passes(tmp_path):
-    assert ta.gate([_init(str(tmp_path))], str(tmp_path)) is None
+    assert ta.gate([_init(str(tmp_path))]) is None
 
 
 @pytest.mark.parametrize("over,word", [
@@ -540,17 +529,16 @@ def test_rule10_the_recorded_init_event_passes(tmp_path):
     ({"mcp_server_errors": [{"name": "ow", "error": "x"}]}, "failed"),
     ({"skills": ["onlyworlds-develop"]}, "skills"),
     ({"memory_paths": ["C:/x/memory"]}, "memory"),
-    ({"cwd": "C:/elsewhere"}, "working folder"),
 ])
 def test_rule10_each_thing_listed_is_named(tmp_path, over, word):
     """Without rule 10, a call given any of these would be written."""
-    assert word in ta.gate([_init(str(tmp_path), **over)], str(tmp_path))
+    assert word in ta.gate([_init(str(tmp_path), **over)])
 
 
 def test_rule10_the_init_event_wherever_it_falls_and_none_at_all(tmp_path):
     hook = {"type": "system", "subtype": "hook_started"}
-    assert ta.gate([hook, _init(str(tmp_path))], str(tmp_path)) is None
-    assert ta.gate([hook], str(tmp_path)) == ta.NO_INIT
+    assert ta.gate([hook, _init(str(tmp_path))]) is None
+    assert ta.gate([hook]) == ta.NO_INIT
 
 
 @pytest.mark.parametrize("model", [Model(init={"tools": ["Bash"]}), Model(no_init=True),
