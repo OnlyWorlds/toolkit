@@ -110,11 +110,11 @@ The server sets each price and serves them all: `GET https://www.onlyworlds.com/
 |---|---|
 | Submit a motion, amendment or precedent | the stake the user picks, from `stake.min` to `stake.max`; left out, `stake.default` |
 | Vote | `vote.price` for each vote, `vote.min` to `vote.max` votes at a time |
-| Endorse | `endorsement` |
-| Commit a delegate | `delegate` (a repeat commit is free) |
-| Ask a delegate to second (dispatch) | `dispatch` |
+| Endorse | `endorsement.price` |
+| Commit a delegate | `delegate.price` (a repeat commit is free) |
+| Ask a delegate to second (dispatch) | `dispatch.price` |
 
-On 3 December 2026 it answered `{"stake": {"min": 2000, "max": 20000, "default": 2000}, "vote": {"price": 20, "min": 1, "max": 1000}, "delegate": 20000, "dispatch": 500, "endorsement": 20}`: 50 votes cost 1,000 tokens. Prices can change; the route says what holds now, and each act's answer says what it took (`tokens_deducted`).
+On 3 December 2026 it answered `{"stake": {"min": 2000, "max": 20000, "default": 2000}, "vote": {"price": 20, "min": 1, "max": 1000}, "delegate": {"price": 20000}, "dispatch": {"price": 500}, "endorsement": {"price": 20}}`: 50 votes cost 1,000 tokens. Prices can change; the route says what holds now, and each act's answer says what it took (`tokens_deducted`).
 
 ## Instructions
 
