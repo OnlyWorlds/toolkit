@@ -16,10 +16,12 @@ Python 3.9+, stdlib and pytest.
 """
 import datetime
 import importlib.util
+import io
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -454,7 +456,10 @@ def test_rule8_a_held_visitor_message_waits_and_a_held_answer_counts(platform):
     """Without rule 8, a held message would be answered, and a held answer answered again."""
     held = msg("m1", VISITOR, T0, "held", [SEAT_CHAR], VISITOR_CHAR, x_review_proposed="held")
     assert not _wait(_packet([], [held]))
-    assert not _wait(_packet([held]))
+    # The platform serves held elements in `proposed` only: a mark on a row of `messages`
+    # (white space, say) is not read as held.
+    spaced = msg("m1", VISITOR, T0, "hi", [SEAT_CHAR], VISITOR_CHAR, x_review_proposed=" ")
+    assert _wait(_packet([spaced]))
     v = msg("m1", VISITOR, T0, "hi", [SEAT_CHAR], VISITOR_CHAR)
     mine_held = msg("a1", SEAT, T0 + datetime.timedelta(minutes=1), "a", [VISITOR_CHAR],
                     SEAT_CHAR, name="x", x_review_proposed="held")
@@ -483,9 +488,18 @@ def test_rule9_the_environment():
                    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
 
 
-def test_rule9_one_call_from_a_new_folder_with_the_settings_file(platform):
+def test_rule9_one_call_from_a_new_folder_with_the_settings_file(platform, monkeypatch):
+    for name in ("OW_API_KEY", "OW_API_PIN", "OW_API_BASE", "ONLYWORLDS_API_KEY",
+                 "ONLYWORLDS_API_PIN"):
+        monkeypatch.setenv(name, "set-in-the-tests-environment")
     code, out, model, _ = run(platform)
     call = model.calls[0]
+    env_upper = {k.upper() for k in call["env"]}
+    assert not env_upper & {"OW_API_KEY", "OW_API_PIN", "OW_API_BASE", "ONLYWORLDS_API_KEY",
+                            "ONLYWORLDS_API_PIN"}
+    for k, v in ta.MODEL_ENV.items():
+        assert call["env"].get(k) == v
+    assert call["env"].get("PATH") == os.environ.get("PATH")
     assert call["listing"] == ["settings.json"]
     assert call["settings"] == {"disableAllHooks": True}
     assert call["cmd"][call["cmd"].index("--settings") + 1] == os.path.join(call["cwd"],
@@ -707,6 +721,55 @@ def test_rule15_check_with_no_visitor(platform):
     platform.rows.pop()
     code, out, model, _ = run(platform, argv=["--check"])
     assert code == 0 and "none now" in "\n".join(out) and model.calls == []
+
+
+# --- the run's own output and start -----------------------------------------------------------
+
+def test_a_name_in_any_alphabet_prints_into_a_pipe(platform):
+    """Without the UTF-8 streams, a Character named outside the console's code page ends
+    --check with UnicodeEncodeError when its output is piped (cp1252 on Windows)."""
+    platform.character["name"] = "Ἀθηνᾶ 天照"   # Greek, Japanese
+    platform.me["name"] = "Σελήνη"
+    folder = folder_with(f"OW_API_KEY={KEY}\nOW_API_PIN={PIN}\nOW_API_BASE={platform.base}\n")
+    env = {k: v for k, v in os.environ.items()
+           if k.upper() not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+    try:
+        r = subprocess.run([sys.executable, str(SCRIPT), "--check"], cwd=folder, env=env,
+                           capture_output=True, timeout=60)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    text = r.stdout.decode("utf-8")
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    assert platform.character["name"] in text and platform.me["name"] in text
+    assert b"Traceback" not in r.stderr
+
+
+def test_every_line_is_flushed_as_it_is_printed(monkeypatch):
+    class Stream(io.StringIO):
+        flushes = 0
+
+        def flush(self):
+            Stream.flushes += 1
+            super().flush()
+    s = Stream()
+    monkeypatch.setattr(sys, "stdout", s)
+    ta.say_line("one")
+    assert s.getvalue() == "one\n" and Stream.flushes >= 1
+
+
+def test_streams_that_cannot_be_reconfigured_are_left_alone():
+    ta.utf8_streams((io.StringIO(), object()))
+
+
+@pytest.mark.parametrize("argv", [[], ["--check"]])
+def test_a_wait_at_the_start_ends_with_one_sentence(platform, argv):
+    platform.told("/api/v2/me", 503, json.dumps({"error": {}}))
+    code, out, model, _ = run(platform, argv=argv)
+    assert code == 1 and len(out) == 1 and "first reads" in out[0]
+    assert model.calls == []
+    code, out, _, _ = run(platform, argv=argv, env_text=f"OW_API_KEY={KEY}\nOW_API_PIN={PIN}\n"
+                                                      "OW_API_BASE=http://127.0.0.1:9\n")
+    assert code == 1 and len(out) == 1 and "first reads" in out[0]
 
 
 # --- rules 16 and 17: the page ---------------------------------------------------------------------

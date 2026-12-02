@@ -13,6 +13,7 @@ message's text. The recipe: references/talk.md in the develop skill.
 """
 import argparse
 import datetime
+import io
 import json
 import os
 import re
@@ -25,7 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-AGENT = "onlyworlds-toolkit talk_answerer.py (python urllib)"
+AGENT = "onlyworlds-toolkit talk_answerer.py"
 DEFAULT_BASE = "https://www.onlyworlds.com"
 TALK_NAME = "Sent through a talk address"      # what the talk page names a visitor's message
 ANSWER_NAME = "Answered through a talk address"
@@ -250,10 +251,6 @@ def _names(e, character):
     return character in [str(c) for c in (e.get("characters") or [])]
 
 
-def _held(e):
-    return bool(e.get("x_review_proposed"))
-
-
 def waiting(packet, seat_id, seat_character, visitor_rows, left=()):
     """-> a list of conversations in which something waits, one per visitor:
     {"visitor": row, "character": the visitor's Character, "lines": [(who, element)] oldest
@@ -264,7 +261,7 @@ def waiting(packet, seat_id, seat_character, visitor_rows, left=()):
     for v in visitor_rows:
         theirs = [e for e in msgs
                   if e.get("created_by") == v.get("id") and e.get("name") == TALK_NAME
-                  and _names(e, seat_character) and not _held(e) and e.get("narrator")]
+                  and _names(e, seat_character) and e.get("narrator")]
         if not theirs:
             continue
         character = str(theirs[-1].get("narrator"))
@@ -424,12 +421,17 @@ def cut(text):
 
 # --- the run -----------------------------------------------------------------------------------
 
+def say_line(line):
+    """Every line flushed as it is printed: a log read while it runs is never behind."""
+    print(line, flush=True)
+
+
 def _wall():
     return datetime.datetime.now(datetime.timezone.utc)
 
 
 class Answerer:
-    def __init__(self, site, key, pin, model="haiku", say=print, runner=run_claude,
+    def __init__(self, site, key, pin, model="haiku", say=say_line, runner=run_claude,
                  base_dir=None, exe=None, clock=_wall, check=False):
         self.site, self.model, self.check = site, model, check
         self._secrets = [s for s in (key, pin) if s]
@@ -648,8 +650,20 @@ def parse(argv):
     return a
 
 
-def main(argv=None, folder=None, say=print, runner=run_claude, base_dir=None, exe=None,
+def utf8_streams(streams):
+    """Standard output and error write UTF-8, a character they cannot hold replaced, so a name
+    in any alphabet never ends the run. A stream that cannot be reconfigured is left as it is."""
+    for s in streams:
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError, io.UnsupportedOperation):
+            pass
+
+
+def main(argv=None, folder=None, say=say_line, runner=run_claude, base_dir=None, exe=None,
          clock=_wall, sleep=time.sleep):
+    if say is say_line:
+        utf8_streams((sys.stdout, sys.stderr))
     a = parse(argv if argv is not None else sys.argv[1:])
     folder = folder or os.getcwd()
     path = os.path.join(folder, ".env")
@@ -671,7 +685,12 @@ def main(argv=None, folder=None, say=print, runner=run_claude, base_dir=None, ex
         return 2
     stop_at = clock() + datetime.timedelta(hours=a.hours) if a.hours else None
     try:
-        bot.start()
+        try:
+            bot.start()
+        except Wait as e:
+            bot.say(f"The platform did not answer the first reads ({e}), so nothing was done. "
+                    "Try again in a minute.")
+            return 1
         if a.check:
             try:
                 bot.one_pass()
