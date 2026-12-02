@@ -292,7 +292,7 @@ Refusals are `{"error": "...", "detail": "..."}`; validation failures are 422 `{
 | 403 | Own contribution | vote, endorse: the item is the user's own world's |
 | 403 | Not your motion | dispatch: the motion is not the user's world's |
 | 409 | Already endorsed | This delegate endorsed it before |
-| 409 | Motion is full | endorse, vote: the motion holds as much as one motion can, so it takes no more endorsements or votes from anyone; nothing was recorded or spent, and a retry gets the same answer |
+| 409 | Motion is full | endorse, vote: this act would take the motion past the size one motion may hold; nothing was recorded or spent, and the same act sent again gets the same answer |
 | 409 | Already seconded | dispatch: the motion has a second |
 | 409 | Dispatch pending | dispatch: one to this delegate for this motion is still pending |
 | 409 | Idempotency conflict | any act: the key was used with another body, or is still in flight |
