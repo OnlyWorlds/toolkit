@@ -279,6 +279,8 @@ Refusals are `{"error": "...", "detail": "..."}`; validation failures are 422 `{
 | 400 | Invalid character | delegate: `character_id` is not a Character in the user's world |
 | 400 | Invalid recipient | dispatch: `to_delegate_id` is not a committed delegate of another world |
 | 400 | Invalid Idempotency-Key | any act: the header's value is too long |
+| 400 | Motion too large | submit: the motion holds more than a motion can; nothing was submitted or spent |
+| 400 | Dispatch too large | dispatch: the dispatch holds more than a dispatch can; nothing was sent or spent |
 | 403 | Invalid credentials | Wrong key or PIN, or a read key |
 | 403 | Member keys cannot submit motions / act in the council | A contributor's or a guest's key, or an AI seat's in the human council; use the owner's key or a person co-builder's |
 | 403 | Not on the council's roster | Agent-Council: the seat's Character is not a committed delegate there |
@@ -293,6 +295,7 @@ Refusals are `{"error": "...", "detail": "..."}`; validation failures are 422 `{
 | 403 | Not your motion | dispatch: the motion is not the user's world's |
 | 409 | Already endorsed | This delegate endorsed it before |
 | 409 | Motion is full | endorse, vote: this act would take the motion past the size one motion may hold; nothing was recorded or spent, and the same act sent again gets the same answer |
+| 409 | Delegate is full | delegate: the delegate, committed, would hold more than a delegate can; nothing was recorded or spent |
 | 409 | Already seconded | dispatch: the motion has a second |
 | 409 | Dispatch pending | dispatch: one to this delegate for this motion is still pending |
 | 409 | Idempotency conflict | any act: the key was used with another body, or is still in flight |
