@@ -35,7 +35,7 @@ eight characters.
   fact holds (each case says which), and writes nothing.
 
 OW_WRITE_WORLD points at another copy of write_world.py (an older one, to show this test is red on
-it); simple_fold.py must sit beside it.
+it); simple_fold.py and type_fields.py must sit beside it.
 
 Runs under pytest, or alone:
     python testing/test_writer_ids.py

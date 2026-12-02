@@ -17,7 +17,10 @@ and writes the harness copies of the world skill. It refuses, and writes nothing
 already holds files, a `{{` is left after filling (it names the file and the line), a link names
 no element, a key is given to two rows (each key is one element's one id), a plan sets a key the
 writer sets itself on that element (WRITERS_KEYS, under a row's fields or links or the charter's
-links, and on the charter also CHARTER_KEYS; it names the row and the key), the charter is over
+links, and on the charter also CHARTER_KEYS; it names the row and the key), a row's fields or links
+or the charter's links name a field its type does not have (a name onlyworlds.com's element write
+refuses, read from type_fields.py and field_lacked(); it names the row, the name and the types that
+have one, every such row in one run), the charter is over
 its budget, a plan value it puts on a line of a text holds a line
 break or a control character (it names the key), a string value under a plan row's fields has the toolkit's old
 Source line as its first line (`Source: ... · as of YYYY-MM-DD`, the form a plan saved before 5.11.0
@@ -127,6 +130,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from simple_fold import simple_fold  # noqa: E402  (generated: testing/gen_casefold.py)
+from type_fields import BASE, FIELDS, TWO_KEYS  # noqa: E402  (generated: testing/gen_type_fields.py)
 
 CHARTER_MAX = 4000
 SKILL_MAX = 10000
@@ -213,6 +217,49 @@ GITIGNORE = ".*/\n!.agents/\n!.claude/\n.env\n.env.*\n"
 
 def writers_key(k, charter=False):
     return isinstance(k, str) and (k in WRITERS_KEYS or k.startswith("x_charter_") or (charter and k in CHARTER_KEYS))
+
+
+# The names onlyworlds.com's element write takes on an element of a type, and so the names a plan row
+# may give under its fields or links: the type's own fields and the base fields (FIELDS and BASE,
+# generated from the schema, `world` among the base); the keys the server sets itself, which a write
+# may carry and which it drops (SERVER_KEYS; `hidden` on a new element makes it hidden); and any name
+# with an extension prefix but one the server adds to what it serves and refuses on a write. Every
+# other name it refuses (a 422 naming the field), and a folder world would keep it where no tool reads.
+SERVER_KEYS = ("created_by", "changed_by", "changed_via", "changed_client", "doors", "hidden")
+EXTENSION_PREFIXES = ("x_", "atlas_", "shadow_")
+SERVED_ONLY = ("x_served_trimmed",)
+
+
+def type_word(t):
+    """A type's name as a sentence carries it, with its article: "a Construct", "an Event"."""
+    return ("an " if t[0] in "aeiou" else "a ") + t.capitalize()
+
+
+def field_lacked(where, part, t, k):
+    """The refusal of a plan row (or the charter) that names `k`, under `part`, on a type `t` without
+    it, or None when the platform takes the name. It names which types have such a field, since the
+    commonest cause is a row of the wrong type or a field borrowed from a neighbour."""
+    if not isinstance(k, str):
+        return None
+    if k in SERVED_ONLY:
+        return (f"{where}, {part}.{k}: onlyworlds.com adds {k} itself to what it serves and refuses it "
+                f"in a write; leave it out")
+    if k in BASE or k in FIELDS[t] or k in SERVER_KEYS or k.startswith(EXTENSION_PREFIXES):
+        return None
+    if (t, k) in TWO_KEYS:
+        tk, ik = TWO_KEYS[t, k]
+        return (f"{where}, {part}.{k}: {type_word(t)} keeps its {k} as two fields, {tk} (the element's "
+                f"type, lowercase) and {ik} (the element); write those in its place")
+    others = [o.capitalize() for o in sorted(FIELDS) if k in FIELDS[o]]
+    has = (others[0] if len(others) == 1 else ", ".join(others[:-1]) + " and " + others[-1]) if others else ""
+    has = f" ({has} {'has one' if len(others) == 1 else 'have one'})" if others else ", and no type has one"
+    if where == "charter":
+        return f"{where}, {part}.{k}: the Charter is a Law, and a Law has no field {k}{has}; leave it out"
+    if others:
+        return (f"{where}, {part}.{k}: {type_word(t)} has no field {k}{has}; check the row's type, or move "
+                f"what it holds into a field {type_word(t)} has")
+    return (f"{where}, {part}.{k}: {type_word(t)} has no field {k}{has}; move what it holds into a field "
+            f"{type_word(t)} has, or into a key of the world's own, a name that starts with x_")
 
 
 # A hint after the refusal, only where its fact holds: (row or charter, fields or links, key) -> hint.
@@ -749,14 +796,20 @@ def write_world(argv, state):
         if e.get("type") not in TYPES:
             problems.append(f"plan element {e.get('key')!r}, type {e.get('type')!r}: one of the 22 element "
                             f"types, lowercase ({', '.join(TYPES)})")
-        for part in ("fields", "links"):  # a plan sets no key the writer sets itself on that element
-            for k in (e[part] if isinstance(e.get(part), dict) else {}):
+        for part in ("fields", "links"):  # a plan sets no key the writer sets itself on that element,
+            for k in (e[part] if isinstance(e.get(part), dict) else {}):  # and no name its type lacks
                 if writers_key(k):
                     problems.append(set_by_writer(f"plan element {e.get('key')!r}", part, k))
+                elif e.get("type") in TYPES:
+                    lacked = field_lacked(f"plan element {e.get('key')!r}", part, e["type"], k)
+                    if lacked:
+                        problems.append(lacked)
     charter_links = plan.get("charter", {}).get("links") if isinstance(plan.get("charter"), dict) else None
     for k in (charter_links if isinstance(charter_links, dict) else {}):
         if writers_key(k, charter=True):
             problems.append(set_by_writer("charter", "links", k))
+        elif field_lacked("charter", "links", "law", k):
+            problems.append(field_lacked("charter", "links", "law", k))
     keys = [e.get("key") for e in plan["elements"]]
     for k in dict.fromkeys(k for k in keys if keys.count(k) > 1):  # a key is one element's one id
         types = ", ".join(str(e.get("type")) for e in plan["elements"] if e.get("key") == k)

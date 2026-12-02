@@ -1410,7 +1410,8 @@ class SetupWriter(unittest.TestCase):
         tree = OUT / f"{tag}-tree"
         (tree / "scripts").mkdir(parents=True)
         shutil.copy2(WRITER, tree / "scripts" / WRITER.name)
-        shutil.copy2(WRITER.parent / "simple_fold.py", tree / "scripts" / "simple_fold.py")  # the writer's own module
+        for module in ("simple_fold.py", "type_fields.py"):  # the writer's own modules
+            shutil.copy2(WRITER.parent / module, tree / "scripts" / module)
         shutil.copytree(WRITER.parent.parent / "packs" / "workshop", tree / "packs" / "workshop")
         if pad:
             words = "A long house note that the size test adds to this template. "
@@ -1461,7 +1462,8 @@ class SetupWriter(unittest.TestCase):
         tree = OUT / "over-team-tree"
         (tree / "scripts").mkdir(parents=True)
         shutil.copy2(WRITER, tree / "scripts" / WRITER.name)
-        shutil.copy2(WRITER.parent / "simple_fold.py", tree / "scripts" / "simple_fold.py")  # the writer's own module
+        for module in ("simple_fold.py", "type_fields.py"):  # the writer's own modules
+            shutil.copy2(WRITER.parent / module, tree / "scripts" / module)
         shutil.copytree(WRITER.parent.parent / "packs" / "company", tree / "packs" / "company")
         for kind in ("work", "report"):
             path = tree / "packs" / "company" / f"{kind}.md"

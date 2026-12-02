@@ -11,7 +11,7 @@ conforming writer gives it, `""` where a name leaves none (the file is then name
 OW_FILE_NAMES_FIXTURE points at another copy of the fixture; else schema-dist's beside the
 toolkit's main checkout (from a worktree too), which must not sit behind its fetched
 origin/main. OW_WRITE_WORLD points at another copy of write_world.py (an older one, to show this
-test is red on it); simple_fold.py must sit beside it.
+test is red on it); simple_fold.py and type_fields.py must sit beside it.
 
 Runs under pytest, or alone:
     python testing/test_file_names.py
