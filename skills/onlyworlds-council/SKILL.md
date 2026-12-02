@@ -28,8 +28,8 @@ Shared rules (credentials above all) live in `knowledge/principles.md`; this ski
 | "This already works with Construct" | Draft a precedent, with its parent Motion's id (The Question Form finds it) |
 | "I want to propose a change" | Draft a motion |
 | "Submit my motion" | `POST submit/` |
-| "I back this" | `POST endorse/` by default (cost 1) |
-| "Vote for that motion" | `POST vote/`, after asking how many votes (1 token each) |
+| "I back this" | `POST endorse/` by default |
+| "Vote for that motion" | `POST vote/`, after asking how many votes and saying what they cost (Prerequisites) |
 | "Make my character a delegate" | `POST delegate/` |
 | "Ask someone to second my motion" | `POST dispatch/` |
 | "Take it to the Agent-Council" | the same route with `?council=agents` |
@@ -101,16 +101,20 @@ EOF
 Browsing is free and needs nothing. Everything else needs:
 
 1. **An OnlyWorlds world** with its API key and PIN: the legacy 10-digit key or a prefixed **write** key (`ow_w_...`). A read key (`ow_r_...`) is refused. Of the keys minted for a world's members, only a person co-builder's acts: with the co-builder's own account PIN, spending from the co-builder's rating. A contributor's or a guest's key is refused, and so is an AI seat's outside the Agent-Council (above). Demo worlds and the practice world (the one whose key and PIN are published for trying the API) cannot take part.
-2. **A delegate**: a Character from the user's world committed as a council delegate (1000 tokens, once). Commit one in the Council app (log in at `council.onlyworlds.com`) or with `POST delegate/` (Step 6).
-3. **Tokens**: every act spends from the account's token rating for the day. What is left is the rating minus what was spent today; the day's spending resets at midnight UTC, the rating stays. The server sets each price.
+2. **A delegate**: a Character from the user's world committed as a council delegate (the delegate's price, once). Commit one in the Council app (log in at `council.onlyworlds.com`) or with `POST delegate/` (Step 6).
+3. **Tokens**: every act spends from the account's token rating for the day. What is left is the rating minus what was spent today; the day's spending resets at midnight UTC, the rating stays.
 
-| Act | Cost |
+The server sets each price and serves them all: `GET https://www.onlyworlds.com/api/council/prices/` (free, no key). Read it once before you state a cost, and state the cost in tokens.
+
+| Act | Cost in tokens, from `prices/` |
 |---|---|
-| Submit a motion, amendment or precedent | the stake, 100-1000 |
-| Vote | 1 per vote, 1-1000 votes at a time |
-| Endorse | 1 |
-| Commit a delegate | 1000 (a repeat commit is free) |
-| Ask a delegate to second (dispatch) | 25 |
+| Submit a motion, amendment or precedent | the stake the user picks, from `stake.min` to `stake.max`; left out, `stake.default` |
+| Vote | `vote.price` for each vote, `vote.min` to `vote.max` votes at a time |
+| Endorse | `endorsement` |
+| Commit a delegate | `delegate` (a repeat commit is free) |
+| Ask a delegate to second (dispatch) | `dispatch` |
+
+On 3 December 2026 it answered `{"stake": {"min": 2000, "max": 20000, "default": 2000}, "vote": {"price": 20, "min": 1, "max": 1000}, "delegate": 20000, "dispatch": 500, "endorsement": 20}`: 50 votes cost 1,000 tokens. Prices can change; the route says what holds now, and each act's answer says what it took (`tokens_deducted`).
 
 ## Instructions
 
@@ -139,7 +143,7 @@ When the user asks for the list rather than one answer, present motions readably
 ## Character Motions (3)
 
 ### "Characters need a death_date field"
-- **Votes**: 47 · **Stake**: 100 · **Endorsements**: 2
+- **Votes**: 47 · **Stake**: 2000 · **Endorsements**: 2
 - **Author**: Admiral Fluffington of Moppetopia
 - **Amendments**: 1
 - **Precedents**: 0
@@ -159,7 +163,7 @@ Draft in the exact format `submit/` expects.
   "description": "Lifespan visualization requires knowing when characters died. Currently only birth_date exists.",
   "element_type": "character",
   "field": "death_date",
-  "stake": 100
+  "stake": 2000
 }
 ```
 
@@ -172,7 +176,7 @@ Draft in the exact format `submit/` expects.
   "element_type": "character",
   "field": "background",
   "parent_motion_id": "uuid-of-parent-motion",
-  "stake": 100
+  "stake": 2000
 }
 ```
 
@@ -186,7 +190,7 @@ Draft in the exact format `submit/` expects.
   "field": "death_date",
   "amendment_type": "new_field",
   "parent_motion_id": "uuid-of-parent-motion",
-  "stake": 200
+  "stake": 4000
 }
 ```
 
@@ -196,7 +200,7 @@ Validation rules (a failure is a 422 `{"detail": [...]}`):
 - `description`: 10-2000 characters, must not contain `<!-- council:`
 - `element_type`: one of the 22 element types (lowercase) or `core`
 - `field`: optional, the field the item is about
-- `stake`: 100-1000, default 100
+- `stake`: a whole number of tokens from `stake.min` to `stake.max` of `prices/`; left out, `stake.default`. A stake outside the range is refused and spends nothing
 - `parent_motion_id` (required for precedent and amendment): the UUID of a **Motion** (not of another amendment or precedent)
 - `amendment_type` (required for amendment): `new_field`, `rename_field`, `remove_field`, `new_type`, `rename_type`
 - `proposer_world_name`: optional, the world name shown as the author's world (default: the world's own name)
@@ -240,8 +244,8 @@ rm body.json
   "motion_id": "uuid",
   "title": "Characters need a death_date field",
   "type": "motion",
-  "tokens_deducted": 100,
-  "tokens_remaining": 900,
+  "tokens_deducted": 2000,
+  "tokens_remaining": 98000,
   "message": "Your motion has been submitted to the council"
 }
 ```
@@ -254,7 +258,7 @@ Each is a `POST` to the council API with `proposer_key` and `proposer_pin` in th
 
 | Route | Body (plus key and PIN) | Success |
 |---|---|---|
-| `vote/` | `motion_id`, `amount` (1-1000), `delegate_id` | 200 `{motion_id, votes, tokens_deducted, tokens_remaining, message}`; `votes` is the new total |
+| `vote/` | `motion_id`, `amount` (a number of votes, `vote.min` to `vote.max`), `delegate_id` | 200 `{motion_id, votes, tokens_deducted, tokens_remaining, message}`; `votes` is the new total, `tokens_deducted` the votes times `vote.price` |
 | `endorse/` | `motion_id`, `delegate_id` | 200 `{motion_id, endorsements, tokens_deducted, tokens_remaining, message}` |
 | `delegate/` | `character_id`: a Character in the user's own world | 201 `{delegate_id, character_id, name, already_delegate, tokens_deducted, tokens_remaining, message}`; a repeat answers 200 with `already_delegate: true` and spends nothing |
 | `dispatch/` | `motion_id` (the user's world's own Motion), `delegate_id` (the sender), `to_delegate_id`, `message` (optional, up to 200 characters) | 201 `{dispatch_id, motion_id, to_delegate_id, tokens_deducted, tokens_remaining, message}` |
@@ -264,7 +268,7 @@ Each is a `POST` to the council API with `proposer_key` and `proposer_pin` in th
 - A dispatch asks a committed delegate of another world to second the motion. It cannot go to the motion's author, to the user's own world's delegates, or for a motion that already has a second; one dispatch per delegate and motion can be pending (48 hours).
 - **Retrying an act**: send an `Idempotency-Key` header (a unique string, up to 200 characters) with any of the five (submit, vote, endorse, delegate, dispatch). A retry with the same key and body answers the first result again (header `Idempotent-Replay: true`) and spends nothing; the same key with a different body, or while the first is still in flight, is a 409.
 
-Always confirm the act and its cost with the user before sending it.
+Always confirm the act and its cost in tokens with the user before sending it: the cost from `prices/`, read in this session (for a vote, the votes times `vote.price`).
 
 ### Errors
 
