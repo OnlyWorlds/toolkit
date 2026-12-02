@@ -3109,6 +3109,59 @@ class Check(unittest.TestCase):
                       "nothing is moved or deleted unasked"):
             self.assertIn(words, step8)
 
+    def test_24i_the_upload_reads_the_keys_world_first(self):
+        """6.5 reads `GET /api/v2/world` with the upload's key and PIN before anything is sent, and sends
+        nothing when the answer's `id` is not the plan's `online.world_id`: the key alone picks the world
+        `/bulk` writes into, so a `.env` that holds another world's key would take the upload there. The
+        person is told the name of the world the key opens and puts the new world's key in its place."""
+        setup = read(self.SKILL_DIR / "SKILL.md").split("\n")
+        step65 = next(ln for ln in setup if ln.startswith("   5. "))
+        read_at = step65.find("`GET /api/v2/world` with the same key and PIN")
+        self.assertGreaterEqual(read_at, 0, "6.5 does not read the key's world")
+        self.assertLess(read_at, step65.index("sends the elements"), "6.5 sends before it reads")
+        for words in ("Before anything is sent", "when the answer's `id` is not the plan's `online.world_id`, "
+                      "send nothing", "tell the person the name of the world that key opens",
+                      "put the new world's write key in `OW_API_KEY=`"):
+            self.assertIn(words, step65)
+
+    def test_24j_the_env_is_tested_for_values_not_asked_for(self):
+        """6.3 has the session test which of `OW_API_KEY=` and `OW_API_PIN=` hold a value, with a line that
+        prints no value, and the user fills only the empty ones: a session that reads a `.env`'s names
+        alone cannot see a filled line, and asked for a PIN the file held, or said an empty one was
+        filled. The line is run here, where a POSIX shell is found, on a filled, an empty, a CRLF and a
+        missing line, with stale values in the environment: it answers each, and no value is printed."""
+        import shutil
+        import tempfile
+        setup = read(self.SKILL_DIR / "SKILL.md").split("\n")
+        step63 = next(ln for ln in setup if ln.startswith("   3. Write a `.env`"))
+        self.assertNotIn("the user fills both", step63)
+        self.assertIn("the user fills only the empty ones, never in chat", step63)
+        self.assertIn("Test which of the two hold a value, in that folder, with a line that prints none: `",
+                      step63)
+        line = step63.split("with a line that prints none: `", 1)[1].split("`", 1)[0]
+        shells = [s for s in (shutil.which("sh"), shutil.which("bash")) if s]
+        if not shells:
+            self.skipTest("no POSIX shell to run 6.3's line")
+        cases = (("OW_API_KEY=ow_w_KEYVALUE\nOW_API_PIN=9876\n", "key filled\nPIN filled"),
+                 ("OW_API_KEY=ow_w_KEYVALUE\nOW_API_PIN=\n", "key filled\nPIN empty"),
+                 ("OW_API_KEY=\r\nOW_API_PIN=9876\r\n", "key empty\nPIN filled"),
+                 ("OW_OTHER=ow_w_KEYVALUE\n", "key empty\nPIN empty"))
+        ran = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            for shell in shells:
+                for text, said in cases:
+                    with self.subTest(shell=shell, env=text):
+                        Path(tmp, ".env").write_bytes(text.encode("utf-8"))
+                        env = dict(os.environ, OW_API_KEY="ow_w_STALE", OW_API_PIN="5555")
+                        r = subprocess.run([shell, "-c", line], cwd=tmp, env=env, capture_output=True,
+                                           text=True, encoding="utf-8")
+                        self.assertEqual(r.returncode, 0, r.stderr)
+                        self.assertEqual(r.stdout.replace("\r\n", "\n").strip(), said)
+                        for value in ("KEYVALUE", "9876", "STALE", "5555"):
+                            self.assertNotIn(value, r.stdout + r.stderr)
+                        ran += 1
+        self.assertEqual(ran, len(shells) * len(cases))
+
 
 if __name__ == "__main__":
     print(f"output: {OUT}")
