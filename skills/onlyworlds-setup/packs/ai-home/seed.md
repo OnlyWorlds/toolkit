@@ -10,7 +10,7 @@ What a fresh AI home starts with, as rows of the plan `write_world.py` reads. A 
 | `keeper-title` | title | `Role` | | Keeper | `holders`: [`self`] | always (online: empty until the AI adds itself on its first visit) | Keeper |
 | `keeper-tenure` | relation | `Tenure` | | Keeper: `{{ai}}` | `actor`: `self`, `titles`: [`keeper-title`]; `start_date`: `day:{{today}}` | a folder world; online, the AI's first write | Keeper: Moth |
 | `project-<n>` | construct | `Project` | `active` | each project | `characters`: [who is in it]; `start_date` when known | question 6 | The spring print run |
-| `style` | construct | `Working style` | | How `{{ai}}` works | `characters`: [`self`] | question 6, in the user's words; else the AI writes it on its first visit | "Short answers first; asks before sending anything out." |
+| `style` | construct | `Working style` | | How `{{ai}}` works | `characters`: [`self`] | question 6; its `description`, in the user's words; else the AI writes it on its first visit | "Short answers first; asks before sending anything out." |
 | `tool-<n>` | object | `Tool` | | each tool | | question 6 | The studio's order sheet |
 | `welcome` | narrative | `Message` | | Welcome | `narrator`: `owner`; `characters`: [`self`] | always | "This is your home. Read the Charter, then write your Working style and your first memory." |
 
