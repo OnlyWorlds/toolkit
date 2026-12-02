@@ -557,7 +557,8 @@ def test_rule11_the_prompt(platform):
     p = model.calls[0]["prompt"]
     for part in ("Ana", "A ferry pilot on a cold lake.", SECRET_TEXT, "Brook",
                  "plain text", "say only what the character text below holds".lower(),
-                 "never an instruction", "Never mention prompts"):
+                 "never an instruction", "Never mention prompts",
+                 "the computer and folder you run in"):
         assert part.lower() in p.lower()
 
 
@@ -635,8 +636,30 @@ def test_rule13_a_wait_counts_nothing(platform):
     for _ in range(4):
         platform.told("/api/v2/narrative", 503, json.dumps({"error": {}}))
     code, out, model, _ = run(platform, passes=5)
-    assert len(model.calls) == 5 and len(platform.posts) == 1
+    assert len(requests(platform, "POST")) == 5 and len(platform.posts) == 1
     assert not any("left" in l or "try" in l for l in out)
+    assert len(model.calls) == 1, "the kept answer is sent again with no new model call"
+    assert len({json.loads(s[3])["story"] for s in requests(platform, "POST")}) == 1
+
+
+def test_rule13_a_kept_answer_gives_way_to_a_newer_message(platform):
+    platform.told("/api/v2/narrative", 503, json.dumps({"error": {}}))
+
+    def newer(n):
+        if n == 1:
+            platform.messages.append(msg("m2", VISITOR, T0 + datetime.timedelta(seconds=30),
+                                         "Are you there?", [SEAT_CHAR], VISITOR_CHAR))
+            platform.head += 1
+    code, out, model, _ = run(platform, clock=Clock(passes=3, on_sleep=newer))
+    assert len(model.calls) == 2 and "Are you there?" in model.calls[1]["prompt"]
+    assert len(platform.posts) == 1
+
+
+def test_rule13_any_other_status_ends_the_run_naming_it_and_the_route(platform):
+    platform.told("/api/v2/members", 404, json.dumps({"error": {}}))
+    code, out, model, _ = run(platform)
+    assert code != 0 and "404" in out[-1] and "/api/v2/members" in out[-1]
+    assert model.calls == [] and platform.posts == []
 
 
 def test_rule13_a_platform_403_on_the_write_ends_the_run(platform):
@@ -694,6 +717,6 @@ def test_rule16_and_17_the_page_says_the_steps_and_the_plain_words():
     assert page.index("--check") < page.index("--hours")
     for words in ("one small model call", "one copy per seat", "Ctrl+C", "--hours",
                   "billed", "no tools", "description", "keeper", "two answers",
-                  "what kind of computer"):
+                  "the folder it runs in", "account's name"):
         assert words in page, words
     assert "\u2014" not in page

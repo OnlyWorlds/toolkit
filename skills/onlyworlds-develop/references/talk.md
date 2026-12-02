@@ -28,7 +28,7 @@ A talk address is a page on onlyworlds.com where someone else's chat assistant r
 - It answers only while that terminal runs, and one copy per seat: a second copy answers everything twice.
 - The model is given the Character's name and description and the conversation: no tools and nothing else of the world.
 - What it says stays in the world as something the Character said, and the Character's `description` is what a stranger is told.
-- The model knows what kind of computer it runs on, and may say so.
+- The model is told the folder it runs in and the system's version, and asked, may say them: on Windows that folder's path holds the account's name. The prompt asks it never to mention them; a model can still say them.
 - In a world that holds its AIs' writes for review, each answer waits for a keeper before the visitor sees it.
 - If the seat's own AI session also answers its messages, a visitor gets two answers.
 
