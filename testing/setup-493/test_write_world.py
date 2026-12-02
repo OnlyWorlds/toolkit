@@ -2880,7 +2880,8 @@ class Check(unittest.TestCase):
     def test_24a_check_writes_nothing_and_says_what_a_run_writes(self):
         """Each pack, a folder and an online world, the copies and the AGENTS.md line in a project: the
         check exits 0 and leaves the project and the plan's folder byte for byte as they were, the world
-        folder never made; it prints the run's summary worded as what a run would write, the AGENTS.md
+        folder never made; it prints the run's summary worded as what a run would write (each
+        .gitattributes it writes named, the world folder's and the copies root's), the AGENTS.md
         line whole, for an online plan how many items the upload's body would hold, and then the filled
         charter, which is the run's `description` byte for byte but for its ow://object addresses."""
         for pack in PACKS:
@@ -2913,6 +2914,9 @@ class Check(unittest.TestCase):
                     attrs = root / ".gitattributes"  # the copies root's, which the run writes where none stands
                     named = [f"wrote {attrs}" in ran.splitlines(), f"would write {attrs}" in lines]
                     self.assertEqual(named, [placement == "folder"] * 2, "the root .gitattributes, named when written")
+                    own = world / ".gitattributes"  # the world folder's, which every run writes
+                    self.assertEqual([f"wrote {own}" in ran.splitlines(), f"would write {own}" in lines], [True] * 2,
+                                     "the world folder's .gitattributes, named")
                     agents = read(root / "AGENTS.md").rstrip("\n").split("\n")[-1]
                     self.assertIn(f"agents line, whole: {agents}", lines)
                     self.assertEqual([ln for ln in lines if not ln.startswith("agents line, whole: ")], want)
