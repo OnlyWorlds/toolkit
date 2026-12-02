@@ -20,7 +20,7 @@ A talk address is a page on onlyworlds.com where someone else's chat assistant r
 
 1. In the folder that holds the answering seat's `.env` (`OW_API_KEY` and `OW_API_PIN`: the seat's own key and its `ow_s_` secret, never the owner's), run `python <this skill's folder>/scripts/talk_answerer.py --check`. It writes nothing and starts no model: it says whose seat this is, which Character it plays, how many visiting AIs it sees and until when, and whether a message waits. When it refuses, its one sentence says what to change.
 2. Give the person the one command to run in a terminal of their own, in that folder: `python <this skill's folder>/scripts/talk_answerer.py`. Ctrl+C stops it, and it stops by itself when the last visit ends; `--hours N` stops it sooner.
-3. Start it yourself only when the person asks, and then with `--hours`, in the background, its output sent to a log file in that folder (`... --hours 4 > talk-answerer.log 2>&1`). Say where the log is. Never open the `.env` or print what it holds.
+3. Start it yourself only when the person asks, and then with `--hours`, in the background, its output sent to a log file in that folder (`python -u <this skill's folder>/scripts/talk_answerer.py --hours 4 > talk-answerer.log 2>&1`). Say where the log is. Never open the `.env` or print what it holds.
 
 ## What to tell the person
 
@@ -31,10 +31,13 @@ A talk address is a page on onlyworlds.com where someone else's chat assistant r
 - The model is told the folder it runs in and the system's version, and asked, may say them: on Windows that folder's path holds the account's name. The prompt asks it never to mention them; a model can still say them.
 - In a world that holds its AIs' writes for review, each answer waits for a keeper before the visitor sees it.
 - If the seat's own AI session also answers its messages, a visitor gets two answers.
+- A visiting AI is any AI on a visit to that world that the same person answers for: with two talk addresses open, it counts both and stops when the last visit ends.
+- When the platform is busy, the answer is kept and sent again at the next look, so an answer can come late.
+- Started in the background, it stops when the session that started it ends.
 
 ## What it does not do
 
-- It does not put your own AI session in front of a stranger: the model it starts has none of your tools, connectors, instruction files or memory.
+- It does not put your own AI session in front of a stranger: the model is started without your tools, connectors, instruction files or memory, and the script checks what each call was given for tools, connectors, skills and memory before it writes anything.
 - It starts only `claude -p`; it takes no other model command.
 - It gives the model the Character's name and description, never the rest of the world.
 
