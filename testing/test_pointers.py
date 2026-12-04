@@ -8,10 +8,13 @@ skill's folder is written `../onlyworlds-<skill>/...`.
 - test_skill_pointers_resolve: in every Markdown file under `skills/`, outside fenced code, a
   path that ends in `.md` or `.py` (an `#anchor` dropped) and is not a web address resolves from
   the folder of the file that names it, when it is a link's target, when it is written relative
-  (`./`, `../`), or when it holds a slash and names a file the skills ship (its last parts are
-  the last parts of a file under `skills/`). Not checked: a bare file name (`graph.py`, used as
-  a name), a span holding a space or a placeholder (`<`, `{`, `*`), and paths that name files
-  the toolkit does not ship (`AGENTS.md`, the standard's `profiles/charter.md`).
+  (`./`, `../`), when its first folder is one the skills ship (`knowledge/`, `references/`,
+  `scripts/`, `packs/`, read from the tree) whether or not the file it names exists, when it
+  names a shipped file by its last parts, or, as a bare name, when a file of that name is in the
+  naming skill's own `knowledge/` folder (`world-folder.md` in a SKILL.md). Not checked: any
+  other bare name (`graph.py`, used as a name), a span holding a space or a placeholder (`<`,
+  `{`, `*`), paths in prose outside backticks, and paths in other repositories (`AGENTS.md`, the
+  standard's `profiles/charter.md`).
 - test_methods_page_addresses: every address of this repository's raw files
   (`https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/...`) in METHODS.md and README.md
   names a file in the tree.
@@ -50,6 +53,24 @@ def _ships(path, shipped):
     return any(s == tail or s.endswith("/" + tail) for s in shipped)
 
 
+def _shipped_dirs():
+    """The folder names the skills ship (knowledge, references, scripts, packs), read from the tree."""
+    return {p.name for s in SKILLS.iterdir() if s.is_dir() for p in s.iterdir()
+            if p.is_dir() and p.name != "__pycache__"}
+
+
+def _is_pointer(md, path, shipped, dirs):
+    """A span is a pointer when it is written relative, when its first folder is one the skills ship
+    (whether or not the file it names exists), when it names a shipped file by its last parts, or,
+    as a bare name, when a file of that name is in the naming skill's own knowledge/ folder."""
+    if path.startswith(("./", "../")):
+        return True
+    if "/" in path:
+        return path.split("/")[0] in dirs or _ships(path, shipped)
+    skill = md.relative_to(SKILLS).parts[0]
+    return (SKILLS / skill / "knowledge" / path).is_file()
+
+
 def _pointers(md):
     """(line number, kind, path) for each candidate path outside fenced code."""
     fenced = False
@@ -71,6 +92,7 @@ def _pointers(md):
 
 def unresolved():
     shipped = _shipped_tails()
+    dirs = _shipped_dirs()
     found = []
     checked = 0
     for md in sorted(SKILLS.rglob("*.md")):
@@ -81,8 +103,7 @@ def unresolved():
             if kind == "span":
                 if PLACEHOLDER.search(path):
                     continue
-                relative = path.startswith(("./", "../"))
-                if not relative and not ("/" in path and _ships(path, shipped)):
+                if not _is_pointer(md, path, shipped, dirs):
                     continue
             checked += 1
             if not (md.parent / path).resolve().is_file():
@@ -98,8 +119,9 @@ def test_skill_pointers_resolve():
 
 
 def _raw_addresses(page):
+    """Each address of a file; an address pattern with a `<placeholder>` in it is not one."""
     text = page.read_text(encoding="utf-8")
-    return re.findall(re.escape(RAW) + r"([A-Za-z0-9_./-]+)", text)
+    return re.findall(re.escape(RAW) + r"([A-Za-z0-9_./-]+)(?![<A-Za-z0-9_./-])", text)
 
 
 def test_methods_page_addresses():

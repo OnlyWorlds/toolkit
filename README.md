@@ -80,7 +80,7 @@ Importing your notes needs no Python: only the check the import runs on the fini
 
 ### Other AIs
 
-For an AI that cannot install anything, each job's page and what it needs to follow it are listed at https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/METHODS.md.
+For an AI that cannot install the plugin, each job's page and what it needs to follow it are listed at https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/METHODS.md.
 
 The skills CLI copies the skills into your project, for any agent that reads a skills folder (`--list` shows them without installing):
 ```bash
