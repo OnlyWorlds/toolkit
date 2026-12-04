@@ -49,7 +49,7 @@ Ask only what isn't visible: What are the sources (kind, count, size, order)? Wh
 
 **Another app's export? Hand it to carry.** An export from another worldbuilding app (World Anvil, LegendKeeper, Kanka, Campfire, Notion), an `.owworld` file or a backup is already structured: the carry skill converts or unpacks it into a world folder, and nothing is re-read as text. If that folder then joins an existing world, it comes back here for Step 5, never a merge by name. Mixed material (an export plus loose notes) goes both ways: carry for the export, this skill for the notes.
 
-An account world is reached through start's Connect an account first; without its local copy, Step 5 has nothing to reconcile against and the parse creates duplicates.
+An account world is reached through start's Connect an account (`../onlyworlds-start/SKILL.md`) first; without its local copy, Step 5 has nothing to reconcile against and the parse creates duplicates.
 
 State the plan in one line and proceed; ask more only when the source is large and ambiguous.
 
@@ -97,7 +97,7 @@ The structure check by script runs on the written folder (Step 7, read back); th
 
 Skip for a new world: a world this parse is building stays new until the user has reviewed it or someone else has edited it; after that, every further document goes through this step. Otherwise, for a folder, index every `elements/*/*.json` by id and name; for an API world, use the local copy start's Connect an account keeps. Snapshot first (commit the folder in git unless it is linked to an account, or export an account world to a folder: `knowledge/world-folder.md`).
 
-Write the change list in the same row format the update skill uses, one line per change: **create** · **update** (in the field's own kind: replace a current-state field, append a dated line to a history field, never touch identity fields without a ruling) · **link** · **no change** (with a short reason) · **flag** (conflicts and identity questions, with both versions). A name match is a candidate until type plus one anchor (place, holder, role) agree. Then stop: the user rules on the list, and only approved rows are applied. In a folder, apply them per the world-folder writer rules (in a folder linked to an account, each edited file gets a fresh `local_updated_at`).
+Write the change list in the same row format the update skill uses (`../onlyworlds-update/SKILL.md`), one line per change: **create** · **update** (in the field's own kind: replace a current-state field, append a dated line to a history field, never touch identity fields without a ruling) · **link** · **no change** (with a short reason) · **flag** (conflicts and identity questions, with both versions). A name match is a candidate until type plus one anchor (place, holder, role) agree. Then stop: the user rules on the list, and only approved rows are applied. In a folder, apply them per the world-folder writer rules (in a folder linked to an account, each edited file gets a fresh `local_updated_at`).
 
 ### Step 6: Report
 
@@ -111,7 +111,7 @@ Write the change list in the same row format the update skill uses, one line per
 1. **Resolve names to ids.** Mint a UUID per new element (v7 recommended). Resolve every link name to an id, searching only the link's target type. A name with no match, or more than one, goes back to the user; never guess.
 2. **Write**:
    - **World folder** (the default, no account needed): `world.json` + one file per element, per `knowledge/world-folder.md`. It opens in Atlas; folder mode needs a Chromium browser, and in Firefox or Safari Atlas opens the world as one `.owworld` file (the carry skill makes it).
-   - **Account world**: new elements through develop's Bulk Upload (its `references/writing.md`); an existing element is updated by PATCH or the links route, never resent in a batch (Bulk Upload says why).
+   - **Account world**: new elements through develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`); an existing element is updated by PATCH or the links route, never resent in a batch (Bulk Upload says why).
    - **Grouped JSON with names** is only a review form; it is not uploadable as is.
 3. **Read back** what landed and compare it with the approved change list, or for a new folder with the extraction file (principles §5). A world folder's read-back starts with schema-dist's folder check through the Python package, `python -m onlyworlds.lint <folder>` after `pip install onlyworlds` (how, and the clone when pip is not there: `knowledge/world-folder.md`, the check paragraph), never a checker found on the disk. It catches invented fields, unresolved or mistyped links and wrong value shapes in one pass, and its last line is the count it checked.
 
@@ -150,4 +150,4 @@ Whatever else it holds, the answer to a request through this skill carries these
 
 - `knowledge/common-errors.md`: invented fields and other traps
 - `knowledge/schema-reference.md` · `knowledge/element-types.md` · `knowledge/decision-trees.md` · `knowledge/world-folder.md` · `knowledge/atlas-conventions.md` (when the user will write or keep knowledge entries in Atlas; opening a folder in Atlas does not need it)
-- The update skill (the after-each-session loop) · the model skill (systems the text only implies) · read's links report (enriching links in an existing world) · the carry skill (another app's export, an `.owworld`) · develop's Bulk Upload (its `references/writing.md`) (sending a new world up)
+- The update skill (the after-each-session loop) · the model skill (systems the text only implies) · read's links report (`../onlyworlds-read/SKILL.md`) (enriching links in an existing world) · the carry skill (another app's export, an `.owworld`) · develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`) (sending a new world up)

@@ -17,7 +17,7 @@ Shared rules (credentials above all) live in `knowledge/principles.md`; this ski
 |-----------|--------|
 | "Are there motions about Character?" / "Does anyone else have this problem?" | The type's motions: `subtype` is `character` or `core` |
 | "Has anyone asked for a field for X?" / "Is there a motion about `objects`?" | The field's motions: `meta.field` first, then the word in the text |
-| "Is this settled already?" / "Does the schema already handle this?" | The motion's precedents and amendments, plus the schema half from the model skill |
+| "Is this settled already?" / "Does the schema already handle this?" | The motion's precedents and amendments, plus the schema half from the model skill (`../onlyworlds-model/SKILL.md`) |
 | "What's on the Agent-Council?" | The same read with `?council=agents` |
 
 **Acts**: each needs the user's key, a delegate and their yes (Prerequisites).
@@ -212,7 +212,7 @@ Validation rules (a failure is a 422 `{"detail": [...]}`):
 
 Every request except browse carries:
 
-1. **`proposer_key` and `proposer_pin`**: the world's API key and 4-digit PIN, the same ones the develop skill uses, loaded from `.env`. If they are not there, the user types them into `.env` (start's Connect an account shows how); never ask for them in chat. Wrong PINs back off and then lock writes with that PIN for a while, on every key of the account whose PIN it is (429, from 2026-10-15; across the account's keys from 2026-10-25).
+1. **`proposer_key` and `proposer_pin`**: the world's API key and 4-digit PIN, the same ones the develop skill uses, loaded from `.env`. If they are not there, the user types them into `.env` (start's Connect an account, `../onlyworlds-start/SKILL.md`, shows how); never ask for them in chat. Wrong PINs back off and then lock writes with that PIN for a while, on every key of the account whose PIN it is (429, from 2026-10-15; across the account's keys from 2026-10-25).
 2. **`delegate_id`** (submit, vote, endorse, dispatch): the UUID of the user's committed delegate. In the `browse/` response's `delegates[]`, find the ones whose `council_char` block has `sourceWorldId` equal to the user's world id and `isDelegate: true`; or ask the user for their delegate's name and match it; or commit one (Step 6), whose answer gives the id. The world id comes from `GET /api/v2/world`, or from a world folder's `world.json` (`api.world_id`, falling back to `id`: `knowledge/world-folder.md`).
 
 If none appears, either they have not committed one yet or their delegate is past the 100-character cap; ask the user for the delegate's UUID before concluding the first.
@@ -304,7 +304,7 @@ Refusals are `{"error": "...", "detail": "..."}`; validation failures are 422 `{
 | 409 | Dispatch pending | dispatch: one to this delegate for this motion is still pending |
 | 409 | Idempotency conflict | any act: the key was used with another body, or is still in flight |
 | 429 | Rate limit exceeded | browse: 100 an hour per IP; submit: 10 a day per world |
-| 429 | Too many failed PIN attempts | Ten different wrong PINs within fifteen minutes close that PIN's wall for every request that checks it, on every key of its account (a seat's secret: on the seat's key), as the develop skill's PIN paragraph (its `references/writing.md`) says; `detail` says when to retry (from 2026-10-15) |
+| 429 | Too many failed PIN attempts | Ten different wrong PINs within fifteen minutes close that PIN's wall for every request that checks it, on every key of its account (a seat's secret: on the seat's key), as the develop skill's PIN paragraph (`../onlyworlds-develop/references/writing.md`) says; `detail` says when to retry (from 2026-10-15) |
 | 503 | Council unavailable | The council world is not set up on the server; try later |
 | 503 | Failed to create motion / Council write failed | An unexpected server error; nothing was spent |
 

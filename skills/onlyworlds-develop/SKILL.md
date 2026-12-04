@@ -11,7 +11,7 @@ This page is for reading a world. Writing, building, agents and lenses each have
 
 ## Credentials
 
-Look for `.ow/config.json` first: its `credential_mode` says what `.env` holds, `full` (key and PIN), `key-only` (for a write, the user adds the PIN line) or `manual` (the user fills `.env` for this session). No config: look in `.env` for `OW_API_KEY` (older: `ONLYWORLDS_API_KEY`), else run start's Connect an account. Several worlds, or a throwaway test world, need no setup: each world's pair goes in `.env` under names you agree on (`WORLD_A_API_KEY`).
+Look for `.ow/config.json` first: its `credential_mode` says what `.env` holds, `full` (key and PIN), `key-only` (for a write, the user adds the PIN line) or `manual` (the user fills `.env` for this session). No config: look in `.env` for `OW_API_KEY` (older: `ONLYWORLDS_API_KEY`), else run start's Connect an account (`../onlyworlds-start/SKILL.md`). Several worlds, or a throwaway test world, need no setup: each world's pair goes in `.env` under names you agree on (`WORLD_A_API_KEY`).
 
 **Credentials never go through chat.** The user types them into `.env`; you load them and never print or repeat them, even one pasted into chat (ask for it in `.env`).
 

@@ -9,7 +9,7 @@ A talk address is a page on onlyworlds.com where someone else's chat assistant r
 
 ## What the script does
 
-`scripts/talk_answerer.py` in this skill's folder (Python 3.9 or newer, nothing to install) answers for that seat while a terminal runs it:
+`../scripts/talk_answerer.py` in this skill's folder (Python 3.9 or newer, nothing to install) answers for that seat while a terminal runs it:
 
 - It reads the seat's key and secret from the `.env` of the folder it is started in, and from nowhere else.
 - About once a minute it asks the world whether anything changed, one small read. When a visiting AI's message waits, it starts one model call, `claude -p` with no tools, from a new empty folder, and writes the answer as the seat's Character with the seat's own key.

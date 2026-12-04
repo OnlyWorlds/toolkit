@@ -50,7 +50,7 @@ In every tier the change list is the artifact: readable, reviewable, kept.
 
 ### Step 3: Learn how the world keeps its fields
 
-Field kinds (replaced, appended with a dated line, never touched) are defined in principles §4. The job here is to find THIS world's: look at how it was updated before (a previous session's edits, version history, or a few elements of each type) and write down, per type, which fields are which and where standing rules and secrets live. Which fields a type has at all, and what each link field points at, is the type's section of `knowledge/schema-reference.md`. If the world has a world rules file from an import (import's Step 2), this belongs in it, beside the taxonomy the update should keep using. An update proposes nothing in a never-touched field without a flag.
+Field kinds (replaced, appended with a dated line, never touched) are defined in principles §4. The job here is to find THIS world's: look at how it was updated before (a previous session's edits, version history, or a few elements of each type) and write down, per type, which fields are which and where standing rules and secrets live. Which fields a type has at all, and what each link field points at, is the type's section of `knowledge/schema-reference.md`. If the world has a world rules file from an import (import's Step 2, `../onlyworlds-import/SKILL.md`), this belongs in it, beside the taxonomy the update should keep using. An update proposes nothing in a never-touched field without a flag.
 
 ### Step 4: Design the procedure together
 
@@ -66,7 +66,7 @@ Write each answer into a file in their project (e.g. `update-procedure.md`). The
    - what changed (in each field's own kind: replace, append a dated line, or flag)
    - threads: advanced only when their next step actually happened, not when they were mentioned
    - who learned what: a first telling, a witnessed secret, a discovery becomes knowledge held by that character or group (a group needs a knower-group first, e.g. a party Collective with the player characters as members). An entry inferred rather than witnessed (she was at the battle, so she knows who won) links its `events` to the Events it was inferred from, so a reader can trace it back to them
-   - what finished (the dead, the departed, the resolved): retired by the field's own marker, so context stops picking them by default: a Character's death as model's "Marking a Dead Character" says (the one home of that convention), an `end_date` on a Relation or Event, a Title's `revoke_date`
+   - what finished (the dead, the departed, the resolved): retired by the field's own marker, so context stops picking them by default: a Character's death as model's "Marking a Dead Character" (`../onlyworlds-model/SKILL.md`) says (the one home of that convention), an `end_date` on a Relation or Event, a Title's `revoke_date`
 5. **The row format**: one line per change, from a small fixed set of operations (create · update · append · link · retire · event · knowledge · flag), with target, old and new value, and evidence (a quote or a pointer into the session). Keep a short list of what was deliberately NOT proposed, and why.
 6. **Identity before names.** Before an existing element's name goes into a row, confirm it is the same thing (principles §3). A different referent is a collision note, never an edit.
 7. **Flags**: ambiguity, near-names, contradictions with canon, a link whose target is the wrong type for its field, anything that might be a mistake. Rule them by reading the session, never the proposer's summary. A proposal with zero flags deserves suspicion. Contradiction is sometimes the world: rumours, lies, and disputed histories are content, recorded as what someone believes.
@@ -91,7 +91,7 @@ Resolve one real session. Walk the rows with the user. A ruling they had to inve
 ### Step 7: Name the next rung
 
 - **history in git**: commit the world folder after each update, with the change list as the message; `main` is canon and a branch is a timeline (a what-if, an alternate ending). A folder linked to an account (its `world.json` has an `api` block) is never committed: version an unlinked copy (`knowledge/world-folder.md`, keeping history)
-- **recall testing**: resolve a session whose correct result is known, and compare; read's consistency report cannot see a dropped fact
+- **recall testing**: resolve a session whose correct result is known, and compare; read's consistency report (`../onlyworlds-read/SKILL.md`) cannot see a dropped fact
 - **resolve in story order** when several sessions are pending
 - **derived views** (timelines, relationship registers) computed from the kept change lists instead of maintained by hand
 
@@ -134,9 +134,9 @@ The list goes in a file beside the session's notes, never inside the world folde
 | canon status, custom state | `x_*` extension fields |
 | verbatim vs editorial | a Narrative's `story` (the only type with that field) vs any element's `description` |
 
-Every-line happenings (each exchange, each roll) go in a log beside the world, not in elements (principles §1). That log points at element ids, never copies of element text; a tool that follows the change feed (develop's Sync Changes) applies its delete rows, so an element gone from the world goes from the tool.
+Every-line happenings (each exchange, each roll) go in a log beside the world, not in elements (principles §1). That log points at element ids, never copies of element text; a tool that follows the change feed (develop's Sync Changes, `../onlyworlds-develop/SKILL.md`) applies its delete rows, so an element gone from the world goes from the tool.
 
-**To write**: edit files in a world folder (`knowledge/world-folder.md`, writer rules; in a folder linked to an account, every edited file gets a fresh `local_updated_at`), or use the API as the develop skill gives it: an existing element by PATCH of only the fields its row names, read first; multi-link changes through develop's Add or Remove Links; new elements through develop's Bulk Upload (both in its `references/writing.md`).
+**To write**: edit files in a world folder (`knowledge/world-folder.md`, writer rules; in a folder linked to an account, every edited file gets a fresh `local_updated_at`), or use the API as the develop skill gives it: an existing element by PATCH of only the fields its row names, read first; multi-link changes through develop's Add or Remove Links; new elements through develop's Bulk Upload (both in its `../onlyworlds-develop/references/writing.md`).
 
 **A write that comes back as a proposal.** A world whose owner takes an AI seat's writes as proposals (`agent_writes_proposed` on `GET /api/v2/world`) answers a seat's PATCH or link write with `202` and a body of exactly `{"proposal": {...}}`: the element did not change, and the world's keeper accepts or declines it. A new element lands marked `x_review_proposed`, waiting the same way. Read the queue with `GET /api/v2/world/proposals` (open rows by default; `?element=<id>` for one element), report each row to the user as proposed, not applied, and never resend it. The read-back of Step 4's checks then compares the approved rows with the queue, not with the elements.
 

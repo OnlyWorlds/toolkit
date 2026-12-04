@@ -23,7 +23,7 @@ Shared rules (identity, code counts, propose-review-apply, merge-don't-overwrite
 ## Step 1: Pick the Source
 
 - **World folder** (no account needed): the current directory if it holds `world.json`, else the folder the user names (for Atlas, the world's own subfolder, not the `onlyworlds-atlas/` wrapper). Read `world.json` and each `.json` file directly in a type folder under `elements/`, never a dot-file or anything under a dot-folder, keyed on the internal id, never the filename (`knowledge/world-folder.md`, "Reading a folder"). For an Atlas world, also read `knowledge/atlas-conventions.md`.
-- **API**: export the world to a folder first, then treat it as one: `knowledge/world-folder.md`, "Exporting an account world to a folder", gives the walk and the file shape, and the develop skill's list rules hold for the calls (`www.`, singular endpoints, exact headers, follow `next_cursor` until `has_more` is false). Load credentials from `.env`, as start's Connect an account writes it (principles §6): `set -a; . ./.env; set +a`, and fill an unset `OW_*` name from its older `ONLYWORLDS_*` twin (`OW_API_KEY=${OW_API_KEY:-$ONLYWORLDS_API_KEY}`, likewise the PIN). A read key (`ow_r_`) reads without a PIN; every write needs one. If there are none, ask the user to type them into `.env` themselves; never ask for them in chat, never print one.
+- **API**: export the world to a folder first, then treat it as one: `knowledge/world-folder.md`, "Exporting an account world to a folder", gives the walk and the file shape, and the develop skill's list rules (`../onlyworlds-develop/SKILL.md`) hold for the calls (`www.`, singular endpoints, exact headers, follow `next_cursor` until `has_more` is false). Load credentials from `.env`, as start's Connect an account (`../onlyworlds-start/SKILL.md`) writes it (principles §6): `set -a; . ./.env; set +a`, and fill an unset `OW_*` name from its older `ONLYWORLDS_*` twin (`OW_API_KEY=${OW_API_KEY:-$ONLYWORLDS_API_KEY}`, likewise the PIN). A read key (`ow_r_`) reads without a PIN; every write needs one. If there are none, ask the user to type them into `.env` themselves; never ask for them in chat, never print one.
 
 The export is for reading: approved changes to an account world go back through the API, not into it. The rest is the same for both sources.
 
@@ -189,7 +189,7 @@ Apply only the approved items.
 2. **Edit per the world-folder writer rules**: change only the approved link fields; keep every other field, including `atlas_*`/`shadow_*`/`x_*` values and nulls, value for value; keep keys in their original order. In a folder linked to an account, set a fresh `local_updated_at` on every edited file, or Atlas never sends the edit. A new Relation is a new file: mint a UUID, name the file per the folder rules, and omit `local_updated_at`/`server_updated_at`.
 3. **Read back**: re-load each edited file and confirm every approved link landed and nothing else changed (principles §5).
 
-**API** (develop's Add or Remove Links (its `references/writing.md`) is the full reference):
+**API** (develop's Add or Remove Links (`../onlyworlds-develop/references/writing.md`) is the full reference):
 
 - **Multi-link fields** (`objects`, `characters`, `friends`, …): the links endpoint adds and removes atomically on the server, skips ids already linked, tolerates removing ids that aren't there, and returns `400 invalid_link` if an added target doesn't exist. MCP-connected users: the `edit_links` tool does the same.
 ```bash
@@ -237,7 +237,7 @@ Python 3, stdlib only; it writes nothing. It reads the link and date fields from
 | names | two elements of one type with the same name (case and spaces folded) | one edit apart, or one name inside another |
 | links | an id that names nothing, or an element of the wrong type; a Relation with the same element at both ends | |
 
-- **Deaths** follow the model skill's convention, its one home ("Marking a Dead Character"): a `[Deceased] ` prefix on a Character's `physicality` or a Creature's `status` marks the death. The death date is a year right after the prefix; else the year on `background`'s death line, where the convention writes it; else a lone integer in the rest of the field.
+- **Deaths** follow the model skill's convention, its one home ("Marking a Dead Character", `../onlyworlds-model/SKILL.md`): a `[Deceased] ` prefix on a Character's `physicality` or a Creature's `status` marks the death. The death date is a year right after the prefix; else the year on `background`'s death line, where the convention writes it; else a lone integer in the rest of the field.
 - **Mutual bonds**: the schema names no link field as mutual (`Character.friends` is each character's own view), so a one-way bond is not a finding. If the user says their world treats a field as mutual, pass `--mutual Character.friends`.
 - **Places** owns `location` and `parent_location`; `--links` alone skips them.
 - **The room**: the script checks every element, the room's too. A finding on a room element is the room's, not the lore's: report it apart.

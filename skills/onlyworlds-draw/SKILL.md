@@ -34,7 +34,7 @@ Ask which picture only if the user's words do not say. "Connections", "web", "gr
 
 - **World folder**: the current directory if it holds `world.json`, else the folder the user names (for Atlas, the world's own subfolder, not the `onlyworlds-atlas/` wrapper). The scripts read it as `world-folder.md` says ("Reading a folder"): each `.json` file directly in a type folder under `elements/` (and a legacy `spatial/`), never a dot-file or anything under a dot-folder, keyed on the id inside the file.
 - **Account world, graph**: the platform already draws it, so build nothing. Send the user to the world's **Graph view**: the owner's, from the world page while signed in, or the public page's when the world's public page is on: `onlyworlds.com/w/<address>/graph`, a page anyone opens with no sign-in, and beside it `graph.json`, the file it draws, read keyless as the public reads the world (no hidden, proposed or room element). Describe where it is in words; print no URL you have not opened and seen answer. Draw a local graph of an account world only for a cut the page lacks (one cluster, one type, a character's circle) or a file to keep.
-- **Account world, map or timeline, or a cut of the graph**: export it to a folder first (`world-folder.md`, "Exporting an account world to a folder"; the credentials as start's Connect an account writes them), then draw the folder. The export is for drawing; it is never pushed back.
+- **Account world, map or timeline, or a cut of the graph**: export it to a folder first (`world-folder.md`, "Exporting an account world to a folder"; the credentials as start's Connect an account, `../onlyworlds-start/SKILL.md`, writes them), then draw the folder. The export is for drawing; it is never pushed back.
 
 ### 2. Code draws, the model chooses
 
@@ -66,7 +66,7 @@ Principles §2: the script reads the folder and computes every position, link an
 - **The range** is `time_range_min..time_range_max`. A date outside it is counted, not drawn, and a span crossing an edge is cut there. A world with no range is drawn over its own dates, and the foot says so.
 - **Eras** are Constructs with both a `start_date` and an `end_date`: their own rows at the top, and shaded bands behind every row when they do not overlap.
 - **The calendar**: an `atlas_calendar` field (schema-dist `profiles/calendar.md`) labels the dates, read through the `onlyworlds` package (`onlyworlds.calendar`): the one `--calendar` names, else the one the World names in `x_calendar`, else the world's only calendar; several and none named, none speaks and the script says how to pick. A calendar on an element the page leaves out labels it only when `--calendar` picks it, and the page says nothing else of calendars: the rest is the terminal's. Draw never changes the world: to have the World name its calendar, ask the person which, and only on their yes write that element's id, exactly as written, into `world.json`'s `x_calendar` (for an account world, on the account's World: its export is never pushed back). A World naming no calendar of the world, or a value that is not a calendar, leaves bare numbers, and the script says so. The axis counts plain steps; the labels, the hover text and the panel speak the calendar.
-- **Undated** elements are counted as not placed, never placed. A span whose end comes before its start is drawn at its start and counted (the read skill's consistency report is the place to fix it).
+- **Undated** elements are counted as not placed, never placed. A span whose end comes before its start is drawn at its start and counted (the read skill's consistency report, `../onlyworlds-read/SKILL.md`, is the place to fix it).
 
 ### 6. Head and foot
 
@@ -74,7 +74,7 @@ Every page says what it is true as of and which folder it was read from, by the 
 
 ### 7. Never write to the world
 
-Output goes in `draw/` beside the world folder, never into `elements/`, and no element file is touched. To change what the picture shows, change the world: the update skill for a finished session, the import skill for new material, develop's Bulk Upload (its `references/writing.md`) for an account world.
+Output goes in `draw/` beside the world folder, never into `elements/`, and no element file is touched. To change what the picture shows, change the world: the update skill for a finished session, the import skill for new material, develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`) for an account world.
 
 ## Colour
 
