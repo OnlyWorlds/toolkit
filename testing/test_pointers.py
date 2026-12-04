@@ -14,7 +14,8 @@ skill's folder is written `../onlyworlds-<skill>/...`.
   naming skill's own `knowledge/` folder (`world-folder.md` in a SKILL.md). Not checked: any
   other bare name (`graph.py`, used as a name), a span holding a space or a placeholder (`<`,
   `{`, `*`), paths in prose outside backticks, and paths in other repositories (`AGENTS.md`, the
-  standard's `profiles/charter.md`).
+  standard's `profiles/charter.md`). So it does not see a misspelt bare name (`world-folders.md`),
+  a misspelt first folder (`knowlege/…`), a bare name inside `references/`, or a path in prose.
 - test_methods_page_addresses: every address of this repository's raw files
   (`https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/...`) in METHODS.md and README.md
   names a file in the tree.

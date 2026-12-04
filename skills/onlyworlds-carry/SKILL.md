@@ -17,9 +17,9 @@ The `onlyworlds` Python package unless said (`pip install onlyworlds`, Python 3.
 |---|---|
 | folder → one file | `write_world_file(folder, "w.owworld")`; for someone else, `include_hidden=False` (Step 3) |
 | one file → folder | `read_world_file(path).to_folder(dir)` |
-| account → folder | `export_world(dir, api_key=..., pin=...)`, Atlas's download, or the `/changes` walk (world-folder.md, exporting an account world) |
+| account → folder | `export_world(dir, api_key=..., pin=...)`, Atlas's download, or the `/changes` walk (`knowledge/world-folder.md`, exporting an account world) |
 | folder edits → account | `push(baseline, folder, api_key=..., pin=..., log_path=...)`, `plan_push` or `dry_run=True` first (patches only) |
-| new folder → new account world | develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`), keys stripped per world-folder.md's writer rules; with an account token, the world and its elements in one call (Other moves, the handover) |
+| new folder → new account world | develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`), keys stripped per `knowledge/world-folder.md`'s writer rules; with an account token, the world and its elements in one call (Other moves, the handover) |
 | World Anvil, LegendKeeper, Kanka, Campfire, Notion → folder | the door with `--plan`, then without it (The doors) |
 | folder → Markdown for an AI notebook · → OKF | `python -m onlyworlds.pack FOLDER OUT` · `python -m onlyworlds.okf FOLDER OUT` (after `pip install "onlyworlds[okf]"`, which adds PyYAML) |
 | Azgaar in · Foundry VTT out · an Obsidian vault | the public converters · the Obsidian plugin (Neighbours) |
