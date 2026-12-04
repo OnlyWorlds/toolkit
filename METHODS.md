@@ -1,12 +1,14 @@
 # Methods
 
-Each job this toolkit does is written down as a page. Find the job in the table, fetch its page and follow it. A path written inside a page is relative to that page's own address: in `https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-import/SKILL.md`, the path `knowledge/principles.md` is `https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-import/knowledge/principles.md`. A path a page says is in the schema distribution (`profiles/…`, `example/…`, `walk/…`) is under `https://raw.githubusercontent.com/OnlyWorlds/schema-dist/main/` instead. Where a page names another skill (import, model, develop), that skill's page is `../onlyworlds-<name>/SKILL.md` from the page you are on, which is `https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-<name>/SKILL.md`, and its jobs are in this table.
+Each job this toolkit does is written down as a page. Find the job in the table, fetch its page and follow it. Ask your fetch tool for a page's whole text: a summary drops steps and addresses. A path written inside a page is relative to that page's own address: in `https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-import/SKILL.md`, the path `knowledge/principles.md` is `https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-import/knowledge/principles.md`. A path a page says is in the schema distribution (`profiles/…`, `example/…`, `walk/…`) is under `https://raw.githubusercontent.com/OnlyWorlds/schema-dist/main/` instead. Where a page names another skill (import, model, develop), that skill's page is `../onlyworlds-<name>/SKILL.md` from the page you are on, which is `https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-<name>/SKILL.md`; develop's other pages are in its `references/` folder, and every skill's jobs are in this table.
 
 The last column says what a reader needs to follow the page:
 
 - **Files**: fetch pages, and read and write files in a folder.
 - **A shell with Python**: run commands and Python scripts. Where a row names the `onlyworlds` package, that is `pip install onlyworlds`, which needs Python 3.12 or newer. To run a skill's scripts, work from a copy of the repository (`git clone https://github.com/OnlyWorlds/toolkit`, its zip, or `npx skills add OnlyWorlds/toolkit`): a script reads the files beside it.
 - **A key**: the person's key, and their PIN for a write, in a `.env` file, and the means to send them in a header without printing them.
+
+A job that needs a shell or a key is not done without it: say what it needs and stop.
 
 | The job | Its page | What it needs |
 |---|---|---|
