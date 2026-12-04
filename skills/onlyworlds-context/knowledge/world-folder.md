@@ -46,6 +46,7 @@ The page's "Rules for tools" is the whole list; these are the ones that bite.
 
 - Serialization: UTF-8 without BOM, LF line endings (not CRLF, also on Windows), 2-space indent, one trailing newline, keys in the order received (do not sort them).
 - Every type goes under `elements/<type>/`. Omit directories for types with no elements. Never write `spatial/`; an element read from a file is written back to that file.
+- Write no `world` key in an element file: the folder is its world, and a reader gives one no meaning.
 - Keep each file's keys, their spellings and their order. Reading or editing a file never renames a key, and a writer never invents data the source lacks, timestamps included.
 - Write `format_version` only when you create the folder. Never add one to a folder you did not create.
 - Never create or edit a `.gitignore`, or anything inside a tool's dot-folder, in a folder you did not create.
