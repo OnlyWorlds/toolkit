@@ -32,10 +32,10 @@ A world folder on disk (`world.json` + `elements/`) never needs credentials; onl
 
 | User wants | Point them to |
 |---|---|
-| Which tools exist | The tools page, `https://onlyworlds.github.io/docs/tools/` |
+| Which tools exist | The tools page, `https://docs.onlyworlds.com/docs/tools/` |
 | A visual app to build and browse their world | **Atlas** (`atlas.onlyworlds.com`) |
-| To open an account world to everyone | the world page, **Settings**, **Who can see this world**: **Anyone can read it, with no account** (the API and tools then read it keyless), and **Give it a public page** for a public page at `onlyworlds.com/w/<address>`, with its graph; hidden elements stay hidden. [The public page](https://onlyworlds.github.io/docs/development/api/public.html) |
-| To try the API with no account | the practice world: a shared key and PIN on the docs' [Keys page](https://onlyworlds.github.io/docs/getting-started/keys.html#the-practice-world), reset every night; the develop skill's Credentials, in its `../onlyworlds-develop/references/writing.md` |
+| To open an account world to everyone | the world page, **Settings**, **Who can see this world**: **Anyone can read it, with no account** (the API and tools then read it keyless), and **Give it a public page** for a public page at `onlyworlds.com/w/<address>`, with its graph; hidden elements stay hidden. [The public page](https://docs.onlyworlds.com/docs/development/api/public.html) |
+| To try the API with no account | the practice world: a shared key and PIN on the docs' [Keys page](https://docs.onlyworlds.com/docs/getting-started/keys.html#the-practice-world), reset every night; the develop skill's Credentials, in its `../onlyworlds-develop/references/writing.md` |
 | To read the schema in their own tool | schema-dist (`github.com/OnlyWorlds/schema-dist`): vendor its walk; the develop skill |
 | To report a bug or ask for a feature | `onlyworlds.com/feedback` |
 
@@ -55,7 +55,7 @@ Listen for signals from the routing table above. Don't interrogate: one open que
 
 ### 2. Explain OnlyWorlds (When Needed)
 
-OnlyWorlds is an open standard for worldbuilding data: 22 element types with defined fields and links, free and open source. A world is a folder of JSON files on disk, or a hosted world on onlyworlds.com behind the API. It is a protocol, not a product: tools built on it exchange worlds freely, with no lock-in. The full picture: `https://onlyworlds.github.io/docs/`.
+OnlyWorlds is an open standard for worldbuilding data: 22 element types with defined fields and links, free and open source. A world is a folder of JSON files on disk, or a hosted world on onlyworlds.com behind the API. It is a protocol, not a product: tools built on it exchange worlds freely, with no lock-in. The full picture: `https://docs.onlyworlds.com/docs/`.
 
 ### 3. Check for Existing Setup
 

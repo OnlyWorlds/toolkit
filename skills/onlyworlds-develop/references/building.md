@@ -14,7 +14,7 @@ curl -s -A "my-tool/1.0" https://www.onlyworlds.com/api/v2/openapi.json -o opena
 python -c "import json,sys; p=json.load(open('openapi.json',encoding='utf-8'))['paths']; print(json.dumps(p['/api/v2/'+sys.argv[1]],indent=1)[:6000] if sys.argv[1:] else '\n'.join(p))" bulk
 ```
 
-With no argument it lists the paths; name one without its `/api/v2/`. A type's field descriptors: `GET /api/metadata/{type}/`. Concepts: https://onlyworlds.github.io/docs/. A version you state is one you read from npm or PyPI this session.
+With no argument it lists the paths; name one without its `/api/v2/`. A type's field descriptors: `GET /api/metadata/{type}/`. Concepts: https://docs.onlyworlds.com/docs/. A version you state is one you read from npm or PyPI this session.
 
 ## Building a Tool
 
@@ -69,7 +69,7 @@ A read key in a public bundle lets anyone read that world: use one only for a pu
 
 #### Sign in with OnlyWorlds
 
-A tool whose users have an onlyworlds.com account can sign them in without ever seeing a password: OAuth 2.1's authorization code with PKCE (S256), the browser sent to `https://www.onlyworlds.com/signin/authorize` and the code traded once at `POST /api/v2/auth/token` for an `ow_a_` account token. The SDK does both ends: `signInWithOnlyWorlds` sends the person, `completeSignIn` on the return page answers the token. Only a tool in the registry can sign people in (`GET /api/v2/auth/clients`, no credential); how a tool is added: [Sign in with OnlyWorlds](https://onlyworlds.github.io/docs/development/api/signin.html). With the token, the account's AI uses: `GET /api/v2/account/ai` lists them, `POST /api/v2/account/ai/ask` answers a question from the elements your own search sends, and `POST /api/v2/account/ai/sort` turns notes into proposed changes, which the tool applies only as the person accepts them. Each spends from the account's daily token rating.
+A tool whose users have an onlyworlds.com account can sign them in without ever seeing a password: OAuth 2.1's authorization code with PKCE (S256), the browser sent to `https://www.onlyworlds.com/signin/authorize` and the code traded once at `POST /api/v2/auth/token` for an `ow_a_` account token. The SDK does both ends: `signInWithOnlyWorlds` sends the person, `completeSignIn` on the return page answers the token. Only a tool in the registry can sign people in (`GET /api/v2/auth/clients`, no credential); how a tool is added: [Sign in with OnlyWorlds](https://docs.onlyworlds.com/docs/development/api/signin.html). With the token, the account's AI uses: `GET /api/v2/account/ai` lists them, `POST /api/v2/account/ai/ask` answers a question from the elements your own search sends, and `POST /api/v2/account/ai/sort` turns notes into proposed changes, which the tool applies only as the person accepts them. Each spends from the account's daily token rating.
 
 ### Step 5: Local Development
 
@@ -132,7 +132,7 @@ const saved = await client.get('character', id); // verify what landed (principl
 A game takes a world with no key and no network: a world folder, or one `.owworld` file (the carry skill packs it). The API comes in when the game writes back.
 
 - **Unity**: the `unity-sdk` package (Package Manager, Add package from git URL, `https://github.com/OnlyWorlds/unity-sdk.git?path=/Packages/com.onlyworlds.sdk`) reads a folder, an `.owworld` or an account world into typed elements and writes them back; its README is the truth for its calls.
-- **Godot, Unreal and others**: no public package yet. Read the folder (`../knowledge/world-folder.md`: one JSON file per element) or the archive by spec §4.7 ([World folders](https://onlyworlds.github.io/docs/schema/folders)).
+- **Godot, Unreal and others**: no public package yet. Read the folder (`../knowledge/world-folder.md`: one JSON file per element) or the archive by spec §4.7 ([World folders](https://docs.onlyworlds.com/docs/schema/folders)).
 - **The map as space**: a Pin's and a Marker's `x`, `y` count in pixels from the Map's bottom-left (an engine whose y runs down flips it); the picture is the Map's `image_url`; Maps nest by `parent_map`. Height is optional: a Pin's and a Marker's `z` is its elevation in the same pixels, upward, and a Map's `depth` is the z extent; few worlds fill them, so a game brings its own. The rules are the map-space profile (`profiles/map-space.md` in github.com/OnlyWorlds/schema-dist, with its fixture), read by `mapSpace` in the SDK and `map_space` in the Python package: each Map's frame, each Zone's outline, each Pin's point, and the scale in metres per pixel from a Map's `x_metres_per_pixel` (none without it).
 - **An archive reader of your own** is graded by schema-dist's `fixtures/owworld/` (each zip with its verdict): run every case before trusting it. A runtime's own zip reader, JSON parser (numbers as floats) and Unicode tables each fail some.
 

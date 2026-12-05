@@ -216,7 +216,7 @@ my-app/
 
 ## CORS Notes
 
-Every `/api/` route answers a browser request from any origin: a static host, your own domain, `localhost` on any port, and a page opened from disk (origin `null`). The server echoes the request's origin back (never `*`) and sends no credentials, so the key in the request is what grants access, not where the page is served from. Only onlyworlds.com's own pages (the portal, outside `/api/`) keep an origin list. Details: https://onlyworlds.github.io/docs/development/api/cors.html.
+Every `/api/` route answers a browser request from any origin: a static host, your own domain, `localhost` on any port, and a page opened from disk (origin `null`). The server echoes the request's origin back (never `*`) and sends no credentials, so the key in the request is what grants access, not where the page is served from. Only onlyworlds.com's own pages (the portal, outside `/api/`) keep an origin list. Details: https://docs.onlyworlds.com/docs/development/api/cors.html.
 
 Scripts and servers are not affected by CORS at all.
 

@@ -53,7 +53,7 @@ The report closes it: what each source contributed, what was not extracted, the 
 
 **Move it**: pack a world folder into one `.owworld` file and back, bring in an export from World Anvil, LegendKeeper, Kanka, Campfire or Notion, or export to Markdown.
 
-**Build on it**: use world data as a backend for tools, games, and AI agents. REST API, TypeScript SDK, a live [MCP server](https://onlyworlds.github.io/docs/development/mcp), no infrastructure to manage.
+**Build on it**: use world data as a backend for tools, games, and AI agents. REST API, TypeScript SDK, a live [MCP server](https://docs.onlyworlds.com/docs/development/mcp), no infrastructure to manage.
 
 ## Install
 
@@ -151,13 +151,13 @@ With a free OnlyWorlds account ([onlyworlds.com](https://www.onlyworlds.com)), t
 
 ## For AI Builders
 
-OnlyWorlds is a typed, persistent, portable world-state layer for AI systems: the modeled-domain slot in a memory stack. Connect an agent through the [MCP server](https://onlyworlds.github.io/docs/development/mcp), read a world folder as a clean typed corpus, or build on the API/SDK. The **develop** skill carries the connect lines and the patterns that work; positioning and the connect surfaces are on the docs' [AI page](https://onlyworlds.github.io/docs/development/ai.html).
+OnlyWorlds is a typed, persistent, portable world-state layer for AI systems: the modeled-domain slot in a memory stack. Connect an agent through the [MCP server](https://docs.onlyworlds.com/docs/development/mcp), read a world folder as a clean typed corpus, or build on the API/SDK. The **develop** skill carries the connect lines and the patterns that work; positioning and the connect surfaces are on the docs' [AI page](https://docs.onlyworlds.com/docs/development/ai.html).
 
 ## Resources
 
-- [Documentation](https://onlyworlds.github.io)
+- [Documentation](https://docs.onlyworlds.com)
 - [API Reference](https://www.onlyworlds.com/api/docs)
-- [MCP Server](https://onlyworlds.github.io/docs/development/mcp): connect an MCP client (Claude Code/Desktop) to your world; the server's own address is `https://www.onlyworlds.com/mcp`
+- [MCP Server](https://docs.onlyworlds.com/docs/development/mcp): connect an MCP client (Claude Code/Desktop) to your world; the server's own address is `https://www.onlyworlds.com/mcp`
 - [SDK](https://www.npmjs.com/package/@onlyworlds/sdk)
 - [Atlas](https://atlas.onlyworlds.com): the flagship worldbuilding app (local-first: the folder is the world)
 - [Obsidian plugin](https://github.com/OnlyWorlds/obsidian-plugin): your world as notes in your vault, local-only or synced

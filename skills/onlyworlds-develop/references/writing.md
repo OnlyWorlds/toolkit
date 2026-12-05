@@ -23,7 +23,7 @@ Writes can modify or delete world data.
 - **API-Pin**: on every write. The owner writes with their account PIN (Account → Settings → World PIN: one for every world they own); a member of someone else's world with their own account PIN; an AI seat with its seat secret (`ow_s_…`). See [PIN](#pin-the-world-wall).
 - **X-OW-Agent**: as an AI agent, send `X-OW-Agent: 1` on every write (create, PUT, PATCH, DELETE, links, bulk), so your writes are recorded as agent-made (`changed_via: declared`); only its presence counts. A seat's key and the MCP server count as agents without it. Code for a person's app leaves it off ([Step 4](building.md#step-4-credential-handling)).
 - **Account tokens** (`ow_a_…`, Account settings → Account tokens, sent as `Authorization: Bearer`) serve the `/api/v2/account/…` routes, and also read a world named by `world=<id>`: its elements, search, field metadata and the world itself, as the account may read it (the whole world if it is theirs, their own view as a member, what the public reads otherwise). A token never writes an element: writes take a world key and its PIN.
-- **No account yet**: the practice world's key and PIN are published on the docs' [Keys page](https://onlyworlds.github.io/docs/getting-started/keys.html#the-practice-world), shared by everyone. It is a copy of Moppetopia under its own ids, reset to that copy every night at 03:00 UTC, and anyone holding the key reads what you write: put nothing private in it. It takes no files, members or seats, holds 2,000 elements at most, and counts 60 requests a minute per address, not per key.
+- **No account yet**: the practice world's key and PIN are published on the docs' [Keys page](https://docs.onlyworlds.com/docs/getting-started/keys.html#the-practice-world), shared by everyone. It is a copy of Moppetopia under its own ids, reset to that copy every night at 03:00 UTC, and anyone holding the key reads what you write: put nothing private in it. It takes no files, members or seats, holds 2,000 elements at most, and counts 60 requests a minute per address, not per key.
 
 ## Create Element
 
@@ -60,7 +60,7 @@ Atomic server-side merge on one multi-link field: `add` skips ids already presen
 
 ## Pictures and Files
 
-A picture is an element's `image_url`. `POST $B/media/ticket` (a write key and its PIN, no body) answers a single-use `ticket` and its `upload_url`; POST the image's raw bytes there with `Authorization: Bearer <ticket>` (webp, png, jpeg or avif, no SVG, at most the ticket's `max_bytes`), then PATCH the answer's `url` into `image_url`. The SDK's `uploadImage` does both. Each upload counts toward the world's daily limit and the account's image storage. [Images](https://onlyworlds.github.io/docs/development/api/images.html).
+A picture is an element's `image_url`. `POST $B/media/ticket` (a write key and its PIN, no body) answers a single-use `ticket` and its `upload_url`; POST the image's raw bytes there with `Authorization: Bearer <ticket>` (webp, png, jpeg or avif, no SVG, at most the ticket's `max_bytes`), then PATCH the answer's `url` into `image_url`. The SDK's `uploadImage` does both. Each upload counts toward the world's daily limit and the account's image storage. [Images](https://docs.onlyworlds.com/docs/development/api/images.html).
 
 A file kept beside an element is at most 25 MB, and a world's files 250 MB in all. The SDK: `listFiles`, `uploadFile`, `fileDownloadLink`, `removeFile`, `worldFiles`.
 

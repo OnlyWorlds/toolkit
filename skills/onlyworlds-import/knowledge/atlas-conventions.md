@@ -2,7 +2,7 @@
 
 How to write for someone whose world lives in Atlas (the flagship OnlyWorlds app), so Atlas shows what you wrote as you meant it. Most relevant when importing notes or writing a session back (the onlyworlds-import and onlyworlds-update skills).
 
-**Read against Atlas 1.88.3 (2026-10-24).** Atlas is open source: [github.com/OnlyWorlds/atlas](https://github.com/OnlyWorlds/atlas). Its numbered conventions ("conv. N" below) are in `DESIGN_LAWS.md` at the repository's root, the writing room in `DESIGN_WRITING.md`, knowledge in `DESIGN_KNOWLEDGE.md`, Atlas's own fields in `ATLAS_FIELDS.md`; what it does for a person, release by release, is the docs' [Atlas page](https://onlyworlds.github.io/docs/tools/atlas.html). When this page and the code disagree, the code is right.
+**Read against Atlas 1.88.3 (2026-10-24).** Atlas is open source: [github.com/OnlyWorlds/atlas](https://github.com/OnlyWorlds/atlas). Its numbered conventions ("conv. N" below) are in `DESIGN_LAWS.md` at the repository's root, the writing room in `DESIGN_WRITING.md`, knowledge in `DESIGN_KNOWLEDGE.md`, Atlas's own fields in `ATLAS_FIELDS.md`; what it does for a person, release by release, is the docs' [Atlas page](https://docs.onlyworlds.com/docs/tools/atlas.html). When this page and the code disagree, the code is right.
 
 ---
 
@@ -41,20 +41,20 @@ A Circle is a Collective used as a knower group: a role, not a type. Atlas may g
 
 ## What a world hides, and what OnlyWorlds settles
 
-- **`hidden: true` in an element's file keeps it from the people a world is handed to**: its players and members, and a published page's readers (folder spec 4.8, on the [World folders](https://onlyworlds.github.io/docs/schema/folders) page). A GM-only NPC or secret takes it. Atlas shows it to whoever has the folder, with the word Hidden, leaves it out of a published page, and sends it hidden when it makes the element online, or holds it back when the person's role on OnlyWorlds cannot hide. For an element already online, Atlas hides it there before sending the edit, with the owner's or a co-builder's key (conv. 170, 173). Taking the mark out of a file never shows it again online: that is done on onlyworlds.com, on the element's page or with `DELETE /api/v2/{type}/{id}/hidden` (the owner's or a co-builder's key and its PIN).
+- **`hidden: true` in an element's file keeps it from the people a world is handed to**: its players and members, and a published page's readers (folder spec 4.8, on the [World folders](https://docs.onlyworlds.com/docs/schema/folders) page). A GM-only NPC or secret takes it. Atlas shows it to whoever has the folder, with the word Hidden, leaves it out of a published page, and sends it hidden when it makes the element online, or holds it back when the person's role on OnlyWorlds cannot hide. For an element already online, Atlas hides it there before sending the edit, with the owner's or a co-builder's key (conv. 170, 173). Taking the mark out of a file never shows it again online: that is done on onlyworlds.com, on the element's page or with `DELETE /api/v2/{type}/{id}/hidden` (the owner's or a co-builder's key and its PIN).
 - **Never write `created_by`, `changed_by`, `changed_via`, `changed_client`, `doors` or `x_review_proposed`.** OnlyWorlds sets them (`doors`, since folder format 0.3.21, is the door history a member is served: each tool that wrote the element and when). Atlas keeps them as served and never sends them in an edit.
 - An element whose `x_review_proposed` is an object was proposed by an AI seat and is not canon until a keeper accepts it: Atlas shows it as Proposed and leaves it out of counts and published pages (conv. 168).
 
 ## The world file
 
-Atlas opens a world file, `.owworld` or `.zip` (one file, spec §4.7 on the [World folders](https://onlyworlds.github.io/docs/schema/folders) page), in every browser, and saves one with Download the whole world (as `.zip`), leaving a tool's private records out unless the person asks (conv. 166, 175). Folder mode needs a Chromium browser; in Firefox or Safari the world file is how a world reaches Atlas (the carry skill packs one).
+Atlas opens a world file, `.owworld` or `.zip` (one file, spec §4.7 on the [World folders](https://docs.onlyworlds.com/docs/schema/folders) page), in every browser, and saves one with Download the whole world (as `.zip`), leaving a tool's private records out unless the person asks (conv. 166, 175). Folder mode needs a Chromium browser; in Firefox or Safari the world file is how a world reaches Atlas (the carry skill packs one).
 
 ## Extension fields
 
 - Never invent `atlas_*` fields: that namespace is Atlas's. Your own data goes in `x_<yourtool>_*` (`principles.md`).
 - **Keep null extension values.** `null` is a deleted custom field's record; `''` is a live empty one.
 - `atlas_aliases` (`string[]`, any element), the one `atlas_` field another writer may touch, feeds Atlas's mention picker. Adding a genuine alternate name to the list helps the person link; **add, never remove, and in a folder only**: Atlas never sends it, so an API write never reaches a synced copy.
-- **The published profiles**: Atlas prints the world's own words for the types from `world.json`'s `x_names`, hides a room's work by `x_room_of`, shows a Law with supertype Charter on Home, and keeps `x_identity_*`, `x_packet_*`, `x_review_*`, `x_room_*` and `x_checks_*` keys read only, never offered as custom fields. What each means: the docs' [Conventions](https://onlyworlds.github.io/docs/schema/conventions) page, never a copy here.
+- **The published profiles**: Atlas prints the world's own words for the types from `world.json`'s `x_names`, hides a room's work by `x_room_of`, shows a Law with supertype Charter on Home, and keeps `x_identity_*`, `x_packet_*`, `x_review_*`, `x_room_*` and `x_checks_*` keys read only, never offered as custom fields. What each means: the docs' [Conventions](https://docs.onlyworlds.com/docs/schema/conventions) page, never a copy here.
 
 ## Calendars
 
