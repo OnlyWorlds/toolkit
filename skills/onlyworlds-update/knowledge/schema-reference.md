@@ -9,7 +9,7 @@ Every field of the 22 element types. For a newer schema than the release above, 
 
 **Types**: Ability · Character · Collective · Construct · Creature · Event · Family · Institution · Language · Law · Location · Map · Marker · Narrative · Object · Phenomenon · Pin · Relation · Species · Title · Trait · Zone (alphabetical, one `##` section each, its groups as `###`), then Fields That Do Not Exist and the Link Direction Summary.
 
-**Whitelist rule**: only the fields listed here exist. An unlisted, unprefixed field fails on import (422). Don't invent plausible-sounding fields; check this list, under the element's own type plus the Base Fields: a field listed under another type does not exist on this one (`status` is on Creature, not Character). **Exception**: fields prefixed `x_`, `atlas_` or `shadow_` are extension fields (who writes which namespace: principles §4).
+**Whitelist rule**: only the fields listed here exist. An unlisted, unprefixed field fails on import (422). Don't invent plausible-sounding fields; check this list, under the element's own type plus the Base Fields: a field listed under another type does not exist on this one (`status` is on Creature, not Character). **Exception**: fields prefixed `x_`, `atlas_` or `shadow_` are extension fields, the prefix matched as written (`X_mood` and `xenon` are not), but for `x_served_trimmed`, a mark the server sets on what it serves and refuses on a write (who writes which namespace: principles §4).
 
 **One line per field**: `- name (kind) - description`. The kinds, as the schema defines them:
 - `text`: a string; the empty string means unset
