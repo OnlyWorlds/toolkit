@@ -5,7 +5,7 @@ Open it before the first write to a world; its examples use `$B`, `$K` and `${W[
 
 ## Critical Rules
 
-1. **Change multi-links through the links route; read before any other PATCH.** `POST /api/v2/{type}/{uuid}/links/{field}` with `{"add": [...], "remove": [...]}` merges on the server in one atomic step, no read needed. PATCH *replaces* the fields you send: to append text or change a single link, GET the current value, build the full new value, then PATCH it. Overwriting a field with a partial value is permanent data loss. A read-back body carries `type`, `created_at`, `updated_at` and `change_seq`; strip them before sending a body back (each one is a 422).
+1. **Change multi-links through the links route; read before any other PATCH.** `POST /api/v2/{type}/{uuid}/links/{field}` with `{"add": [...], "remove": [...]}` merges on the server in one atomic step, no read needed. PATCH *replaces* the fields you send: to append text or change a single link, GET the current value, build the full new value, then PATCH it. Overwriting a field with a partial value is permanent data loss. A read-back body can carry six keys a write refuses (422): `type`, `created_at`, `updated_at`, `change_seq`, `known_of` and `x_served_trimmed`; strip them before sending a body back. A body with `known_of` is a stub and is never sent back at all; `hidden: true` on a body that creates an element creates it hidden (refused below co-builder), so strip it on a create unless that is meant. The server's other keys are dropped without a refusal.
 2. **Verify after write.** GET the element back and confirm the fields landed (principles §5).
 3. **/bulk is the standard upload path** for parse results. One request, mixed types, per-item results, idempotent retry. Don't loop hundreds of individual POSTs; see [Bulk Upload](#bulk-upload).
 4. **Mint your own UUIDs on create.** Any RFC-4122 UUID works; v7 is recommended (the server's own are v7). Client-minted ids let a batch reference its own new elements and make retries idempotent.
@@ -14,7 +14,7 @@ Open it before the first write to a world; its examples use `$B`, `$K` and `${W[
 ## Safety Notice
 
 Writes can modify or delete world data.
-- Before a write session to an existing world, export it to a world folder (carry's `export_world`). That folder is the rollback: re-uploading its elements with /bulk (read-only fields stripped) puts the old values back, but does not remove elements created since; delete those by id.
+- Before a write session to an existing world, export it to a world folder (carry's `export_world`). That folder is the rollback: re-uploading its elements with /bulk (the keys Critical Rule 1 names stripped, stubs left out) puts the old values back, but does not remove elements created since; delete those by id.
 - Test with a small batch first.
 - Read before PATCH (Critical Rule 1). Verify after write (Critical Rule 2).
 
@@ -77,7 +77,7 @@ A file kept beside an element is at most 25 MB, and a world's files 250 MB in al
 
 - The key is `items` (not `operations`); each item wraps a `type` and the `element`. An element without an `id`, or with a new one, is created.
 - **An element whose `id` already exists replaces that element entirely, like PUT.** Every field you don't send is cleared, links and extension fields included. Never send a partial element for an existing id: update with PATCH or the links route.
-- The element holds writable fields only: `type` belongs on the item, and `created_at`, `updated_at`, `change_seq` are rejected (422). There is no delete op.
+- The element holds writable fields only: `type` belongs on the item, and `created_at`, `updated_at`, `change_seq`, `known_of` and `x_served_trimmed` are refused (422), as in Critical Rule 1; `hidden: true` on an item that creates makes the element hidden. There is no delete op.
 - The body takes `items`, `atomic` and `create_only`, and an item takes `type` and `element`. Any other key on the body or an item (an `op`, say), any query parameter, or one of these names sent twice is a 422 for the whole request that names it, and nothing is written; a key inside `element` that is no field is that item's own 422.
 - Max 1000 items per request. `"atomic": true` at the top level makes the batch all-or-nothing.
 - `"create_only": true` at the top level makes an item with an `id` create and never replace: an item whose `id` is already held is refused (409 `id_conflict`) and nothing is written for it.
