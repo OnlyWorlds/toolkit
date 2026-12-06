@@ -3,7 +3,7 @@
 The folder format's writer rules (folder spec 3.2, 0.3.26) bound the ids a writer is handed: the
 tail's unit and its dash rule, the ids it never puts in a file name, and the names that are one once
 case-folded. write_world.py is handed none: every element id in a file name is one its uuid7()
-made, so those rules cannot fire, and the folder may say 0.3.26. The one rule its own ids can meet
+made, so those rules cannot fire, and the folder may say 0.3.26 or later. The one rule its own ids can meet
 is the collision rule, by chance: two elements of one type with one name whose ids share their last
 eight characters.
 
@@ -16,7 +16,7 @@ eight characters.
   control character, and no Windows device name (each holds a letter past f); 36 characters whose
   last twelve are hex, so the last eight hold no dash and are eight code points by any count.
   When this test fails, an id the writer did not make has reached a file name. Then the writer
-  rules of folder spec 3.2 for handed ids must be built before the folder's 0.3.26 stamp stands.
+  rules of folder spec 3.2 for handed ids must be built before the folder's stamp of 0.3.26 or later stands.
 - test_a_tail_collision_is_named_by_the_spec: uuid7 replaced by a maker whose ids all end in the
   same eight characters; two Objects named Twin made counting down and up, and three in all six
   orders. The spec (3.2, the writer collision rule): fall back to the full id, "with an
