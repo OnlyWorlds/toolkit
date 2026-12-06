@@ -104,7 +104,7 @@ Every field of all 22 types is in `knowledge/schema-reference.md`, one `##` sect
 
 ### Base Fields (All Elements)
 
-Every element has `id`, `name` (required), `description`, `supertype`, `subtype`, `image_url` and `world`: the page's Base Fields section. `id` is a UUID, optional on create: the server assigns one if omitted.
+Every element has `id`, `name` (required), `description`, `supertype`, `subtype` and `image_url`: the page's Base Fields section. `id` is a UUID, optional on create: the server assigns one if omitted.
 
 ### Link Field Patterns
 

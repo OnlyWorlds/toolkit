@@ -7,6 +7,8 @@
    (keel's codegen/public_words.py; set OW_PUBLIC_WORDS to its path, or keep keel beside
    this repo).
 3. The page is what gen_schema_page.py writes at that tag (the same test as --check).
+4. `world` is on no list of an element's fields: the page's Base Fields list is schema.json's
+   base without it, and the model skill's sentence that repeats the list names none.
 
 Needs the network (raw.githubusercontent.com). Runs under pytest, or alone:
     python testing/test_schema_page.py
@@ -109,6 +111,27 @@ def test_no_pointer_and_no_inside_word():
     assert words.exists(), f"public_words.py not found at {words}; set OW_PUBLIC_WORDS"
     r = subprocess.run([sys.executable, str(words), str(PAGE)], capture_output=True, text=True)
     assert r.returncode == 0, f"inside words in the page:\n{r.stdout}{r.stderr}"
+
+
+def base_section():
+    """The names on the page's Base Fields list, in its order."""
+    text = page_text()
+    start = text.index("## Base Fields")
+    end = text.index("\n---", start)
+    return [m.group(1) for m in (FIELD_LINE.match(ln) for ln in text[start:end].splitlines()) if m]
+
+
+def test_world_is_no_element_field():
+    """schema.json's base lists `world`; the standard says a served body does not carry it, so the
+    page's Base Fields list is the base without it, and the model skill's sentence that repeats the
+    list names no `world` either."""
+    _, schema, _ = release()
+    base = [f["name"] for f in schema["base"]]
+    assert "world" in base, "schema.json's base no longer lists world: NOT_ELEMENT_FIELDS may go"
+    assert base_section() == [n for n in base if n not in gen.NOT_ELEMENT_FIELDS], base_section()
+    model = (ROOT / "skills" / "onlyworlds-model" / "SKILL.md").read_text(encoding="utf-8")
+    line = next(ln for ln in model.splitlines() if ln.startswith("Every element has `id`"))
+    assert "`world`" not in line, line
 
 
 def test_page_is_generated():

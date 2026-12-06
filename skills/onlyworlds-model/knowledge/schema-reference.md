@@ -3,7 +3,7 @@
 **Canonical schema**: 00.34.00
 **Release**: schema-dist v0.34.0-dist.109 (serial 109, published 2026-11-07), github.com/OnlyWorlds/schema-dist
 **schema.json sha256**: `aa671d9454a8cd08cf400e205287d18433d3c05dd6ed5b43ae578be67d40b006` (as the release's MANIFEST.json lists it)
-**Generated**: 2026-11-09 by `testing/gen_schema_page.py` from that release; do not edit by hand. A change to a field is a change to the schema; the page follows on the next run.
+**Generated**: 2026-12-06 by `testing/gen_schema_page.py` from that release; do not edit by hand. A change to a field is a change to the schema; the page follows on the next run.
 
 Every field of the 22 element types. For a newer schema than the release above, the live `schema.json` at github.com/OnlyWorlds/schema-dist wins. Shared rules: `principles.md`.
 
@@ -30,7 +30,6 @@ Every element has these fields; the type sections below do not repeat them.
 - supertype (text) - The top level classification of the element within its type
 - subtype (text) - The sub level classification through which the element is further sorted within its type
 - image_url (text) - URL to an image representing the element
-- world (text) - UUID of the world the element is part of
 
 ---
 

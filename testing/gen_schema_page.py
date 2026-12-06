@@ -9,7 +9,8 @@ The page is generated, never edited by hand. Its source is one schema-dist relea
 schema.json is checked against the sha256 MANIFEST.json lists for it, and a mismatch stops
 the run. schema.json is the dist's own walk (walk/schema_walk.py) already run over the
 schema YAMLs, so this script reads the walk's result and decodes nothing itself. The keys it
-reads: `kinds` (what each kind means), `base` (the shared fields), and `types` (each type's
+reads: `kinds` (what each kind means), `base` (the shared fields, but those NOT_ELEMENT_FIELDS
+names), and `types` (each type's
 fields in YAML order); per field `name`, `kind`, `target`, `section`, `desc`, `required`, and
 for the generic link `type_key` and `id_key`. `--walk` also runs the walk itself at the tag
 (it needs PyYAML) and stops unless its output equals schema.json byte for byte.
@@ -80,6 +81,12 @@ DIRECTIONS = [
     ("object", "location"),
     ("law", "author"),
 ]
+
+# Names schema.json lists among the base fields that are no field of an element, left off the
+# Base Fields list. `world`: schema-dist's schema/base_properties.yaml lists it, so schema.json's
+# `base` does; the standard's README ("Reading schema.json", serial 153) says "`world` names the
+# element's world, and a served body does not carry it", and a world folder writes none.
+NOT_ELEMENT_FIELDS = ("world",)
 
 TAG_LINE = re.compile(r"^\*\*Release\*\*: schema-dist (\S+) ", re.M)
 GEN_LINE = re.compile(r"^\*\*Generated\*\*: (\d{4}-\d{2}-\d{2}) ", re.M)
@@ -277,7 +284,7 @@ def render(schema, version, tag, sha, date):
          "## Base Fields (All Elements)", "",
          "Every element has these fields; the type sections below do not repeat them.",
          ""]
-    L += [field_line(f) for f in schema["base"]]
+    L += [field_line(f) for f in schema["base"] if f["name"] not in NOT_ELEMENT_FIELDS]
     for t in ORDER:
         L += ["", "---", "", f"## {t.upper()}"]
         section = None
