@@ -19,6 +19,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -336,6 +337,21 @@ def test_rule3_the_program_named_and_nothing_secret_printed(platform):
     printed = "\n".join(out)
     for secret in (KEY, PIN, SECRET_TEXT, model.answer):
         assert secret not in printed
+
+
+def test_rule3_every_request_kind_names_the_client(platform):
+    """Without the client's name (X-OW-Client: toolkit), the platform counts the answer's write
+    as a stranger's tool; a name sent on one request kind and forgotten on another fails here."""
+    assert re.fullmatch(r"[a-z0-9-]{1,32}", ta.CLIENT)       # the platform's value rule
+    run(platform)
+    run(platform, argv=["--check"])
+    kinds = {(s[0], s[1].split("?")[0] if not s[1].startswith("/api/v2/character/")
+              else "/api/v2/character/context") for s in platform.seen}
+    assert kinds == {("GET", "/api/v2/me"), ("GET", "/api/v2/members"),
+                     ("GET", "/api/v2/changes"), ("GET", "/api/v2/character/context"),
+                     ("POST", "/api/v2/narrative")}
+    assert platform.posts, "an answer was written"
+    assert [s for s in platform.seen if s[2].get("x-ow-client") != "toolkit"] == []
 
 
 # --- rule 4 --------------------------------------------------------------------------------------

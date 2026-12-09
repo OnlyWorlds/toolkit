@@ -27,6 +27,7 @@ import urllib.parse
 import urllib.request
 
 AGENT = "onlyworlds-toolkit talk_answerer.py"
+CLIENT = "toolkit"                            # X-OW-Client: the platform counts these writes as the toolkit's
 DEFAULT_BASE = "https://www.onlyworlds.com"
 TALK_NAME = "Sent through a talk address"      # what the talk page names a visitor's message
 ANSWER_NAME = "Answered through a talk address"
@@ -111,7 +112,7 @@ class Site:
     def __init__(self, base, key, pin, timeout=30):
         self.base, self.timeout = base, timeout
         self._headers = {"API-Key": key, "API-Pin": pin, "User-Agent": AGENT,
-                         "Accept": "application/json"}
+                         "X-OW-Client": CLIENT, "Accept": "application/json"}
         self._open = urllib.request.build_opener(_NoRedirect()).open
 
     def call(self, method, path, body=None, etag=None):
