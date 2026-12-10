@@ -269,7 +269,9 @@ def render(schema, version, tag, sha, date):
          "not exist on this one (`status` is on Creature, not Character). **Exception**: fields "
          "prefixed `x_`, `atlas_` or `shadow_` are extension fields, the prefix matched as written "
          "(`X_mood` and `xenon` are not), but for `x_served_trimmed`, a mark the server sets on "
-         "what it serves and refuses on a write (who writes which namespace: principles §4).",
+         "what it serves and refuses on a write (who writes which namespace: principles §4). "
+         "A write also takes `left_out_seal`, the key a read serves with an element's values, "
+         "sent back only with those values.",
          "",
          "**One line per field**: `- name (kind) - description`. The kinds, as the schema "
          "defines them:",

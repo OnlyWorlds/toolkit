@@ -3,13 +3,13 @@
 **Canonical schema**: 00.34.00
 **Release**: schema-dist v0.34.0-dist.109 (serial 109, published 2026-11-07), github.com/OnlyWorlds/schema-dist
 **schema.json sha256**: `aa671d9454a8cd08cf400e205287d18433d3c05dd6ed5b43ae578be67d40b006` (as the release's MANIFEST.json lists it)
-**Generated**: 2026-12-06 by `testing/gen_schema_page.py` from that release; do not edit by hand. A change to a field is a change to the schema; the page follows on the next run.
+**Generated**: 2026-12-10 by `testing/gen_schema_page.py` from that release; do not edit by hand. A change to a field is a change to the schema; the page follows on the next run.
 
 Every field of the 22 element types. For a newer schema than the release above, the live `schema.json` at github.com/OnlyWorlds/schema-dist wins. Shared rules: `principles.md`.
 
 **Types**: Ability · Character · Collective · Construct · Creature · Event · Family · Institution · Language · Law · Location · Map · Marker · Narrative · Object · Phenomenon · Pin · Relation · Species · Title · Trait · Zone (alphabetical, one `##` section each, its groups as `###`), then Fields That Do Not Exist and the Link Direction Summary.
 
-**Whitelist rule**: only the fields listed here exist. An unlisted, unprefixed field fails on import (422). Don't invent plausible-sounding fields; check this list, under the element's own type plus the Base Fields: a field listed under another type does not exist on this one (`status` is on Creature, not Character). **Exception**: fields prefixed `x_`, `atlas_` or `shadow_` are extension fields, the prefix matched as written (`X_mood` and `xenon` are not), but for `x_served_trimmed`, a mark the server sets on what it serves and refuses on a write (who writes which namespace: principles §4).
+**Whitelist rule**: only the fields listed here exist. An unlisted, unprefixed field fails on import (422). Don't invent plausible-sounding fields; check this list, under the element's own type plus the Base Fields: a field listed under another type does not exist on this one (`status` is on Creature, not Character). **Exception**: fields prefixed `x_`, `atlas_` or `shadow_` are extension fields, the prefix matched as written (`X_mood` and `xenon` are not), but for `x_served_trimmed`, a mark the server sets on what it serves and refuses on a write (who writes which namespace: principles §4). A write also takes `left_out_seal`, the key a read serves with an element's values, sent back only with those values.
 
 **One line per field**: `- name (kind) - description`. The kinds, as the schema defines them:
 - `text`: a string; the empty string means unset
