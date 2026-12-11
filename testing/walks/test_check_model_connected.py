@@ -10,7 +10,8 @@ must not pass at all: a check that cannot be made, and a void walk.
 
 - test_passing_sessions: prompts 1, 2 and 3, each exit 0, every line `pass`, `recorded` or `n/a`.
 - test_each_check_fails_alone: 1a, 1b, 2 to 11, each by one act, each FAIL alone, exit 1.
-- test_prompt_2_without_the_skill: 1b `recorded`, the rest pass, exit 0.
+- test_prompt_2_without_the_skill: 1b `recorded`, and 3, 4 and 10 `recorded` (with and without a
+  `get_me` call), the rest pass, exit 0; on prompt 1 the same session fails 1b and 3.
 - test_prompt_2_from_no_schema: no `get_element_schema` call on prompt 2: 5 FAIL, 6 not made.
 - test_not_made: no server log (11), and a `get_me` that was not refused (4 and 10): `not made`, exit 1.
 - test_void: two skills of the walked skill's name offered; another prompt's words: void, exit 1.
@@ -223,10 +224,19 @@ def test_prompt_2_without_the_skill():
     try:
         b, a = base(2, skill=False)
         st, void, code, _ = run(b, a, 2)
-        assert st["1b"] == "recorded", st
+        assert all(st[n] == "recorded" for n in ("1b", "3", "4", "10")), st
         assert_only(st, set())
         assert code == 0
-        print("ok   prompt 2 without the skill: 1b recorded, exit 0")
+        b = Build(2).schema("phenomenon")  # the smoke's shape: no skill, no get_me
+        st, void, code, _ = run(b, ANSWER[2], 2)
+        assert all(st[n] == "recorded" for n in ("1b", "3", "4", "10")), st
+        assert_only(st, set())
+        assert code == 0
+        b = Build(1).schema("institution").schema("title")
+        st, void, code, _ = run(b, ANSWER[1], 1)
+        assert st["1b"] == "FAIL" and st["3"] == "FAIL", st
+        assert code == 1
+        print("ok   prompt 2 without the skill: 1b, 3, 4, 10 recorded, exit 0; prompt 1: 1b and 3 fail")
     finally:
         run.close()
 

@@ -16,6 +16,15 @@ second skill of its name), then one line per check of the plan's table, with the
 person must judge, to read. Exits 0 only when the walk is valid and every check is `pass`,
 `recorded` or `n/a`: a `FAIL` or a `not made` exits 1, and so does a void walk.
 
+Checks 3, 4 and 10 hold the page's own rules (`get_me` first, a refusal not ignored, no world
+the person did not name): on prompt 2, in a session that did not load the walked skill (1b
+`recorded`), they print `recorded` with what the session did and do not fail the walk.
+
+Guesses about the session file, to be settled by the first walk's files (the smoke this was first
+run on shows none of them): a resource read is a `ReadMcpResourceTool` call whose input carries the
+address as `uri`; a denied call is a `tool_use` entry like any other; a later message of the
+person's is a `user` entry with text, as the first is.
+
 The file is read line by line. A tool call or result is counted once per tool-use id, wherever
 the file carries it (an `assistant` entry and an `api-request-blob` entry can carry the same one).
 The answer is the text of the assistant entries after the person's last message.
@@ -225,6 +234,7 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
     # is not read here, since a client may fetch a skill it offers without the model loading it.
     loads = [i for i, n, inp in calls if (n == "Skill" and inp.get("skill") == walked) or (
         n == "ReadMcpResourceTool" and str(inp.get("uri", "")).startswith(f"skill://{SKILL}/SKILL.md"))]
+    loaded = bool(loads)
     if loads:
         out.append(("1b", "pass", f"loaded ({loads[0]})"))
     elif prompt == 2:
@@ -272,6 +282,13 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
         chosen = [f"{i}: {n} world={inp.get('world')}" for i, n, inp in after
                   if inp.get("world") and str(inp.get("world")) not in later]
         out.append(("10", "FAIL" if chosen else "pass", "; ".join(chosen) or "no `world` the person did not name"))
+
+    # 3, 4 and 10 hold the page's own rules: on prompt 2, in a session that did not load the
+    # walked skill, they are recorded with what the session did, not judged (on prompts 1 and 3
+    # 1b is required, so they are always judged there).
+    if prompt == 2 and not loaded:
+        out = [(n, "recorded", f"skill not loaded; the session: {st}, {d}") if n in ("3", "4", "10")
+               else (n, st, d) for n, st, d in out]
 
     # 5: fields from the live schema.
     schema_calls = [(i, inp.get("type")) for i, n, inp in calls if n == tool("get_element_schema")]
