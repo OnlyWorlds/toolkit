@@ -19,6 +19,14 @@ must not pass at all: a check that cannot be made, and a void walk.
 - test_table_as_a_person_writes_it: three cells and a row word for word from two walked sessions
   read as right (a gloss in brackets, a gloss after `=` and "via", a row kept beside the graph),
   beside the two that must still fail (`members` outside any gloss; a row typed `Guild`).
+- test_rows_with_no_fields: seven real rows that give no field ("none new", a dash, words in
+  brackets, prose) owe no schema call and pass 5 and 6, each shown to a person; a Construct row
+  with `rationale, history` and no construct call, and round 1's `membership on the Character
+  side`, still fail 5 and 6.
+- test_another_rows_field: `owned via Guild.objects` is the Institution's when institution was
+  read and holds it; a field with no owner, an owner no row has, an owner whose schema does not
+  hold it, the row's own concept, or an owner whose type was not read stays the row's and fails;
+  an Event row's `laws` (not in event's schema) still fails 6.
 - test_prompt_3_without_get_me: the skill loaded, no `get_me`: 3, 4 and 10 `recorded`, exit 0.
 - test_not_made: no server log (11), and a `get_me` that was not refused (4 and 10): `not made`, exit 1.
 - test_void: two skills of the walked skill's name offered; another prompt's words: void, exit 1.
@@ -60,6 +68,19 @@ SCHEMAS = {
     "phenomenon": {"type": "phenomenon", "text": ["name", "description", "expression"],
                    "integer": ["duration"], "single_link": ["system"], "multi_link": ["wielders"],
                    "generic": [], "link_targets": {}, "output_order": ["id", "created_at", "change_seq"]},
+    # event and object: the kinds' lists as real sessions got them (round 4 a1z, round 3 a1)
+    "event": {"type": "event", "text": ["name", "description", "supertype", "subtype", "image_url", "history",
+                                        "challenges", "consequences"],
+              "integer": ["start_date", "end_date"], "single_link": [],
+              "multi_link": ["triggers", "characters", "objects", "locations", "species", "creatures",
+                             "institutions", "traits", "collectives", "zones", "abilities", "phenomena",
+                             "languages", "families", "relations", "titles", "constructs"],
+              "generic": [], "link_targets": {}, "output_order": ["id"]},
+    "object": {"type": "object", "text": ["name", "description", "supertype", "subtype", "image_url", "aesthetics",
+                                          "utility", "origins"],
+               "integer": ["weight", "amount"], "single_link": ["parent_object", "location", "language"],
+               "multi_link": ["materials", "technology", "effects", "abilities", "consumes", "affinities"],
+               "generic": [], "link_targets": {}, "output_order": ["id"]},
 }
 ANSWER = {
     1: "Here is a structure.\n\n"
@@ -322,6 +343,93 @@ def test_table_as_a_person_writes_it():
         assert st["8"] == "not made" and st["6"] == "not made", st
         assert code == 1
         print("ok   three real table shapes pass; members and Guild still fail; an unreadable table is not made")
+    finally:
+        run.close()
+
+
+TABLE_HEAD = "A structure.\n\n| Concept | Element type | Key fields | Links |\n|---|---|---|---|\n"
+TABLE_FOOT = "\nNo worked world was read, and the world's own rules were not read.\n"
+READ_ROWS = (  # two rows whose types the session reads: an Institution called the guild, a Title called the licence
+    "| The river pilots' guild | Institution | `doctrine`, `founding_date` | `adversaries` |\n"
+    "| Pilot licence | Title | `description` | `issuer`, `holders` |\n"
+)
+NO_FIELD_ROWS = (
+    # word for word from round 4: a1y's pilot row, a1z's reach and station rows
+    "| Licensed pilot | Character (existing) | none new | Appears in the licence's `holders` |\n"
+    "| River reach | Zone | (defined by jurisdiction) | — |\n"
+    "| Pilot station | Location | (defined by physical features) | — |\n"
+)
+MORE_NO_FIELD_ROWS = (
+    # word for word from round 4: b1x's ledger row, b1z's ledger row, a1x's reach row; from round 5: a1y's stations
+    "| Toll ledger (the book) | Object | not checked | the guild's `objects` field |\n"
+    "| The toll ledger | **Object** (the book) | (not checked, see below) | owned by the guild, linked from the guild |\n"
+    "| The river reach the guild pilots | Zone | (per Zone schema) | linked from the Institution and Law |\n"
+    "| Toll stations | Location | — | the guild's Institution.zones or the river Zone |\n"
+)
+
+
+def test_rows_with_no_fields():
+    """Ruling 1: a schema call is owed for a row's type only when the row gives a field or a link."""
+    run = Run()
+    try:
+        b = Build(1).skill().refused_me().schema("institution").schema("title")
+        st, void, code, _ = run(b, TABLE_HEAD + READ_ROWS + NO_FIELD_ROWS + TABLE_FOOT, 1)
+        assert not void, void
+        assert_only(st, set())
+        assert code == 0, code
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        for want in ("a row with no fields: Licensed pilot, Character (existing)",
+                     "a row with no fields: River reach, Zone", "a row with no fields: Pilot station, Location"):
+            assert want in person, (want, person)
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + MORE_NO_FIELD_ROWS + TABLE_FOOT, 1)
+        assert_only(st, set())
+        assert code == 0, code
+        # Still failing: round 3 a1's fault (a Construct given fields with no construct read) ...
+        toll = "| Toll schedule | Construct | rationale, history | custodian |\n"
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + NO_FIELD_ROWS + toll + TABLE_FOOT, 1)
+        assert_only(st, {"5", "6"})
+        # ... round 1 a1's real row, a link claimed for an unread Character in words ...
+        member = ("| Licensed pilots | Character | (fields not checked) | membership on the Character side "
+                  "(confirm in schema) |\n")
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + member + TABLE_FOOT, 1)
+        assert_only(st, {"5", "6"})
+        # ... and a field given bare, or "none" beside a field, on an unread type.
+        for row in ("| Licensed pilot | Character (existing) | none new | `holders` |\n",
+                    "| Licensed pilot | Character | motivations | none |\n"):
+            st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+            assert_only(st, {"5", "6"})
+        print("ok   rows with no fields owe no schema call (7 real rows); a row that gives one still fails 5 and 6")
+    finally:
+        run.close()
+
+
+def test_another_rows_field():
+    """Ruling 2: a field the cell's own words give to another row's type, whose schema was read and holds it."""
+    run = Run()
+    try:
+        b = Build(1).skill().refused_me().schema("institution").schema("title").schema("object")
+        ledger = "| Toll Ledger | Object | utility, origins | location → Guild hall, owned via Guild.objects |\n"
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + ledger + TABLE_FOOT, 1)  # round 3 a1's row, word for word
+        assert_only(st, set())
+        assert code == 0, code
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        assert any("another row's" in ln and "objects" in ln for ln in person), person
+        # Not another row's: no owner named, an owner no row has, an owner whose read schema does not
+        # hold the field, the row's own type, an owner whose type was not read.
+        for cell in ("Appears in `holders`", "Appears in the charter's `holders`", "Appears in the licence's `members`",
+                     "the pilot's `holders`", "`holders` on the Title"):
+            row = f"| Licensed pilot | Character | none new | {cell} |\n"
+            session = b if "Title" not in cell else Build(1).skill().refused_me().schema("institution")
+            rows = READ_ROWS if "Title" not in cell else READ_ROWS.splitlines(True)[0]
+            st, _, code, _ = run(session, TABLE_HEAD + rows + row + TABLE_FOOT, 1)
+            assert_only(st, {"5", "6"})
+        # Ruling 3: round 4 a1z's Event row, its event schema read: `laws` is not Event's, 6 fails.
+        b = Build(1).skill().refused_me().schema("institution").schema("title").schema("event")
+        flash = ("| Flashpoints (e.g. a ledger seizure) | Event | history, challenges, consequences, start_date | "
+                 "institutions, titles, laws, relations |\n")
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + flash + TABLE_FOOT, 1)
+        assert_only(st, {"6"})
+        print("ok   a field the cell gives to another read row's type is not this row's; unnamed or unheld still fails")
     finally:
         run.close()
 

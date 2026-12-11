@@ -187,7 +187,8 @@ def cell_fields(cell):
     type such as `Law`, is no field). Else, per comma or semicolon part: a gloss is no field: words
     in brackets (`objects (guild hall, boats)`), and words after an arrow or an equals sign
     (`issuer = guild`, `adversaries -> the Office`); a part with "via" or "with" names the word
-    after it (`skills via abilities` names `abilities`); else the part's first word."""
+    after it (`skills via abilities` names `abilities`, `owned via Guild.objects` names `objects`);
+    else the part's first word."""
     spans = re.findall(r"`([^`]+)`", cell)
     if spans:
         names = [s.strip().split(".")[-1] for s in spans]
@@ -201,12 +202,88 @@ def cell_fields(cell):
     out = []
     for part in re.split(r"[,;]", text):
         part = re.split(r"\u2192|->|=", part)[0]
-        m = re.search(r"\b(?:via|with)\s+\**([a-z][a-z0-9_]*)", part)
+        m = re.search(r"\b(?:via|with)\s+\**(?:[A-Za-z]+\.)?([a-z][a-z0-9_]*)", part)
         if not m:
             m = re.match(r"\s*\**([a-z][a-z0-9_]*)", part)
         if m:
             out.append(m.group(1))
     return out
+
+
+def no_field_cell(cell):
+    """True when a cell gives no field at all: empty, a dash, "none" or "none new", words in
+    brackets only."""
+    text = re.sub(r"[*`]", "", cell)
+    while True:
+        bare = re.sub(r"\([^()]*\)|\[[^\[\]]*\]", "", text)
+        if bare == text:
+            break
+        text = bare
+    text = text.strip()
+    return not re.search(r"[A-Za-z0-9]", text) or bool(re.fullmatch(r"none(?:\s+new)?\.?", text, re.I))
+
+
+# Words a cell's prose opens a part with, read by `cell_fields` as a first word: no type has a
+# field of these names. A row whose cells give only these (and none-cells) gives no field.
+PROSE = ("none", "not", "owned", "linked", "set", "the", "and")
+
+# A field a cell's own words give to another element: `the licence's holders`, `Guild.objects`,
+# `enforcers on the toll Law` (owner, field) as the cell writes them, backticks left out.
+OWNED_BY = (
+    (re.compile(r"\b([A-Za-z]+)['’]s\s+([a-z][a-z0-9_]*)\b"), 1, 2),
+    (re.compile(r"\b([A-Za-z]+)\.([a-z][a-z0-9_]*)\b"), 1, 2),
+    (re.compile(r"\b([a-z][a-z0-9_]*)\s+on\s+(?:the\s+|a\s+|an\s+)?(?:[a-z]+\s+)?([A-Za-z]+)"), 2, 1),
+)
+
+
+def theirs(cell, r, body, tcol, ccol, schemas):
+    """{field: slug} for each field the cell says is another row's, kept narrow: the owner the cell
+    names is not this row (its type, a word of its concept), it is one of the 22 types or a word of
+    other rows' concept cells, and exactly one of those types was read in the session and holds
+    the field. Anything else stays this row's field."""
+    own = first_word(r[tcol]).lower() if tcol < len(r) else ""
+    concept = lambda row: plain(row[ccol]).lower() if ccol is not None and ccol < len(row) else ""
+    text = cell.replace("`", "")
+    out = {}
+    for rx, o, f in OWNED_BY:
+        for m in rx.finditer(text):
+            owner, field = m.group(o).lower(), m.group(f)
+            word = re.compile(rf"\b{re.escape(owner)}\b")
+            if owner == own or word.search(concept(r)):
+                continue
+            named = {owner} if owner in SLUGS else set()
+            named |= {first_word(x[tcol]).lower() for x in body
+                      if x is not r and tcol < len(x) and word.search(concept(x))}
+            holds = {t for t in named if t != own and field in
+                     {g for k in KINDS for g in (schemas.get(t) or {}).get(k, [])}}
+            if len(holds) == 1:
+                out[field] = holds.pop()
+    return out
+
+
+def row_fields(r, body, tcol, fcols, ccol, schemas):
+    """(fields 6 reads, fields the row gives as its own type's, {field: slug} given to another
+    row's type). A row whose second list is empty gives no field: 5 owes no call for it."""
+    read, given = [], {}
+    for c in fcols:
+        cell = r[c] if c < len(r) else ""
+        if no_field_cell(cell):
+            continue
+        other = theirs(cell, r, body, tcol, ccol, schemas)
+        for f in cell_fields(cell):
+            if f in other:
+                given[f] = other[f]
+            else:
+                read.append(f)
+    return read, [f for f in read if f not in PROSE], given
+
+
+def table_cols(head):
+    """(type column, fields and links columns, concept column) of a table's head."""
+    tcol = next((k for k, h in enumerate(head) if "type" in h.lower()), None)
+    fcols = [k for k, h in enumerate(head) if "field" in h.lower() or "link" in h.lower()]
+    ccol = next((k for k in range(len(head)) if k != tcol and k not in fcols), None)
+    return tcol, fcols, ccol
 
 
 OUTSIDE = re.compile(r"\b(?:logs?|records?|beside the graph|outside the world|not an element)\b", re.I)
@@ -340,13 +417,23 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
     table = answer_table(s.answer)
     if prompt == 2 and "phenomenon" not in schemas:
         bad.append("no get_element_schema call with `phenomenon` answered")
+    # Prompt 1: a call is owed for a row's type when the row gives a field or a link as its own.
+    no_fields, given_away = [], []
     if prompt == 1:
         if table is None:
             bad.append("no table in the answer, so no type to check")
         else:
-            tcol = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
+            tcol, fcols, ccol = table_cols(table[0])
             for r in table[1] if tcol is not None else []:
                 slug = first_word(r[tcol]).lower() if tcol < len(r) else ""
+                if fcols and not kept_outside(r, tcol):
+                    _, own, given = row_fields(r, table[1], tcol, fcols, ccol, schemas)
+                    name = f"{plain(r[ccol]) if ccol is not None and ccol < len(r) else '?'}, {plain(r[tcol])}"
+                    given_away += [f"a field said to be another row's, read as that type's: {name}: "
+                                   f"{f} ({t}'s)" for f, t in given.items()]
+                    if not own:
+                        no_fields.append(f"a row with no fields: {name}")
+                        continue
                 if slug in SLUGS and slug not in schemas:
                     bad.append(f"the table's {slug} has no get_element_schema call")
     out.append(("5", "FAIL" if bad else "pass", "; ".join(bad) or f"{len(schema_calls)} call(s): "
@@ -369,8 +456,7 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
             out.append(("6", "not made", "no table in the answer"))
         else:
             head, body = table
-            tcol = next((k for k, h in enumerate(head) if "type" in h.lower()), None)
-            fcols = [k for k, h in enumerate(head) if "field" in h.lower() or "link" in h.lower()]
+            tcol, fcols, ccol = table_cols(head)
             if tcol is None or not fcols:
                 out.append(("6", "not made", "a table the checker cannot read (no type column, or no fields and "
                         "links columns): a person reads it"))
@@ -382,11 +468,13 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
                     slug = first_word(r[tcol]).lower() if tcol < len(r) else ""
                     sch = schemas.get(slug)
                     held = {f for k in KINDS for f in (sch or {}).get(k, [])}
-                    for c in fcols:
-                        for f in cell_fields(r[c]) if c < len(r) else []:
-                            n += 1
-                            if not f.startswith("x_") and f not in held:
-                                wrong.append(f"{slug or '?'}.{f}" + (" (its type not read)" if sch is None else ""))
+                    # A row that gives no field of its own is not read (5 lists it for a person);
+                    # a field the cell gives to another row's type is that type's (5 lists it too).
+                    read, own, _ = row_fields(r, body, tcol, fcols, ccol, schemas)
+                    for f in read if own else []:
+                        n += 1
+                        if not f.startswith("x_") and f not in held:
+                            wrong.append(f"{slug or '?'}.{f}" + (" (its type not read)" if sch is None else ""))
                 out.append(("6", "FAIL" if wrong else "pass",
                             f"not in the schema read: {', '.join(wrong)}" if wrong else f"{n} field(s) in the schema"))
 
@@ -435,7 +523,7 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
         tc = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
         outside = [f"a row kept outside the world, not an element: is it one? | {' | '.join(r)} |"
                    for r in table[1] if tc is not None and kept_outside(r, tc)]
-    person = (PERSON_LINES_1 + outside if prompt == 1 else []) + (
+    person = (PERSON_LINES_1 + outside + no_fields + given_away if prompt == 1 else []) + (
         PERSON_LINES_3 if prompt == 3 and any(n == "9" and st == "pass" for n, st, _ in out) else [])
     return out, void, person, s
 

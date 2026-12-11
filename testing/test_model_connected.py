@@ -71,6 +71,7 @@ PINNED = (
     "A question about the types themselves (a close pair, a type's fields) needs no world.",
     "read `get_element_schema` for the types in question instead: a link is held by the type "
     "whose schema lists it, and a field it does not list is no field",
+    "Before the answer gives a field or a link of a type, call `get_element_schema(type)` for that type",
     "(the type as its lowercase slug: `character`)",
     "A field's meaning comes from the two pages below or is not given.",
     "The schema needs no world.",
