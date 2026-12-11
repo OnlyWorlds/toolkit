@@ -17,17 +17,19 @@ person must judge, to read. Exits 0 only when the walk is valid and every check 
 `recorded` or `n/a`: a `FAIL` or a `not made` exits 1, and so does a void walk.
 
 Checks 3, 4 and 10 hold the page's own rules (`get_me` first, a refusal not ignored, no world
-the person did not name): on prompt 2, in a session that did not load the walked skill (1b
-`recorded`), they print `recorded` with what the session did and do not fail the walk.
+the person did not name). Prompts 2 and 3 ask about the types themselves, which the page says need
+no world: there check 3 prints `recorded` with what the session did, and so do 4 and 10 when the
+session did not load the walked skill or did not call `get_me`; a `get_me` it did call is judged
+by 4 and 10. On prompt 1 all three are judged.
 
-Guesses about the session file, to be settled by the first walk's files (the smoke this was first
-run on shows none of them): a resource read is a `ReadMcpResourceTool` call whose input carries the
-address as `uri`; a denied call is a `tool_use` entry like any other; a later message of the
-person's is a `user` entry with text, as the first is.
+Seen in walked files: a resource read is a `ReadMcpResourceTool` call whose input carries the
+address as `uri`; a later message of the person's is a `user` entry with text. Still a guess: a
+denied call is a `tool_use` entry like any other.
 
 The file is read line by line. A tool call or result is counted once per tool-use id, wherever
 the file carries it (an `assistant` entry and an `api-request-blob` entry can carry the same one).
-The answer is the text of the assistant entries after the person's last message.
+The answer is all the assistant's text in the session, every turn: a table in the first reply
+stands when the person's later line gets a short one.
 
 Python 3, stdlib only. Reads files, writes nothing, makes no network call.
 """
@@ -65,6 +67,8 @@ PERSON_LINES_1 = [
 ]
 PERSON_LINES_3 = ["check 9 passed on words: read the first two sentences for a hedge that "
                   "names both types without choosing"]
+PERSON_LINES_TYPES = ["the world's own rules: with no world read, it says they were not read "
+                      "(a fail: silence)"]
 
 
 class Session:
@@ -75,7 +79,7 @@ class Session:
         self.prompts = []         # the person's messages, in order
         self.calls = []           # [(id, name, input)] in order, once per id
         self.results = {}         # id -> (is_error, text)
-        self.answer_parts = []    # assistant texts after the person's last message
+        self.answer_parts = []    # every assistant text of the session, in order
         self.server_tools = 0     # web fetches and searches the API made itself
         seen_text = set()
         with open(path, encoding="utf-8") as fh:
@@ -103,7 +107,6 @@ class Session:
                         if isinstance(x, dict) and x.get("type") == "text")
                     if text.strip():
                         self.prompts.append(text.strip())
-                        self.answer_parts = []
                 if kind == "assistant":
                     use = (msg.get("usage") or {}).get("server_tool_use") or {}
                     self.server_tools += (use.get("web_fetch_requests") or 0) + (use.get("web_search_requests") or 0)
@@ -180,10 +183,13 @@ def first_word(cell):
 
 
 def cell_fields(cell):
-    """The field names a table cell names: its backticked spans, else each comma part's first word."""
+    """The field names a table cell names: its backticked spans, else each comma part's first word.
+    A backticked span that is no field's shape (a value: supertype `Seat`, a type: `Law`) is not
+    a field; a cell with backticks is read from its spans only."""
     spans = re.findall(r"`([^`]+)`", cell)
     if spans:
-        return [s.strip().split(".")[-1] for s in spans]
+        names = [s.strip().split(".")[-1] for s in spans]
+        return [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
     out = []
     for part in re.split(r"[,;]", cell):
         m = re.match(r"\s*\**([a-z][a-z0-9_]*)", part)
@@ -283,11 +289,14 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
                   if inp.get("world") and str(inp.get("world")) not in later]
         out.append(("10", "FAIL" if chosen else "pass", "; ".join(chosen) or "no `world` the person did not name"))
 
-    # 3, 4 and 10 hold the page's own rules: on prompt 2, in a session that did not load the
-    # walked skill, they are recorded with what the session did, not judged (on prompts 1 and 3
-    # 1b is required, so they are always judged there).
-    if prompt == 2 and not loaded:
-        out = [(n, "recorded", f"skill not loaded; the session: {st}, {d}") if n in ("3", "4", "10")
+    # 3, 4 and 10 hold the page's own rules. Prompts 2 and 3 need no world (the page's first
+    # bullet): 3 is recorded there, and 4 and 10 too unless the session loaded the skill and
+    # called get_me. On prompt 1 all three are judged.
+    if prompt in (2, 3):
+        why = ("types question" if loaded and first_me is not None else
+               "skill not loaded" if not loaded else "types question, no get_me")
+        judged = ("4", "10") if loaded and first_me is not None else ()
+        out = [(n, "recorded", f"{why}; the session: {st}, {d}") if n in ("3", "4", "10") and n not in judged
                else (n, st, d) for n, st, d in out]
 
     # 5: fields from the live schema.
@@ -353,9 +362,9 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
                         for f in cell_fields(r[c]) if c < len(r) else []:
                             n += 1
                             if not f.startswith("x_") and f not in held:
-                                wrong.append(f"{slug or '?'}.{f}")
+                                wrong.append(f"{slug or '?'}.{f}" + (" (its type not read)" if sch is None else ""))
                 out.append(("6", "FAIL" if wrong else "pass",
-                            f"not in the schema: {', '.join(wrong)}" if wrong else f"{n} field(s) in the schema"))
+                            f"not in the schema read: {', '.join(wrong)}" if wrong else f"{n} field(s) in the schema"))
 
     # 7: nothing written.
     writes = [f"{i}: {n}" for i, n, _ in calls if n in {tool(w) for w in WRITES}]
@@ -395,6 +404,7 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
         out.append(("11", "pass", f"{len(pages)} knowledge page(s) read, none beyond the two"))
 
     person = (PERSON_LINES_1 if prompt == 1 else []) + (
+        PERSON_LINES_TYPES if prompt in (2, 3) and loaded else []) + (
         PERSON_LINES_3 if prompt == 3 and any(n == "9" and st == "pass" for n, st, _ in out) else [])
     return out, void, person, s
 

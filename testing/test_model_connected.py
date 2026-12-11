@@ -62,23 +62,24 @@ ADDRESS = re.compile(
 PINNED = (
     "whether or not it can fetch a web page",
     "With a shell and files, skip this section.",
-    "Call `get_me`. Its `front_door`",
+    "To model anything, call `get_me` first. Its `front_door`",
     "where they say how this world models a thing, they win.",
     "pass its `id` from the refusal's list as `world` to `get_me` and every world tool after",
     "and the question is about one of the person's worlds, take the one the person named, "
     "else ask which of those it lists, never one you pick",
-    "no world tool is called after, nothing is created, and the answer says the world's own "
-    "rules were not read",
+    "A question about the types themselves (a close pair, a type's fields) needs no world. "
+    "With no world read, go on without one, and the answer says the world's own rules were not read.",
     "read `get_element_schema` for the types in question instead: a link is held by the type "
     "whose schema lists it, and a field it does not list is no field",
     "(the type as its lowercase slug: `character`)",
     "A field's meaning comes from the two pages below or is not given.",
+    "The schema needs no world.",
     "**Two pages at most**",
     "the Quick Reference above carries the answer",
     "the one section of `knowledge/decision-trees.md` for a close pair",
     "**The world before the proposal**, in a world read:",
     "Do not load `knowledge/schema-reference.md`.",
-    "**Creating, after the person's yes**, with `get_me`'s `scope` at `write`.",
+    "**Creating, after the person's yes**, in a world read, with `get_me`'s `scope` at `write`.",
     "each new element with an `id` you make (a UUID), and `atomic: true` and `create_only: true`",
     "a multi link through `edit_links`, a single link through `update_element`",
     "Where an answer says `proposed`, or a new element carries `x_review_proposed`",

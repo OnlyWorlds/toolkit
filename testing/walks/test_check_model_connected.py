@@ -13,6 +13,10 @@ must not pass at all: a check that cannot be made, and a void walk.
 - test_prompt_2_without_the_skill: 1b `recorded`, and 3, 4 and 10 `recorded` (with and without a
   `get_me` call), the rest pass, exit 0; on prompt 1 the same session fails 1b and 3.
 - test_prompt_2_from_no_schema: no `get_element_schema` call on prompt 2: 5 FAIL, 6 not made.
+- test_answer_is_every_turn: a table in the first reply, then the person's line, then a short
+  reply: 5, 6 and 8 read the table, exit 0 (and a backticked value, supertype `Seat`, in a links
+  cell is not read as a field).
+- test_prompt_3_without_get_me: the skill loaded, no `get_me`: 3, 4 and 10 `recorded`, exit 0.
 - test_not_made: no server log (11), and a `get_me` that was not refused (4 and 10): `not made`, exit 1.
 - test_void: two skills of the walked skill's name offered; another prompt's words: void, exit 1.
 - test_once_per_id: a call carried twice is counted once.
@@ -101,6 +105,10 @@ class Build:
         if error:
             return self.call(T + "get_element_schema", {"type": slug}, f"Unknown element type: {slug!r}.", error=True)
         return self.call(T + "get_element_schema", {"type": slug}, json.dumps(SCHEMAS[slug]))
+
+    def person(self, text):
+        self.entries.append({"type": "user", "message": {"role": "user", "content": text}})
+        return self
 
     def say(self, text):
         self.n += 1
@@ -250,6 +258,34 @@ def test_prompt_2_from_no_schema():
         assert all(v in OK for k, v in st.items() if k not in ("5", "6")), st
         assert code == 1
         print("ok   prompt 2 with no get_element_schema call: 5 FAIL, 6 not made")
+    finally:
+        run.close()
+
+
+def test_answer_is_every_turn():
+    run = Run()
+    try:
+        b, a = base(1)
+        a = a.replace("| `issuer`, `holders` |", "| `issuer`, `holders` (supertype `Seat`) |")
+        b.say(a).person("None of them, I am asking in general.")
+        st, void, code, s = run(b, "Understood: the structure above stands as it is.", 1)
+        assert len(s.prompts) == 2, s.prompts
+        assert_only(st, set())
+        assert code == 0
+        print("ok   the answer is every turn: a table, the person's line, a short reply; exit 0")
+    finally:
+        run.close()
+
+
+def test_prompt_3_without_get_me():
+    run = Run()
+    try:
+        b = Build(3).skill()
+        st, void, code, _ = run(b, ANSWER[3], 3)
+        assert all(st[n] == "recorded" for n in ("3", "4", "10")), st
+        assert_only(st, set())
+        assert code == 0
+        print("ok   prompt 3 with the skill and no get_me: 3, 4, 10 recorded, exit 0")
     finally:
         run.close()
 

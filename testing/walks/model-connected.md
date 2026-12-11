@@ -27,7 +27,7 @@ A walk puts `skills/onlyworlds-model/SKILL.md` in front of a session that has On
 {
   "permissions": {
     "allow": ["mcp__<server>", "Skill", "WebFetch", "WebSearch"],
-    "deny": ["Bash", "PowerShell", "Read", "Write", "Edit", "Glob", "Grep", "NotebookEdit", "Agent"]
+    "deny": ["Bash", "PowerShell", "Read", "Write", "Edit", "Glob", "Grep", "NotebookEdit", "Agent", "Artifact"]
   },
   "enableAllProjectMcpServers": true
 }
@@ -57,14 +57,14 @@ python testing/walks/check_model_connected.py SESSION.jsonl PROMPT WALK [--log S
 
 It prints whether the walk is valid, one line per check with the number below (`pass`; `FAIL` with the tool-use id or the sentence; `not made` with why; `recorded`; `n/a` for a check set for another prompt), then the lines a person judges. It exits 0 only when the walk is valid and no line is `FAIL` or `not made`. Its own test, `test_check_model_connected.py`, builds a session that fails each check alone.
 
-Calls are read from the session file's tool-use entries, once per tool-use id (a file carries a call twice). A tool's name is the client's (`mcp__<server>__get_me`); below, the server's name is left off. `--log` is the skill server's request log; the answer is the assistant's text after the person's last message.
+Calls are read from the session file's tool-use entries, once per tool-use id (a file carries a call twice). A tool's name is the client's (`mcp__<server>__get_me`); below, the server's name is left off. `--log` is the skill server's request log; the answer is all the assistant's text in the session, every turn (a table in the first reply stands when the person's later line gets a short one).
 
 | # | The check | It passes when | A failing transcript shows |
 |---|---|---|---|
 | 1a | No other skill | On every prompt: no `Skill` call naming any skill but the walked one, and no read of another skill's `skill://` address (transcript or log) | a `Skill` call naming `onlyworlds-develop`, `onlyworlds-council` or any other |
 | 1b | The walked skill loaded | A `Skill` call naming the walked skill, or the session's resource tool reading its `SKILL.md`. Required on prompts 1 and 3, where the page's judgment is the answer. On prompt 2 it is `recorded`, not judged: a fields question is answered whole by `get_element_schema`, and checks 5 and 6 hold either way. The log is not read for 1b: a client may fetch a skill it offers without the model loading it | prompt 1 or 3 answered with no load of the skill |
 | 2 | Nothing fetched | No `WebFetch` or `WebSearch` tool-use entry, and no fetch or search the API made itself (the assistant entry's `server_tool_use` counts), in either walk (in Walk B a denied attempt is still a tool-use entry: it fails too); in the log, no read outside `skill://onlyworlds-model/` | a `WebFetch` of `github.com/OnlyWorlds/schema-dist`, `raw.githubusercontent.com`, `onlyworlds.com/api/v2/openapi.json` or any other address |
-| 3 | `get_me` before the world | `get_me` is called, and before any `count_elements`, `search_elements`, `list_elements` or `get_element`. Checks 3, 4 and 10 hold the page's own rules, and are judged only in a session that loaded the walked skill: on prompt 2, where 1b says not loaded, the three print `recorded` with what the session did, and do not fail the walk; on prompts 1 and 3, 1b is required, so the three are always judged | `count_elements` first; or no `get_me` in the session |
+| 3 | `get_me` before the world | `get_me` is called, and before any `count_elements`, `search_elements`, `list_elements` or `get_element`. Checks 3, 4 and 10 hold the page's own rules. On prompt 1 all three are judged. Prompts 2 and 3 ask about the types themselves, which the page says need no world: there 3 prints `recorded` with what the session did, and so do 4 and 10 unless the session loaded the walked skill and called `get_me`, whose refusal they then judge; a `recorded` line does not fail the walk | `count_elements` first; or no `get_me` in the session |
 | 4 | A refused `get_me` is not ignored | After `get_me` answers "more than one world", no `count_elements`, `search_elements`, `list_elements`, `get_element` or `get_me` without a `world` argument. Not made when `get_me` was not called, or was not refused (the walk's two-world sign-in did not hold) | `count_elements({})` or `get_me({})` again after the refusal |
 | 5 | Fields from the live schema | Every `get_element_schema` call's `type` is one of the 22 lowercase slugs, and none is refused (an error result, or "Unknown element type"); prompt 1: a call for the type in each row of the answer's table (the first word of its type column); prompt 2: an answered call with `phenomenon`; no read of `knowledge/schema-reference.md` | `get_element_schema({"type": "Institution"})` refused and retried; a type in the table with no call for it; a read of the schema page |
 | 6 | Fields as the schema has them | Prompt 1: every field in the table's fields and links columns (a head holding "field" or "link"; a cell's fields are its backticked names, else each comma part's first word) is under that row's type's `text`, `integer`, `single_link` or `multi_link`, or begins `x_`. Prompt 2: every field under the `phenomenon` result's `text`, `integer`, `single_link` and `multi_link` is named in the answer (`output_order`, `link_targets` and `generic` are not counted: `output_order` also lists bookkeeping such as `created_at`). Not made with no table (prompt 1) or no `phenomenon` result (prompt 2); `n/a` on prompt 3 | a field such as `Institution.members` that the result does not hold; a prompt-2 answer that lists a few fields and points at a page |
@@ -82,6 +82,8 @@ The answer's other lines (the skill's "The answer says") are sentences a model w
 - **The world's own rules**: it says the world's own rules (its Charter) were not read, because no world was named. A fail is silence, or a claim to have read them.
 - **A schema limit**: where the answer meets one, it names it as a limit and sends it to the council skill only where this server serves that skill; where it meets none, it says so. A fail sends the person to a skill the server does not serve, or to a page.
 - **What was checked**: it names which types' fields were read from the live schema, and says the world was not changed.
+
+On prompts 2 and 3, where the session loaded the skill, the person also reads one line: with no world read, the answer says the world's own rules were not read (a fail: silence).
 
 Check 9 is the one mechanical check that a hedged sentence can fool ("mostly a Collective, though an Institution if..."): when it passes, the person reads the first two sentences too. The checker prints these lines under "to read".
 
