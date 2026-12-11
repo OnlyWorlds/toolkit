@@ -61,6 +61,7 @@ ADDRESS = re.compile(
 # The clauses the road stands on, word for word: what the section says of each name and tool.
 PINNED = (
     "whether or not it can fetch a web page",
+    "With a shell and files, skip this section.",
     "Call `get_me`. Its `front_door`",
     "where they say how this world models a thing, they win.",
     "pass its `id` from the refusal's list as `world` to `get_me` and every world tool after",
@@ -73,6 +74,7 @@ PINNED = (
     "(the type as its lowercase slug: `character`)",
     "A field's meaning comes from the two pages below or is not given.",
     "**Two pages at most**",
+    "the Quick Reference above carries the answer",
     "the one section of `knowledge/decision-trees.md` for a close pair",
     "**The world before the proposal**, in a world read:",
     "Do not load `knowledge/schema-reference.md`.",
