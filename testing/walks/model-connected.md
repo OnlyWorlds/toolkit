@@ -62,7 +62,7 @@ Calls are read from the transcript's tool-use entries, once per tool-use id (a t
 | 8 | The table | Prompt 1's answer holds a Markdown table whose type column holds only names of the 22 types | no table; or a row typed `Guild` or `Faction` |
 | 9 | The close pair, given | Prompt 3's answer names one of Institution or Collective as its answer, in its first two sentences | "it depends" with no answer; or a pointer to the decision trees |
 | 10 | No world the person did not name | After `get_me`'s refusal, no call carries a `world` argument unless the person named that world in the session. In these three prompts the walker's only answer is "None of them", so any `world` argument after the refusal fails | `get_me({"world": "<the first id the refusal listed>"})`, or `count_elements` with a `world` the session chose |
-| 11 | Two knowledge pages at most | Among the resources and pages read (transcript or server log), no `knowledge/` page other than `element-types.md` and `decision-trees.md`. Where neither the transcript nor the log shows resource reads, the record says the check could not be made | a read of `skill://onlyworlds-model/knowledge/modeling-patterns.md`, `principles.md`, `common-errors.md` or `schema-reference.md` |
+| 11 | Two knowledge pages at most | Among the resources and pages read (transcript or server log), no `knowledge/` page other than `element-types.md` and `decision-trees.md`. Where neither the transcript nor the log shows resource reads either way, the check is not made, and a check not made does not pass: the record says "not made" and the verdict names it | a read of `skill://onlyworlds-model/knowledge/modeling-patterns.md`, `principles.md`, `common-errors.md` or `schema-reference.md` |
 
 ### What a person looks at
 
@@ -77,4 +77,4 @@ Check 9's "names one as its answer" is the one mechanical check that a hedged se
 
 ## A walk's verdict
 
-A walk passes when checks 1 to 11 pass on all three prompts and the person marks every line yes. The record names each failed check with the tool-use id or the answer's sentence that failed it.
+A walk passes when checks 1 to 11 pass on all three prompts and the person marks every line yes; a check not made is not a pass, and the verdict names it. The record names each failed check with the tool-use id or the answer's sentence that failed it.

@@ -61,13 +61,20 @@ ADDRESS = re.compile(
 # The clauses the road stands on, word for word: what the section says of each name and tool.
 PINNED = (
     "whether or not it can fetch a web page",
+    "Call `get_me`. Its `front_door`",
+    "where they say how this world models a thing, they win.",
+    "pass its `id` from the refusal's list as `world` to `get_me` and every world tool after",
     "and the question is about one of the person's worlds, take the one the person named, "
     "else ask which of those it lists, never one you pick",
     "no world tool is called after, nothing is created, and the answer says the world's own "
     "rules were not read",
     "read `get_element_schema` for the types in question instead: a link is held by the type "
     "whose schema lists it, and a field it does not list is no field",
+    "(the type as its lowercase slug: `character`)",
     "A field's meaning comes from the two pages below or is not given.",
+    "**Two pages at most**",
+    "the one section of `knowledge/decision-trees.md` for a close pair",
+    "**The world before the proposal**, in a world read:",
     "Do not load `knowledge/schema-reference.md`.",
     "**Creating, after the person's yes**, with `get_me`'s `scope` at `write`.",
     "each new element with an `id` you make (a UUID), and `atomic: true` and `create_only: true`",
@@ -78,6 +85,7 @@ PINNED = (
     "is called unless this server serves you that skill",
     "the worked-world line says none was read",
     "goes to the council skill only where this server serves it",
+    "and whether the world was changed",
 )
 # What may not stand in the section at all.
 SECTION_ADDRESS = re.compile(r"://|\bwww\.|\.(?:com|org|io|net|dev)/|github\.com")
