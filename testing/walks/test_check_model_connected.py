@@ -16,6 +16,9 @@ must not pass at all: a check that cannot be made, and a void walk.
 - test_answer_is_every_turn: a table in the first reply, then the person's line, then a short
   reply: 5, 6 and 8 read the table, exit 0 (and a backticked value, supertype `Seat`, in a links
   cell is not read as a field).
+- test_table_as_a_person_writes_it: three cells and a row word for word from two walked sessions
+  read as right (a gloss in brackets, a gloss after `=` and "via", a row kept beside the graph),
+  beside the two that must still fail (`members` outside any gloss; a row typed `Guild`).
 - test_prompt_3_without_get_me: the skill loaded, no `get_me`: 3, 4 and 10 `recorded`, exit 0.
 - test_not_made: no server log (11), and a `get_me` that was not refused (4 and 10): `not made`, exit 1.
 - test_void: two skills of the walked skill's name offered; another prompt's words: void, exit 1.
@@ -43,13 +46,17 @@ REFUSAL = json.dumps({"error": {"message": "This account holds more than one wor
                                            "world; list_worlds shows them.", "param": "world"},
                       "worlds": [{"id": "w-1", "name": "First"}, {"id": "w-2", "name": "Second"}]})
 SCHEMAS = {
-    "institution": {"type": "institution", "text": ["name", "description", "supertype", "doctrine"],
+    "institution": {"type": "institution", "text": ["name", "description", "supertype", "doctrine", "status"],
                     "integer": ["founding_date"], "single_link": ["parent_institution"],
-                    "multi_link": ["allies", "adversaries", "territories"], "generic": [],
+                    "multi_link": ["allies", "adversaries", "territories", "zones", "objects", "constructs"],
+                    "generic": [],
                     "link_targets": {}, "output_order": ["id", "name", "created_at"]},
     "title": {"type": "title", "text": ["name", "description", "supertype"], "integer": [],
               "single_link": ["issuer"], "multi_link": ["holders"], "generic": [],
               "link_targets": {}, "output_order": ["id"]},
+    "character": {"type": "character", "text": ["name", "motivations", "reputation"], "integer": [],
+                  "single_link": [], "multi_link": ["institutions", "abilities"], "generic": [],
+                  "link_targets": {}, "output_order": ["id"]},
     "phenomenon": {"type": "phenomenon", "text": ["name", "description", "expression"],
                    "integer": ["duration"], "single_link": ["system"], "multi_link": ["wielders"],
                    "generic": [], "link_targets": {}, "output_order": ["id", "created_at", "change_seq"]},
@@ -273,6 +280,48 @@ def test_answer_is_every_turn():
         assert_only(st, set())
         assert code == 0
         print("ok   the answer is every turn: a table, the person's line, a short reply; exit 0")
+    finally:
+        run.close()
+
+
+REAL_ROWS = (
+    # word for word from the walked sessions: a1's guild and pilot rows and its log row, b1's guild row
+    "| River pilots' guild | Institution | doctrine, status, founding_date | zones (the river reach), "
+    "objects (guild hall, boats), constructs, allies, adversaries |\n"
+    "| Pilot (member) | Character | motivations, reputation | institutions = guild; skills via abilities |\n"
+    "| Toll entries | Records log beside the graph, keyed by the ledger's id | amount, date, payer, boat | "
+    "none in the graph |\n"
+    "| The River Pilots' Guild | Institution (subtype Guild) | doctrine (the pilotage code), founding_date, "
+    "status | zones (the pilotage reaches), objects (pilot boats, the ledger), adversaries \u2192 the Office |\n"
+)
+REAL_TABLE = ("A structure.\n\n| Concept | Type | Key fields | Links |\n|---|---|---|---|\n" + REAL_ROWS +
+              "\nNo worked world was read, and the world's own rules were not read.")
+
+
+def test_table_as_a_person_writes_it():
+    assert cmc.cell_fields("zones (the river reach), objects (guild hall, boats), constructs, allies, adversaries") == \
+        ["zones", "objects", "constructs", "allies", "adversaries"]
+    assert cmc.cell_fields("institutions = guild; skills via abilities") == ["institutions", "abilities"]
+    assert cmc.cell_fields("doctrine (the pilotage code), founding_date, status") == ["doctrine", "founding_date", "status"]
+    assert cmc.cell_fields("issuer \u2192 Guild, holders \u2192 licensed pilots") == ["issuer", "holders"]
+    run = Run()
+    try:
+        b = Build(1).skill().refused_me().schema("institution").schema("character")
+        st, void, code, _ = run(b, REAL_TABLE, 1)
+        assert_only(st, set())
+        assert code == 0
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        assert any("Toll entries" in ln for ln in person), person
+        # Still failing: a field outside any gloss that the schema does not hold, and a made-up kind.
+        st, _, code, _ = run(b, REAL_TABLE.replace("doctrine, status, founding_date", "doctrine, members"), 1)
+        assert_only(st, {"6"})
+        st, _, code, _ = run(b, REAL_TABLE.replace("| Pilot (member) | Character |", "| Pilot (member) | Guild |"), 1)
+        assert st["8"] == "FAIL", st
+        # A table it cannot read (no type column): not made, never a pass.
+        st, _, code, _ = run(b, REAL_TABLE.replace("| Concept | Type |", "| Concept | Kind |"), 1)
+        assert st["8"] == "not made" and st["6"] == "not made", st
+        assert code == 1
+        print("ok   three real table shapes pass; members and Guild still fail; an unreadable table is not made")
     finally:
         run.close()
 

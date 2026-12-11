@@ -67,8 +67,8 @@ PINNED = (
     "pass its `id` from the refusal's list as `world` to `get_me` and every world tool after",
     "and the question is about one of the person's worlds, take the one the person named, "
     "else ask which of those it lists, never one you pick",
-    "A question about the types themselves (a close pair, a type's fields) needs no world. "
-    "With no world read, go on without one, and the answer says the world's own rules were not read.",
+    "Modelling with no world read goes on, and its answer says the world's own rules were not read.",
+    "A question about the types themselves (a close pair, a type's fields) needs no world.",
     "read `get_element_schema` for the types in question instead: a link is held by the type "
     "whose schema lists it, and a field it does not list is no field",
     "(the type as its lowercase slug: `character`)",

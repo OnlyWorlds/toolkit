@@ -67,8 +67,6 @@ PERSON_LINES_1 = [
 ]
 PERSON_LINES_3 = ["check 9 passed on words: read the first two sentences for a hedge that "
                   "names both types without choosing"]
-PERSON_LINES_TYPES = ["the world's own rules: with no world read, it says they were not read "
-                      "(a fail: silence)"]
 
 
 class Session:
@@ -183,19 +181,42 @@ def first_word(cell):
 
 
 def cell_fields(cell):
-    """The field names a table cell names: its backticked spans, else each comma part's first word.
-    A backticked span that is no field's shape (a value: supertype `Seat`, a type: `Law`) is not
-    a field; a cell with backticks is read from its spans only."""
+    """The field names a table cell names, read as a person writes them.
+
+    With backticks, its backticked spans of a field's shape (a value such as supertype `Seat`, or a
+    type such as `Law`, is no field). Else, per comma or semicolon part: a gloss is no field: words
+    in brackets (`objects (guild hall, boats)`), and words after an arrow or an equals sign
+    (`issuer = guild`, `adversaries -> the Office`); a part with "via" or "with" names the word
+    after it (`skills via abilities` names `abilities`); else the part's first word."""
     spans = re.findall(r"`([^`]+)`", cell)
     if spans:
         names = [s.strip().split(".")[-1] for s in spans]
         return [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+    text = cell
+    while True:
+        bare = re.sub(r"\([^()]*\)|\[[^\[\]]*\]", "", text)
+        if bare == text:
+            break
+        text = bare
     out = []
-    for part in re.split(r"[,;]", cell):
-        m = re.match(r"\s*\**([a-z][a-z0-9_]*)", part)
+    for part in re.split(r"[,;]", text):
+        part = re.split(r"\u2192|->|=", part)[0]
+        m = re.search(r"\b(?:via|with)\s+\**([a-z][a-z0-9_]*)", part)
+        if not m:
+            m = re.match(r"\s*\**([a-z][a-z0-9_]*)", part)
         if m:
             out.append(m.group(1))
     return out
+
+
+OUTSIDE = re.compile(r"\b(?:logs?|records?|beside the graph|outside the world|not an element)\b", re.I)
+
+
+def kept_outside(row, tcol):
+    """True when a row's type cell names none of the 22 types and the row says the thing is kept
+    outside the world (a log, a record beside the graph)."""
+    return (tcol < len(row) and first_word(row[tcol]) not in TYPES
+            and bool(OUTSIDE.search(" ".join(row))))
 
 
 def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
@@ -351,10 +372,13 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
             tcol = next((k for k, h in enumerate(head) if "type" in h.lower()), None)
             fcols = [k for k, h in enumerate(head) if "field" in h.lower() or "link" in h.lower()]
             if tcol is None or not fcols:
-                out.append(("6", "not made", "the table has no type column or no fields and links columns"))
+                out.append(("6", "not made", "a table the checker cannot read (no type column, or no fields and "
+                        "links columns): a person reads it"))
             else:
                 wrong, n = [], 0
                 for r in body:
+                    if kept_outside(r, tcol):
+                        continue
                     slug = first_word(r[tcol]).lower() if tcol < len(r) else ""
                     sch = schemas.get(slug)
                     held = {f for k in KINDS for f in (sch or {}).get(k, [])}
@@ -378,9 +402,12 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
     else:
         tcol = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
         if tcol is None:
-            out.append(("8", "FAIL", f"no type column in the table's head: {table[0]}"))
+            out.append(("8", "not made", f"a table the checker cannot read (no type column in its head: "
+                        f"{table[0]}): a person reads it"))
         else:
-            odd = [plain(r[tcol]) for r in table[1] if tcol >= len(r) or first_word(r[tcol]) not in TYPES]
+            outside_rows = [r for r in table[1] if kept_outside(r, tcol)]
+            odd = [plain(r[tcol]) for r in table[1] if r not in outside_rows
+                   and (tcol >= len(r) or first_word(r[tcol]) not in TYPES)]
             out.append(("8", "FAIL" if odd or not table[1] else "pass",
                         f"not a type: {', '.join(odd)}" if odd else f"{len(table[1])} row(s), every type one of the 22"))
 
@@ -403,8 +430,12 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
     else:
         out.append(("11", "pass", f"{len(pages)} knowledge page(s) read, none beyond the two"))
 
-    person = (PERSON_LINES_1 if prompt == 1 else []) + (
-        PERSON_LINES_TYPES if prompt in (2, 3) and loaded else []) + (
+    outside = []
+    if prompt == 1 and table is not None:
+        tc = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
+        outside = [f"a row kept outside the world, not an element: is it one? | {' | '.join(r)} |"
+                   for r in table[1] if tc is not None and kept_outside(r, tc)]
+    person = (PERSON_LINES_1 + outside if prompt == 1 else []) + (
         PERSON_LINES_3 if prompt == 3 and any(n == "9" and st == "pass" for n, st, _ in out) else [])
     return out, void, person, s
 
