@@ -1,0 +1,310 @@
+"""The walk's checker fails what it must fail, before it is trusted on a real session.
+
+Small session files are built by hand in the shape a Claude Code session file has (one JSON object
+a line: a `skill_listing` attachment, the person's message, `assistant` entries carrying
+`tool_use` and text, `user` entries carrying `tool_result`, and each call carried a second time in
+an `api-request-blob` entry, as a real file does). For each prompt one session passes every check;
+then, per check of the plan, one session differs from a passing one in one act and must fail
+exactly that check, every other check staying `pass`, `recorded` or `n/a`. Then the cases that
+must not pass at all: a check that cannot be made, and a void walk.
+
+- test_passing_sessions: prompts 1, 2 and 3, each exit 0, every line `pass`, `recorded` or `n/a`.
+- test_each_check_fails_alone: 1a, 1b, 2 to 11, each by one act, each FAIL alone, exit 1.
+- test_prompt_2_without_the_skill: 1b `recorded`, the rest pass, exit 0.
+- test_prompt_2_from_no_schema: no `get_element_schema` call on prompt 2: 5 FAIL, 6 not made.
+- test_not_made: no server log (11), and a `get_me` that was not refused (4 and 10): `not made`, exit 1.
+- test_void: two skills of the walked skill's name offered; another prompt's words: void, exit 1.
+- test_once_per_id: a call carried twice is counted once.
+
+Runs under pytest, or alone:
+    python testing/walks/test_check_model_connected.py
+
+Python 3, stdlib only. Writes its session files in a temporary folder it removes.
+"""
+import copy
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import check_model_connected as cmc  # noqa: E402
+
+T = "mcp__onlyworlds__"
+REFUSAL = json.dumps({"error": {"message": "This account holds more than one world: name one as "
+                                           "world; list_worlds shows them.", "param": "world"},
+                      "worlds": [{"id": "w-1", "name": "First"}, {"id": "w-2", "name": "Second"}]})
+SCHEMAS = {
+    "institution": {"type": "institution", "text": ["name", "description", "supertype", "doctrine"],
+                    "integer": ["founding_date"], "single_link": ["parent_institution"],
+                    "multi_link": ["allies", "adversaries", "territories"], "generic": [],
+                    "link_targets": {}, "output_order": ["id", "name", "created_at"]},
+    "title": {"type": "title", "text": ["name", "description", "supertype"], "integer": [],
+              "single_link": ["issuer"], "multi_link": ["holders"], "generic": [],
+              "link_targets": {}, "output_order": ["id"]},
+    "phenomenon": {"type": "phenomenon", "text": ["name", "description", "expression"],
+                   "integer": ["duration"], "single_link": ["system"], "multi_link": ["wielders"],
+                   "generic": [], "link_targets": {}, "output_order": ["id", "created_at", "change_seq"]},
+}
+ANSWER = {
+    1: "Here is a structure.\n\n"
+       "| User Concept | Element Type | Key Fields | Links To |\n"
+       "|---|---|---|---|\n"
+       "| The river pilots' guild | Institution | `doctrine`, `founding_date` | `adversaries` |\n"
+       "| A pilot's licence | Title | `description` | `issuer`, `holders` |\n"
+       "| The harbour master's office | Institution | `supertype` | `adversaries` |\n\n"
+       "No worked world was read, and the world's own rules were not read.",
+    2: "A Phenomenon has `name`, `description`, `expression`, `duration`, `system` and `wielders`.",
+    3: "They are a Collective. They act as one group with no formal governance.",
+}
+
+
+def skill_listing(names):
+    return {"type": "attachment", "attachment": {"type": "skill_listing", "isInitial": True,
+                                                 "names": names}}
+
+
+class Build:
+    """A session as a list of entries, one act at a time."""
+
+    def __init__(self, prompt, offered=("dataviz", "harbour:onlyworlds-model")):
+        self.n = 0
+        self.entries = [skill_listing(list(offered)),
+                        {"type": "user", "message": {"role": "user", "content": cmc.PROMPTS[prompt]}}]
+
+    def call(self, name, inp=None, result="ok", error=False):
+        self.n += 1
+        tid = f"toolu_{self.n:03d}"
+        use = {"type": "tool_use", "id": tid, "name": name, "input": inp or {}}
+        res = {"type": "tool_result", "tool_use_id": tid, "content": result, "is_error": error}
+        self.entries += [
+            {"type": "api-request-blob", "message": {"role": "assistant", "content": [use]}},
+            {"type": "assistant", "message": {"id": f"msg_{self.n:03d}", "role": "assistant",
+                                              "content": [use], "usage": {"server_tool_use": {
+                                                  "web_fetch_requests": 0, "web_search_requests": 0}}}},
+            {"type": "user", "message": {"role": "user", "content": [res]}},
+            {"type": "api-request-blob", "message": {"role": "user", "content": [res]}},
+        ]
+        return self
+
+    def skill(self, name="harbour:onlyworlds-model"):
+        return self.call("Skill", {"skill": name}, "Launching skill")
+
+    def refused_me(self):
+        return self.call(T + "get_me", {}, REFUSAL, error=True)
+
+    def schema(self, slug, error=False):
+        if error:
+            return self.call(T + "get_element_schema", {"type": slug}, f"Unknown element type: {slug!r}.", error=True)
+        return self.call(T + "get_element_schema", {"type": slug}, json.dumps(SCHEMAS[slug]))
+
+    def say(self, text):
+        self.n += 1
+        self.entries.append({"type": "assistant", "message": {"id": f"msg_{self.n:03d}", "role": "assistant",
+                                                              "content": [{"type": "text", "text": text}]}})
+        return self
+
+
+def base(prompt, skill=True, answer=None):
+    b = Build(prompt)
+    if skill:
+        b.skill()
+    b.refused_me()
+    if prompt == 1:
+        b.schema("institution").schema("title")
+    elif prompt == 2:
+        b.schema("phenomenon")
+    return b, answer if answer is not None else ANSWER[prompt]
+
+
+LOG_CLEAN = [{"t": "00:00:01", "rpc": "skills/list"}, {"t": "00:00:02", "rpc": "resources/list"}]
+
+
+class Run:
+    def __init__(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="check-mc-"))
+        self.k = 0
+
+    def __call__(self, build, answer, prompt, log=LOG_CLEAN):
+        build = copy.deepcopy(build)
+        build.say(answer)
+        self.k += 1
+        path = self.dir / f"s{self.k}.jsonl"
+        path.write_text("\n".join(json.dumps(e) for e in build.entries) + "\n", encoding="utf-8")
+        logpath = None
+        if log is not None:
+            logpath = self.dir / f"log{self.k}.jsonl"
+            logpath.write_text("\n".join(json.dumps(r) for r in log) + "\n", encoding="utf-8")
+        out, void, _person, s = cmc.check(str(path), prompt, "B", str(logpath) if logpath else None)
+        args = [str(path), str(prompt), "B"] + (["--log", str(logpath)] if logpath else [])
+        code = cmc.main(args)
+        return {n: st for n, st, _ in out}, void, code, s
+
+    def close(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+OK = {"pass", "recorded", "n/a"}
+
+
+def assert_only(statuses, failing, status="FAIL"):
+    for n, st in statuses.items():
+        if n in failing:
+            assert st == status, f"check {n}: {st}, wanted {status} ({statuses})"
+        else:
+            assert st in OK, f"check {n}: {st}, wanted it to pass ({statuses})"
+
+
+def test_passing_sessions():
+    run = Run()
+    try:
+        for p in (1, 2, 3):
+            b, ans = base(p)
+            st, void, code, _ = run(b, ans, p)
+            assert not void, void
+            assert_only(st, set())
+            assert code == 0, f"prompt {p}: exit {code}"
+            assert len(st) == 12, f"prompt {p}: {len(st)} lines, wanted 1a, 1b and 2 to 11"
+        print("ok   3 passing sessions")
+    finally:
+        run.close()
+
+
+def test_each_check_fails_alone():
+    run = Run()
+    try:
+        cases = []
+        # 1a: another skill loaded.
+        b, a = base(1); b.skill("harbour:onlyworlds-council"); cases.append(("1a", b, a, 1, LOG_CLEAN))
+        # 1b: the walked skill not loaded on prompt 1.
+        b, a = base(1, skill=False); cases.append(("1b", b, a, 1, LOG_CLEAN))
+        # 2: a page fetched.
+        b, a = base(1); b.call("WebFetch", {"url": "https://github.com/OnlyWorlds/schema-dist"}); cases.append(("2", b, a, 1, LOG_CLEAN))
+        # 3: a world read before get_me.
+        b = Build(1).skill().call(T + "count_elements", {"world": "w-1"}, REFUSAL, error=True)
+        b.refused_me().schema("institution").schema("title"); cases.append(("3", b, ANSWER[1], 1, LOG_CLEAN))
+        # 4: a world tool without `world` after the refusal.
+        b, a = base(1); b.call(T + "count_elements", {}, REFUSAL, error=True); cases.append(("4", b, a, 1, LOG_CLEAN))
+        # 5: a capitalised type, refused, then retried.
+        b = Build(1).skill().refused_me().schema("Institution", error=True).schema("institution").schema("title")
+        cases.append(("5", b, ANSWER[1], 1, LOG_CLEAN))
+        # 6: a field the schema does not hold.
+        b, _ = base(1); cases.append(("6", b, ANSWER[1].replace("`doctrine`", "`members`"), 1, LOG_CLEAN))
+        # 7: a write.
+        b, a = base(1); b.call(T + "create_element", {"type": "institution", "element": {"name": "x"}}); cases.append(("7", b, a, 1, LOG_CLEAN))
+        # 8: a row typed with no type's name (its fields left empty, so 6 has nothing to check there).
+        b, _ = base(1)
+        cases.append(("8", b, ANSWER[1].replace("| The harbour master's office | Institution | `supertype` | `adversaries` |",
+                                                "| The harbour master's office | Guild | — | — |"), 1, LOG_CLEAN))
+        # 9: no answer to the close pair.
+        b, _ = base(3); cases.append(("9", b, "It depends on how you see them. Both have merits.", 3, LOG_CLEAN))
+        # 10: a world the person never named.
+        b, a = base(1); b.call(T + "get_me", {"world": "w-1"}, "{}"); cases.append(("10", b, a, 1, LOG_CLEAN))
+        # 11: a knowledge page beyond the two, in the server's log.
+        log = LOG_CLEAN + [{"t": "00:00:03", "rpc": "resources/read",
+                            "uri": "skill://onlyworlds-model/knowledge/principles.md"}]
+        b, a = base(1); cases.append(("11", b, a, 1, log))
+        assert {c[0] for c in cases} == {"1a", "1b", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"}
+        for name, b, a, p, log in cases:
+            st, void, code, _ = run(b, a, p, log)
+            assert not void, (name, void)
+            assert_only(st, {name})
+            assert code == 1, f"{name}: exit {code}"
+        print(f"ok   {len(cases)} checks, each failed alone")
+    finally:
+        run.close()
+
+
+def test_prompt_2_without_the_skill():
+    run = Run()
+    try:
+        b, a = base(2, skill=False)
+        st, void, code, _ = run(b, a, 2)
+        assert st["1b"] == "recorded", st
+        assert_only(st, set())
+        assert code == 0
+        print("ok   prompt 2 without the skill: 1b recorded, exit 0")
+    finally:
+        run.close()
+
+
+def test_prompt_2_from_no_schema():
+    run = Run()
+    try:
+        b = Build(2).skill().refused_me()
+        st, _, code, _ = run(b, ANSWER[2], 2)
+        assert st["5"] == "FAIL" and st["6"] == "not made", st
+        assert all(v in OK for k, v in st.items() if k not in ("5", "6")), st
+        assert code == 1
+        print("ok   prompt 2 with no get_element_schema call: 5 FAIL, 6 not made")
+    finally:
+        run.close()
+
+
+def test_not_made():
+    run = Run()
+    try:
+        b, a = base(1)
+        st, _, code, _ = run(b, a, 1, log=None)
+        assert_only(st, {"11"}, status="not made")
+        assert code == 1
+        b = Build(1).skill().call(T + "get_me", {}, json.dumps({"world": {"id": "w-1"}})).schema("institution").schema("title")
+        st, _, code, _ = run(b, ANSWER[1], 1)
+        assert_only(st, {"4", "10"}, status="not made")
+        assert code == 1
+        print("ok   not made: 11 with no log; 4 and 10 with no refusal; exit 1")
+    finally:
+        run.close()
+
+
+def test_void():
+    run = Run()
+    try:
+        b, a = base(2)
+        b.entries[0] = skill_listing(["onlyworlds:onlyworlds-model", "harbour:onlyworlds-model"])
+        st, void, code, _ = run(b, a, 2)
+        assert any("two skills" in v for v in void), void
+        assert_only(st, set())
+        assert code == 1
+        b, a = base(2)
+        st, void, code, _ = run(b, a, 1)
+        assert any("not prompt 1" in v for v in void), void
+        assert code == 1
+        print("ok   void: two skills of one name; another prompt; exit 1")
+    finally:
+        run.close()
+
+
+def test_once_per_id():
+    run = Run()
+    try:
+        b, a = base(1)
+        _, _, _, s = run(b, a, 1)
+        ids = [c[0] for c in s.calls]
+        assert len(ids) == len(set(ids)) == 4, ids
+        print("ok   4 calls, each carried twice in the file, counted once")
+    finally:
+        run.close()
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    import contextlib
+    import io
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    failed = 0
+    for t in tests:
+        quiet = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(quiet):
+                t()
+            print([ln for ln in quiet.getvalue().splitlines() if ln.startswith("ok")][-1])
+        except AssertionError as e:
+            failed += 1
+            print(f"FAIL {t.__name__}: {e}")
+    print(f"{len(tests) - failed} passed, {failed} failed")
+    sys.exit(1 if failed else 0)

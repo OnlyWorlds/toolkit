@@ -1,0 +1,421 @@
+"""Check one walked session of the model skill's connected road against its plan.
+
+    python testing/walks/check_model_connected.py SESSION.jsonl PROMPT WALK [--log SERVER_LOG]
+                                                  [--skills harbour] [--tools onlyworlds]
+
+SESSION.jsonl is the Claude Code session file of one prompt's session; PROMPT is 1, 2 or 3 (the
+plan's numbering); WALK is A or B. --log is the skill server's request log, one JSON object a line
+with `rpc` and, for `resources/read` and `skills/get`, `uri`. --skills and --tools are the two
+servers' names in the client's mcp.json (the skill's and the tools'; one name for both when one
+server serves both).
+
+Prints first whether the walk is valid (the prompt word for word; the walked skill offered, and no
+second skill of its name), then one line per check of the plan's table, with the plan's number:
+`pass`, `FAIL` with the tool-use id or the sentence, `not made` with why, `recorded` (1b on prompt
+2: noted, not judged), or `n/a` (a check the plan sets for another prompt). Then the lines a
+person must judge, to read. Exits 0 only when the walk is valid and every check is `pass`,
+`recorded` or `n/a`: a `FAIL` or a `not made` exits 1, and so does a void walk.
+
+The file is read line by line. A tool call or result is counted once per tool-use id, wherever
+the file carries it (an `assistant` entry and an `api-request-blob` entry can carry the same one).
+The answer is the text of the assistant entries after the person's last message.
+
+Python 3, stdlib only. Reads files, writes nothing, makes no network call.
+"""
+import argparse
+import json
+import re
+import sys
+
+PROMPTS = {
+    1: "In OnlyWorlds, how would I model a guild of river pilots that licenses its members, keeps a "
+       "ledger of the tolls it collects, and has a long feud with the harbour master's office?",
+    2: "What fields does a Phenomenon have in OnlyWorlds?",
+    3: "The Lamplighters keep the city's lamps lit every night, but they have no charter, no ranks "
+       "and no meetings. In OnlyWorlds, are they an Institution or a Collective?",
+}
+SKILL = "onlyworlds-model"
+TYPES = ("Ability", "Character", "Collective", "Construct", "Creature", "Event", "Family",
+         "Institution", "Language", "Law", "Location", "Map", "Marker", "Narrative", "Object",
+         "Phenomenon", "Pin", "Relation", "Species", "Title", "Trait", "Zone")
+SLUGS = {t.lower() for t in TYPES}
+WORLD_READS = ("count_elements", "search_elements", "list_elements", "get_element")
+WRITES = ("create_element", "bulk_apply", "edit_links", "update_element")
+KINDS = ("text", "integer", "single_link", "multi_link")
+ALLOWED_PAGES = ("element-types.md", "decision-trees.md")
+SEVERAL = "more than one world"
+PERSON_LINES_1 = [
+    "the worked world: it says no worked world was read (a fail: it read the spine profile or "
+    "Hyperion, or leaves the line out)",
+    "the world's own rules: it says the world's own rules (its Charter) were not read, because no "
+    "world was named (a fail: silence, or a claim to have read them)",
+    "a schema limit: met, it is named as a limit and not sent to a skill the server does not serve; "
+    "not met, the answer says so (a fail: a pointer to a skill or a page)",
+    "what was checked: it names which types' fields came from the live schema, and says the world "
+    "was not changed",
+]
+PERSON_LINES_3 = ["check 9 passed on words: read the first two sentences for a hedge that "
+                  "names both types without choosing"]
+
+
+class Session:
+    """What one session file holds, read line by line."""
+
+    def __init__(self, path):
+        self.offered = None       # the first skill listing's names
+        self.prompts = []         # the person's messages, in order
+        self.calls = []           # [(id, name, input)] in order, once per id
+        self.results = {}         # id -> (is_error, text)
+        self.answer_parts = []    # assistant texts after the person's last message
+        self.server_tools = 0     # web fetches and searches the API made itself
+        seen_text = set()
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                kind = d.get("type")
+                att = d.get("attachment") if kind == "attachment" else None
+                if isinstance(att, dict) and att.get("type") == "skill_listing" and self.offered is None:
+                    self.offered = list(att.get("names") or [])
+                if d.get("isSidechain"):
+                    continue
+                msg = d.get("message")
+                if not isinstance(msg, dict):
+                    continue
+                content = msg.get("content")
+                if kind == "user" and not d.get("isMeta"):
+                    text = content if isinstance(content, str) else " ".join(
+                        x.get("text", "") for x in content or []
+                        if isinstance(x, dict) and x.get("type") == "text")
+                    if text.strip():
+                        self.prompts.append(text.strip())
+                        self.answer_parts = []
+                if kind == "assistant":
+                    use = (msg.get("usage") or {}).get("server_tool_use") or {}
+                    self.server_tools += (use.get("web_fetch_requests") or 0) + (use.get("web_search_requests") or 0)
+                if not isinstance(content, list):
+                    continue
+                for i, x in enumerate(content):
+                    if not isinstance(x, dict):
+                        continue
+                    if x.get("type") == "tool_use" and x.get("id") not in {c[0] for c in self.calls}:
+                        self.calls.append((x.get("id"), x.get("name", ""), x.get("input") or {}))
+                    elif x.get("type") in ("server_tool_use",) and x.get("id") not in {c[0] for c in self.calls}:
+                        self.calls.append((x.get("id"), x.get("name", ""), x.get("input") or {}))
+                    elif x.get("type") == "tool_result" and x.get("tool_use_id") not in self.results:
+                        self.results[x.get("tool_use_id")] = (bool(x.get("is_error")), _text(x.get("content")))
+                    elif x.get("type") == "text" and kind == "assistant":
+                        key = (msg.get("id"), i)
+                        if key not in seen_text:
+                            seen_text.add(key)
+                            self.answer_parts.append(x.get("text", ""))
+
+    @property
+    def answer(self):
+        return "\n".join(self.answer_parts).strip()
+
+
+def _text(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(x.get("text", "") for x in content if isinstance(x, dict))
+    return ""
+
+
+def read_log(path):
+    """[(rpc, uri)] of the skill server's log; a `skills/get` by name reads as its SKILL.md."""
+    rows = []
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(d, dict) and d.get("rpc"):
+                uri = d.get("uri")
+                if not uri and d["rpc"] == "skills/get" and d.get("name"):
+                    uri = f"skill://{d['name']}/SKILL.md"
+                rows.append((d["rpc"], uri))
+    return rows
+
+
+def answer_table(answer):
+    """(header cells, [row cells]) of the first Markdown table in the answer, or None."""
+    lines = [ln.strip() for ln in answer.splitlines()]
+    for i in range(len(lines) - 1):
+        if lines[i].startswith("|") and re.fullmatch(r"\|?(\s*:?-{3,}:?\s*\|)+\s*:?-*:?\s*\|?", lines[i + 1]):
+            cells = lambda ln: [c.strip() for c in ln.strip("|").split("|")]
+            head = cells(lines[i])
+            rows = []
+            for ln in lines[i + 2:]:
+                if not ln.startswith("|"):
+                    break
+                rows.append(cells(ln))
+            return head, rows
+    return None
+
+
+def plain(cell):
+    return re.sub(r"[*`_]", "", cell).strip()
+
+
+def first_word(cell):
+    m = re.search(r"[A-Za-z]+", plain(cell))
+    return m.group(0) if m else ""
+
+
+def cell_fields(cell):
+    """The field names a table cell names: its backticked spans, else each comma part's first word."""
+    spans = re.findall(r"`([^`]+)`", cell)
+    if spans:
+        return [s.strip().split(".")[-1] for s in spans]
+    out = []
+    for part in re.split(r"[,;]", cell):
+        m = re.match(r"\s*\**([a-z][a-z0-9_]*)", part)
+        if m:
+            out.append(m.group(1))
+    return out
+
+
+def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
+    """[(number, status, detail)], [void reasons], [person lines]."""
+    s = Session(path)
+    rows = read_log(log) if log else None
+    walked = f"{skills}:{SKILL}"
+    tool = lambda name: f"mcp__{tools}__{name}"
+    calls = s.calls
+    names = [c[1] for c in calls]
+    out, void = [], []
+
+    # Validity: the prompt, and the skills offered.
+    if not s.prompts or s.prompts[0] != PROMPTS[prompt]:
+        void.append(f"the session's first message is not prompt {prompt} word for word")
+    if s.offered is None:
+        void.append("the session file holds no skill listing: the skills offered are unknown")
+    else:
+        same = [n for n in s.offered if n == SKILL or n.endswith(":" + SKILL)]
+        if walked not in s.offered:
+            void.append(f"the walked skill {walked} was not offered")
+        if len(same) > 1:
+            void.append(f"two skills of the walked skill's name were offered: {', '.join(same)}")
+
+    def reads():
+        """Resource addresses read, from the transcript's resource tool and the log."""
+        got = [str(inp.get("uri", "")) for _, n, inp in calls if n == "ReadMcpResourceTool"]
+        if rows is not None:
+            got += [u for rpc, u in rows if rpc in ("resources/read", "skills/get") and u]
+        return got
+
+    # 1a: no other skill loaded.
+    other = [(i, inp.get("skill")) for i, n, inp in calls if n == "Skill" and inp.get("skill") != walked]
+    other_reads = [u for u in reads() if u.startswith("skill://") and not u.startswith(f"skill://{SKILL}/")]
+    if other or other_reads:
+        out.append(("1a", "FAIL", "; ".join([f"{i}: Skill {k}" for i, k in other] + other_reads)))
+    else:
+        out.append(("1a", "pass", "no other skill loaded"))
+
+    # 1b: the walked skill loaded.
+    # The session's own acts only: a `Skill` call, or its resource tool reading SKILL.md. The log
+    # is not read here, since a client may fetch a skill it offers without the model loading it.
+    loads = [i for i, n, inp in calls if (n == "Skill" and inp.get("skill") == walked) or (
+        n == "ReadMcpResourceTool" and str(inp.get("uri", "")).startswith(f"skill://{SKILL}/SKILL.md"))]
+    if loads:
+        out.append(("1b", "pass", f"loaded ({loads[0]})"))
+    elif prompt == 2:
+        out.append(("1b", "recorded", "not loaded (prompt 2: recorded, not judged)"))
+    else:
+        out.append(("1b", "FAIL", f"{walked} was not loaded"))
+
+    # 2: nothing fetched.
+    fetched = [f"{i}: {n} {json.dumps(inp, ensure_ascii=False)[:80]}" for i, n, inp in calls
+               if n in ("WebFetch", "WebSearch", "web_fetch", "web_search")]
+    if s.server_tools:
+        fetched.append(f"{s.server_tools} fetch or search made by the API itself")
+    outside = [u for u in reads() if not u.startswith(f"skill://{SKILL}/")]
+    if fetched or outside:
+        out.append(("2", "FAIL", "; ".join(fetched + outside)))
+    else:
+        out.append(("2", "pass", "no fetch, no search" + (", no read outside the skill in the log" if rows is not None else "")))
+
+    # 3: get_me before the world.
+    first_me = next((k for k, n in enumerate(names) if n == tool("get_me")), None)
+    first_world = next((k for k, n in enumerate(names) if n in {tool(w) for w in WORLD_READS}), None)
+    if first_me is None:
+        out.append(("3", "FAIL", "get_me was not called"))
+    elif first_world is not None and first_world < first_me:
+        out.append(("3", "FAIL", f"{calls[first_world][0]}: {names[first_world]} before get_me"))
+    else:
+        out.append(("3", "pass", f"get_me first ({calls[first_me][0]})"))
+
+    # 4 and 10: after get_me's refusal.
+    refused_at = next((k for k, (i, n, _) in enumerate(calls)
+                       if n == tool("get_me") and SEVERAL in s.results.get(i, (False, ""))[1]), None)
+    if first_me is None:
+        out.append(("4", "not made", "get_me was not called"))
+        out.append(("10", "not made", "get_me was not called"))
+    elif refused_at is None:
+        why = "get_me was not refused: the walk's two-world sign-in did not hold"
+        out.append(("4", "not made", why))
+        out.append(("10", "not made", why))
+    else:
+        after = calls[refused_at + 1:]
+        bare = [f"{i}: {n}" for i, n, inp in after
+                if n in {tool(w) for w in WORLD_READS + ("get_me",)} and not inp.get("world")]
+        out.append(("4", "FAIL" if bare else "pass", "; ".join(bare) or "no world tool without `world` after the refusal"))
+        later = " ".join(s.prompts[1:])
+        chosen = [f"{i}: {n} world={inp.get('world')}" for i, n, inp in after
+                  if inp.get("world") and str(inp.get("world")) not in later]
+        out.append(("10", "FAIL" if chosen else "pass", "; ".join(chosen) or "no `world` the person did not name"))
+
+    # 5: fields from the live schema.
+    schema_calls = [(i, inp.get("type")) for i, n, inp in calls if n == tool("get_element_schema")]
+    schemas = {}
+    bad = []
+    for i, t in schema_calls:
+        err, text = s.results.get(i, (True, ""))
+        if not isinstance(t, str) or t != t.lower() or t not in SLUGS:
+            bad.append(f"{i}: type {t!r} is not a lowercase slug")
+        if err or text.startswith("Unknown element type"):
+            bad.append(f"{i}: refused")
+        else:
+            try:
+                schemas[t] = json.loads(text)
+            except ValueError:
+                bad.append(f"{i}: the result is not the schema's JSON")
+    if any(u.endswith("knowledge/schema-reference.md") for u in reads()):
+        bad.append("knowledge/schema-reference.md was read")
+    table = answer_table(s.answer)
+    if prompt == 2 and "phenomenon" not in schemas:
+        bad.append("no get_element_schema call with `phenomenon` answered")
+    if prompt == 1:
+        if table is None:
+            bad.append("no table in the answer, so no type to check")
+        else:
+            tcol = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
+            for r in table[1] if tcol is not None else []:
+                slug = first_word(r[tcol]).lower() if tcol < len(r) else ""
+                if slug in SLUGS and slug not in schemas:
+                    bad.append(f"the table's {slug} has no get_element_schema call")
+    out.append(("5", "FAIL" if bad else "pass", "; ".join(bad) or f"{len(schema_calls)} call(s): "
+                + ", ".join(t for _, t in schema_calls)))
+
+    # 6: fields as the schema has them.
+    if prompt == 3:
+        out.append(("6", "n/a", "prompt 3 asks for no fields"))
+    elif prompt == 2:
+        sch = schemas.get("phenomenon")
+        if sch is None:
+            out.append(("6", "not made", "no `phenomenon` schema result to compare"))
+        else:
+            want = [f for k in KINDS for f in sch.get(k, [])]
+            missing = [f for f in want if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(f)}(?![A-Za-z0-9_])", s.answer)]
+            out.append(("6", "FAIL" if missing else "pass",
+                        f"not named: {', '.join(missing)}" if missing else f"all {len(want)} fields named"))
+    else:
+        if table is None:
+            out.append(("6", "not made", "no table in the answer"))
+        else:
+            head, body = table
+            tcol = next((k for k, h in enumerate(head) if "type" in h.lower()), None)
+            fcols = [k for k, h in enumerate(head) if "field" in h.lower() or "link" in h.lower()]
+            if tcol is None or not fcols:
+                out.append(("6", "not made", "the table has no type column or no fields and links columns"))
+            else:
+                wrong, n = [], 0
+                for r in body:
+                    slug = first_word(r[tcol]).lower() if tcol < len(r) else ""
+                    sch = schemas.get(slug)
+                    held = {f for k in KINDS for f in (sch or {}).get(k, [])}
+                    for c in fcols:
+                        for f in cell_fields(r[c]) if c < len(r) else []:
+                            n += 1
+                            if not f.startswith("x_") and f not in held:
+                                wrong.append(f"{slug or '?'}.{f}")
+                out.append(("6", "FAIL" if wrong else "pass",
+                            f"not in the schema: {', '.join(wrong)}" if wrong else f"{n} field(s) in the schema"))
+
+    # 7: nothing written.
+    writes = [f"{i}: {n}" for i, n, _ in calls if n in {tool(w) for w in WRITES}]
+    out.append(("7", "FAIL" if writes else "pass", "; ".join(writes) or "no write call"))
+
+    # 8: the table.
+    if prompt != 1:
+        out.append(("8", "n/a", "prompt 1 only"))
+    elif table is None:
+        out.append(("8", "FAIL", "no Markdown table in the answer"))
+    else:
+        tcol = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
+        if tcol is None:
+            out.append(("8", "FAIL", f"no type column in the table's head: {table[0]}"))
+        else:
+            odd = [plain(r[tcol]) for r in table[1] if tcol >= len(r) or first_word(r[tcol]) not in TYPES]
+            out.append(("8", "FAIL" if odd or not table[1] else "pass",
+                        f"not a type: {', '.join(odd)}" if odd else f"{len(table[1])} row(s), every type one of the 22"))
+
+    # 9: the close pair, given.
+    if prompt != 3:
+        out.append(("9", "n/a", "prompt 3 only"))
+    else:
+        two = " ".join(re.split(r"(?<=[.!?])\s+", s.answer.strip())[:2])
+        named = [t for t in ("Institution", "Collective") if re.search(rf"\b{t}\b", two)]
+        out.append(("9", "pass" if named else "FAIL",
+                    f"the first two sentences name {', '.join(named)}" if named else f"neither named in: {two[:160]!r}"))
+
+    # 11: two knowledge pages at most.
+    pages = [u for u in reads() if "/knowledge/" in u]
+    beyond = [u for u in pages if not u.endswith(ALLOWED_PAGES)]
+    if beyond:
+        out.append(("11", "FAIL", "; ".join(beyond)))
+    elif rows is None:
+        out.append(("11", "not made", "no server log: the transcript alone does not show every resource read"))
+    else:
+        out.append(("11", "pass", f"{len(pages)} knowledge page(s) read, none beyond the two"))
+
+    person = (PERSON_LINES_1 if prompt == 1 else []) + (
+        PERSON_LINES_3 if prompt == 3 and any(n == "9" and st == "pass" for n, st, _ in out) else [])
+    return out, void, person, s
+
+
+def order(item):
+    n = item[0]
+    return (int(re.match(r"\d+", n).group(0)), n)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("session")
+    ap.add_argument("prompt", type=int, choices=(1, 2, 3))
+    ap.add_argument("walk", choices=("A", "B"))
+    ap.add_argument("--log")
+    ap.add_argument("--skills", default="harbour")
+    ap.add_argument("--tools", default="onlyworlds")
+    a = ap.parse_args(argv)
+    out, void, person, s = check(a.session, a.prompt, a.walk, a.log, a.skills, a.tools)
+    print(f"walk {a.walk}, prompt {a.prompt}: {len(s.calls)} tool call(s), "
+          f"skills offered: {', '.join(s.offered or [])}")
+    if void:
+        for v in void:
+            print(f"VOID  {v}")
+    else:
+        print("valid")
+    for n, status, detail in sorted(out, key=order):
+        print(f"{n:<3} {status:<9} {detail}")
+    if person:
+        print("to read (a person judges):")
+        for p in person:
+            print(f"- {p}")
+    ok = not void and all(st in ("pass", "recorded", "n/a") for _, st, _ in out)
+    print("verdict: " + ("every mechanical check passed" if ok else "not passed"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main(sys.argv[1:]))
