@@ -34,6 +34,7 @@ A world folder on disk (`world.json` + `elements/`) never needs credentials; onl
 |---|---|
 | Which tools exist | The tools page, `https://docs.onlyworlds.com/docs/tools/` |
 | A visual app to build and browse their world | **Atlas** (`atlas.onlyworlds.com`) |
+| To turn a short text into a world with no install, using any chat AI | **Atlas**'s Data room (`atlas.onlyworlds.com`): under Import, **Copy our prompt** gives an instruction to hand an AI assistant with the notes; the assistant's whole reply is pasted into the box below it and loaded with **Load pasted JSON** |
 | To open an account world to everyone | the world page, **Settings**, **Who can see this world**: **Anyone can read it, with no account** (the API and tools then read it keyless), and **Give it a public page** for a public page at `onlyworlds.com/w/<address>`, with its graph; hidden elements stay hidden. [The public page](https://docs.onlyworlds.com/docs/development/api/public.html) |
 | To try the API with no account | the practice world: a shared key and PIN on the docs' [Keys page](https://docs.onlyworlds.com/docs/getting-started/keys.html#the-practice-world), reset every night; the develop skill's Credentials, in its `../onlyworlds-develop/references/writing.md` |
 | To read the schema in their own tool | schema-dist (`github.com/OnlyWorlds/schema-dist`): vendor its walk; the develop skill |
