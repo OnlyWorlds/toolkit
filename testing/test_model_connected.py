@@ -15,12 +15,15 @@ it, and the `knowledge/` pages the section names, but the schema page it says no
   (`../onlyworlds-<s>/...`, "the <s> skill", "the **<s>** skill") is named in the section.
 - test_the_road_is_taken_by_what_it_has: the section's first paragraph does not make the road
   depend on a lack of fetch: "fetch" comes there only as "whether or not it can fetch".
+- test_load_bearing_clauses: each clause in PINNED stands in the section word for word, so a
+  rewording of what the section says of a name (not only whether it names it) turns this red, and
+  whoever rewords one changes PINNED in the same commit, on purpose.
 
-Not seen: whether the section's sentence about a name says not to fetch it (a section that named
-`schema.json` in "fetch `schema.json`" passes); a skill named in other words ("ask council"); an
-address split across a line or written in prose without a slash ("the schema-dist repository");
-and the knowledge pages the section does not name (principles, modeling-patterns, common-errors,
-world-folder), which the section's own rule covers in words but this test does not read.
+Not seen: a sentence added beside a pinned clause that undoes it ("Fetch `schema.json` first."
+after the rule); a skill named in other words ("ask council"); an address split across a line or
+written in prose without a slash ("the schema-dist repository"); and the knowledge pages the
+section does not name (principles, modeling-patterns, common-errors, world-folder), which the
+section's own rule covers in words but this test does not read.
 
 Runs under pytest, or alone:
     python testing/test_model_connected.py
@@ -54,6 +57,27 @@ ADDRESS = re.compile(
     r"|\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|io|net|dev)/[^\s`),;]*"  # host + path
     r"|\bschema\.json\b"                                   # schema-dist's file, no copy in the skill
     r"|\b(?:profiles|example)/[a-z0-9_-]+(?:\.md|/)?"      # schema-dist's folders
+)
+# The clauses the road stands on, word for word: what the section says of each name and tool.
+PINNED = (
+    "whether or not it can fetch a web page",
+    "and the question is about one of the person's worlds, take the one the person named, "
+    "else ask which of those it lists, never one you pick",
+    "no world tool is called after, nothing is created, and the answer says the world's own "
+    "rules were not read",
+    "read `get_element_schema` for the types in question instead: a link is held by the type "
+    "whose schema lists it, and a field it does not list is no field",
+    "A field's meaning comes from the two pages below or is not given.",
+    "Do not load `knowledge/schema-reference.md`.",
+    "**Creating, after the person's yes**, with `get_me`'s `scope` at `write`.",
+    "each new element with an `id` you make (a UUID), and `atomic: true` and `create_only: true`",
+    "a multi link through `edit_links`, a single link through `update_element`",
+    "Where an answer says `proposed`, or a new element carries `x_review_proposed`",
+    "is not fetched, even where a line says \"fetch\" and even when you can",
+    "no file, folder or script outside this skill is opened",
+    "is called unless this server serves you that skill",
+    "the worked-world line says none was read",
+    "goes to the council skill only where this server serves it",
 )
 # What may not stand in the section at all.
 SECTION_ADDRESS = re.compile(r"://|\bwww\.|\.(?:com|org|io|net|dev)/|github\.com")
@@ -148,6 +172,14 @@ def test_the_road_is_taken_by_what_it_has():
         before = first[max(0, m.start() - 22):m.start()]
         assert before == "whether or not it can ", (
             f"the road's opening sentence turns on fetching: ...{first[max(0, m.start() - 40):m.end() + 20]}...")
+
+
+def test_load_bearing_clauses():
+    section, _ = split_page()
+    flat = " ".join(section.split())
+    missing = [c for c in PINNED if c not in flat]
+    print(f"pinned clauses: {len(PINNED) - len(missing)} of {len(PINNED)} stand")
+    assert not missing, "the section no longer says, word for word:\n" + "\n".join(missing)
 
 
 if __name__ == "__main__":
