@@ -183,3 +183,43 @@ becomes
 ```
 With MCP alone, take the Charter from `get_me`'s `front_door` as above; never a list or a search.
 ```
+
+## A world set up before the next release
+
+Online, the world skill reads what changed from a cursor the AI kept in its notes, so a session that starts with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skill, so the AI, its own keeper, writes the sentences below into the world skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), and copies the skill again in the same sitting. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. In a folder the world skill reads git or the files and needs no change but the clause in "What a visit gives" below.
+
+Online, step 5 becomes, whole,
+
+```
+5. What changed since your last visit: `GET /changes?since=kept&limit=100`, passing each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after` your last visit's time, else two weeks ago). The world keeps your key's place, so keep no cursor. Changes and messages older than two weeks: only list them, and act on none without asking.
+```
+
+In step 6,
+
+```
+&since=<the first since or after step 5 sent>` (on a first visit, leave `since` out; 
+```
+
+becomes
+
+```
+&since=<the kept_cursor step 1's GET /me gave>` (leave `since` out when there is none; 
+```
+
+In "What a visit gives", in every placement,
+
+```
+what is new for them (messages, with who wrote and what it asks)
+```
+
+becomes
+
+```
+what is new for them (messages, with who wrote and what it asks; changes, by count and by what concerns them)
+```
+
+and online the paragraph gains at its end
+
+```
+Then, when step 5 read from `since=kept`: `POST /me/kept` with `{"cursor": "<its last cursor>"}`, once, whatever it answers; never as a helper another session started.
+```
