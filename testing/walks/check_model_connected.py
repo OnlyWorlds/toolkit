@@ -196,7 +196,7 @@ def offered(word, rest, known):
     return not rest or rest.startswith("on ") or "_" in word or word in known
 
 
-def cell_fields(cell, known=()):
+def cell_fields(cell, known=(), prose=None):
     """The field names a table cell offers, read as a person writes them. `known` is every field
     name of the schemas the session read.
 
@@ -206,7 +206,9 @@ def cell_fields(cell, known=()):
     words after an arrow or an equals sign (`issuer = guild`, `adversaries -> the Office`); a
     leading "and" or "or" is dropped; a part with "via" or "with" offers the word after it
     (`skills via abilities` names `abilities`, `owned via Guild.objects` names `objects`), else
-    the part's first word, each only where `offered` says the part offers it as a field."""
+    the part's first word, each only where `offered` says the part offers it as a field. A part
+    whose word `offered` declines as a sentence's (not one the next words call no field) is
+    appended to `prose`, in its own words, so that a person reads what was not judged."""
     spans = list(re.finditer(r"`([^`]+)`", cell))
     if spans:
         names = [(m.group(1).strip().split(".")[-1], cell[m.end():]) for m in spans]
@@ -226,6 +228,8 @@ def cell_fields(cell, known=()):
             m = re.match(r"\s*\**([a-z][a-z0-9_]*)", part)
         if m and offered(m.group(1), part[m.end():], known):
             out.append(m.group(1))
+        elif m and prose is not None and not NOT_A_FIELD.match(part[m.end():].replace("*", "")):
+            prose.append(" ".join(part.replace("*", "").split()))
     return out
 
 
@@ -283,7 +287,7 @@ def theirs(cell, r, body, tcol, ccol, schemas):
     return out
 
 
-def row_fields(r, body, tcol, fcols, ccol, schemas):
+def row_fields(r, body, tcol, fcols, ccol, schemas, prose=None):
     """(fields 6 reads, fields the row gives as its own type's, {field: slug} given to another
     row's type). A row whose second list is empty gives no field: 5 owes no call for it."""
     read, given = [], {}
@@ -293,7 +297,7 @@ def row_fields(r, body, tcol, fcols, ccol, schemas):
         if no_field_cell(cell):
             continue
         other = theirs(cell, r, body, tcol, ccol, schemas)
-        for f in cell_fields(cell, known):
+        for f in cell_fields(cell, known, prose):
             if f in other:
                 given[f] = other[f]
             else:
@@ -451,7 +455,7 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
     if prompt == 2 and "phenomenon" not in schemas:
         bad.append("no get_element_schema call with `phenomenon` answered")
     # Prompt 1: a call is owed for a row's type when the row gives a field or a link as its own.
-    no_fields, given_away, base_only = [], [], []
+    no_fields, given_away, base_only, as_prose = [], [], [], []
     base = base_fields(schemas)
     if prompt == 1:
         if table is None:
@@ -509,7 +513,10 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
                     held = {f for k in KINDS for f in (sch or {}).get(k, [])}
                     # A row that gives no field of its own is not read (5 lists it for a person);
                     # a field the cell gives to another row's type is that type's (5 lists it too).
-                    read, own, _ = row_fields(r, body, tcol, fcols, ccol, schemas)
+                    words = []
+                    read, own, _ = row_fields(r, body, tcol, fcols, ccol, schemas, words)
+                    name = f"{plain(r[ccol]) if ccol is not None and ccol < len(r) else '?'}, {plain(r[tcol])}"
+                    as_prose += [f"read as prose, not as a field: {name}: {w}" for w in words]
                     for f in read if own else []:
                         n += 1
                         if sch is None and f in base:
@@ -564,7 +571,7 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
         tc = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
         outside = [f"a row kept outside the world, not an element: is it one? | {' | '.join(r)} |"
                    for r in table[1] if tc is not None and kept_outside(r, tc)]
-    person = (PERSON_LINES_1 + outside + no_fields + base_only + given_away if prompt == 1 else []) + (
+    person = (PERSON_LINES_1 + outside + no_fields + base_only + given_away + as_prose if prompt == 1 else []) + (
         PERSON_LINES_3 if prompt == 3 and any(n == "9" and st == "pass" for n, st, _ in out) else [])
     return out, void, person, s
 

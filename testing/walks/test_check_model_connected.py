@@ -30,6 +30,8 @@ must not pass at all: a check that cannot be made, and a void walk.
 - test_prose_is_no_field: nine real rows whose links cells hold sentences (`used by the guild's
   Titles`, `authored laws`, `status is not a field here`) pass 5 and 6; a wrong field before
   words, after "and", or bare still fails 6.
+- test_prose_is_shown: each part 6 reads as prose is a "to read" line with its row (round 5 b1z's
+  three; a made-up "membership of each pilot", exit 0); none for a table of held fields.
 - test_held_through_another_rows_field: `held by the guild through `objects`` is the
   Institution's; an unheld field or an owner no row has still fails 5 and 6.
 - test_base_fields_alone: `name, description` on an unread Object, with three types read, owes no
@@ -502,6 +504,37 @@ def test_prose_is_no_field():
         st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
         assert_only(st, {"6"})
         print("ok   nine real rows' prose is no field; a wrong field before words, after and, or bare still fails")
+    finally:
+        run.close()
+
+
+def test_prose_is_shown():
+    """What 6 reads as prose is shown to a person, its row named; never a FAIL; quiet where all is held."""
+    run = Run()
+    try:
+        b = Build(1).skill().refused_me()
+        for t in ("institution", "title", "construct", "event", "object", "relation"):
+            b.schema(t)
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + PROSE_ROWS + TABLE_FOOT, 1)
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        for want in ("Harbour Master's Office, Institution: authored laws",  # round 5 b1z's three parts
+                     "Toll ledger (the book), Object: with the Warden as the keeper",
+                     "The feud, Relation: no end_date while ongoing"):
+            assert f"read as prose, not as a field: {want}" in person, (want, person)
+        # Judged, so not shown: a part read after its "and", a part its next words call no field.
+        assert not any(ln.endswith(": triggers") or "status is not a field" in ln for ln in person), person
+        # A made-up word before words passes, and is shown.
+        row = "| Licensed pilots | Character | none new | membership of each pilot |\n"
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+        assert_only(st, set())
+        assert code == 0, code
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        assert "read as prose, not as a field: Licensed pilots, Character: membership of each pilot" in person, person
+        # Quiet: every part a held field.
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + TABLE_FOOT, 1)
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        assert not any("read as prose" in ln for ln in person), person
+        print("ok   prose parts are shown by row (b1z's three, a made-up word); none where every part is held")
     finally:
         run.close()
 
