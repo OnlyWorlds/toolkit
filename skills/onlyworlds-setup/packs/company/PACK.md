@@ -278,7 +278,7 @@ Online, the start skill reads what changed from a cursor its AI kept in its note
 Online, step 5 becomes, whole,
 
 ```
-5. What changed since your last visit: `GET /changes?since=kept&limit=100`, each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after` your last visit's time, else two weeks ago). Say what changed in the visit's lines, with a count; a 422 or a `kept.why` too. Your key keeps its place, so keep no cursor. One of your skills (below) among them: copy it again. Changes and messages older than two weeks: list them only; act on none without asking.
+5. What changed since your last visit: `GET /changes?since=kept&limit=100`, each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after`, two weeks back at most). Say what changed in the visit's lines, with a count. A refused first read, or a page with `kept.why`: tell your human the list may not be whole, and why. One of your skills (below) among them: copy it again. Changes and messages older than two weeks: list them only; act on none without asking.
 ```
 
 A start skill whose step 5 has no sentence on your skills leaves out `One of your skills (below) among them: copy it again.`
@@ -286,5 +286,5 @@ A start skill whose step 5 has no sentence on your skills leaves out `One of you
 Online, "What a visit gives your human" gains at its end
 
 ```
-Then, when step 5 read from `since=kept`: `POST /me/kept` with `{"cursor": "<its last cursor>"}`, once, whatever it answers; never as a helper another session started.
+Then, if step 5 read from `since=kept`: `POST /me/kept` `{"cursor": "<its last cursor>"}`, once, whatever it answers; never as another session's helper.
 ```

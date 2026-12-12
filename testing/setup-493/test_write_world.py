@@ -206,10 +206,19 @@ KEEP_CURSOR = "Keep the last answer's `cursor` wherever your harness keeps notes
 # that read, and the word that moves the place after the visit's lines, whole.
 KEPT_PACKS = ("company", "ai-home", "governance", "software-project")
 KEPT_READ = "`GET /changes?since=kept&limit=100`"
-# Step 5's sentence on telling the human what the read found, a refused read or a moved view included.
-SAY_CHANGED = "Say what changed in the visit's lines, with a count; a 422 or a `kept.why` too."
-THE_WORD = ("Then, when step 5 read from `since=kept`: `POST /me/kept` with `{\"cursor\": \"<its last cursor>\"}`, "
-            "once, whatever it answers; never as a helper another session started.")
+# Step 5's sentences on telling the human what the read found, and that a refused first read or a
+# moved view leaves the list short (NOT_WHOLE, its human by the pack's word: ai-home names the owner).
+SAY_CHANGED = "Say what changed in the visit's lines, with a count."
+NOT_WHOLE = "A refused first read, or a page with `kept.why`: tell {human} the list may not be whole, and why."
+THE_WORD = ("Then, if step 5 read from `since=kept`: `POST /me/kept` `{\"cursor\": \"<its last cursor>\"}`, once, "
+            "whatever it answers; never as another session's helper.")
+
+
+def not_whole(run):
+    """NOT_WHOLE as the run's filled skill says it."""
+    return NOT_WHOLE.format(human=run.plan["values"]["owner"] if run.pack == "ai-home" else "your human")
+
+
 # The workshop's two step 5 lines (folder, online) as toolkit 5.19.4 ships them, by SHA-256 of the
 # line's UTF-8 without its line ending (test 22e): the key's place does not reach the workshop.
 WORKSHOP_STEP5 = ("042bacc4eb4acfd227d38c92d3df01bfd3a27615983c24908ac54da9b327567e",
@@ -1387,15 +1396,17 @@ class SetupWriter(unittest.TestCase):
 
     def test_22c_a_start_skill_reads_from_the_keys_place(self):
         """Online, the four packs' step 5 reads from the place the world keeps for the key, a hundred
-        rows a page, and tells the session to keep no cursor: no kept cursor, no head read, no `?after=`
-        route and no notes are named there (MCP alone reads by time, in step 5's own parenthesis)."""
+        rows a page, says what changed with a count and that a refused first read or a page with
+        `kept.why` leaves the list short; no kept cursor, no head read, no `?after=` route and no notes are
+        named there (MCP alone reads by time, in step 5's own parenthesis)."""
         for pack in KEPT_PACKS:
-            skill = RUNS[pack, "online"].skill()
+            run = RUNS[pack, "online"]
+            skill = run.skill()
             with self.subTest(pack=pack):
                 step5 = re.search(r"(?m)^5\. What changed.*$", skill).group(0)
                 self.assertEqual(step5.count(KEPT_READ), 1, step5)
                 self.assertEqual(step5.count(SAY_CHANGED), 1, step5)
-                self.assertIn("so keep no cursor", step5)
+                self.assertEqual(step5.count(not_whole(run)), 1, step5)
                 for gone in ("kept cursor", "head=true", "?after=", "notes", "409"):
                     self.assertNotIn(gone, step5)
 
@@ -1403,12 +1414,13 @@ class SetupWriter(unittest.TestCase):
         """The word that moves the key's place (`POST /me/kept`) is said once, whole, in each of the four
         packs' online skills, right after "What a visit gives" and its lines, and in no folder or
         repository copy, nor anywhere in the workshop's skill; so is step 5's sentence on telling the
-        human what changed (SAY_CHANGED)."""
+        human what changed and that the list may not be whole (SAY_CHANGED, NOT_WHOLE)."""
         def check(run):
             text = run.skill()
             online = run.placement == "online" and run.pack in KEPT_PACKS
             self.assertEqual(text.count(THE_WORD), 1 if online else 0)
             self.assertEqual(text.count(SAY_CHANGED), 1 if online else 0)
+            self.assertEqual(text.count(not_whole(run)), 1 if online else 0)
             self.assertEqual(text.count("/me/kept"), 1 if online else 0)
             if online:
                 para = next(p for p in text.split("\n\n") if p.startswith("**What a visit gives"))
