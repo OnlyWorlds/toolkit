@@ -184,9 +184,9 @@ becomes
 With MCP alone, take the Charter from `get_me`'s `front_door` as above; never a list or a search.
 ```
 
-## A world set up before the next release
+## A world set up before 5.20.0
 
-Online, the world skill reads what changed from a cursor the AI kept in its notes, so a session that starts with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skill, so the AI, its own keeper, writes the sentences below into the world skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), and copies the skill again in the same sitting. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. In a folder the world skill needs no change.
+Online, the world skill reads what changed from a cursor the AI kept in its notes, so a session that starts with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skill, so the AI, its own keeper, writes the sentences below into the world skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), and copies the skill again in the same sitting. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. Until the skill is rewritten, a session that starts with no notes can take the `kept_cursor` that `GET /me` now serves for its own cursor: it reads the changes, never moves the place, and tells its human everything since that place again at each visit. In a folder the world skill needs no change.
 
 Online, step 5 becomes, whole,
 
