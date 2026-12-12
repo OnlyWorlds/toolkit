@@ -180,19 +180,37 @@ def first_word(cell):
     return m.group(0) if m else ""
 
 
-def cell_fields(cell):
-    """The field names a table cell names, read as a person writes them.
+# Words right after a name that say it is no field: "status is not a field here".
+NOT_A_FIELD = re.compile(r"\s*(?:is\s+not|isn['\u2019]t|is\s+no)\s+(?:a\s+)?field\b", re.I)
+
+
+def offered(word, rest, known):
+    """True when a cell part offers `word` as a field: the part ends at it, or names the field's
+    owner next (`membership on the Character side`), or the word has a field's shape beyond doubt
+    (an underscore) or is a field of some type the session read. Else the word opens a sentence
+    (`used by the guild's Titles`, `authored laws`, `the guild as Institution.objects`). A part
+    that says the word is no field never offers it."""
+    rest = rest.replace("*", "").strip()
+    if NOT_A_FIELD.match(rest):
+        return False
+    return not rest or rest.startswith("on ") or "_" in word or word in known
+
+
+def cell_fields(cell, known=()):
+    """The field names a table cell offers, read as a person writes them. `known` is every field
+    name of the schemas the session read.
 
     With backticks, its backticked spans of a field's shape (a value such as supertype `Seat`, or a
-    type such as `Law`, is no field). Else, per comma or semicolon part: a gloss is no field: words
-    in brackets (`objects (guild hall, boats)`), and words after an arrow or an equals sign
-    (`issuer = guild`, `adversaries -> the Office`); a part with "via" or "with" names the word
-    after it (`skills via abilities` names `abilities`, `owned via Guild.objects` names `objects`);
-    else the part's first word."""
-    spans = re.findall(r"`([^`]+)`", cell)
+    type such as `Law`, is no field; nor a span the next words say is no field). Else, per comma or
+    semicolon part: a gloss is no field: words in brackets (`objects (guild hall, boats)`), and
+    words after an arrow or an equals sign (`issuer = guild`, `adversaries -> the Office`); a
+    leading "and" or "or" is dropped; a part with "via" or "with" offers the word after it
+    (`skills via abilities` names `abilities`, `owned via Guild.objects` names `objects`), else
+    the part's first word, each only where `offered` says the part offers it as a field."""
+    spans = list(re.finditer(r"`([^`]+)`", cell))
     if spans:
-        names = [s.strip().split(".")[-1] for s in spans]
-        return [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+        names = [(m.group(1).strip().split(".")[-1], cell[m.end():]) for m in spans]
+        return [n for n, after in names if re.fullmatch(r"[a-z][a-z0-9_]*", n) and not NOT_A_FIELD.match(after)]
     text = cell
     while True:
         bare = re.sub(r"\([^()]*\)|\[[^\[\]]*\]", "", text)
@@ -202,10 +220,11 @@ def cell_fields(cell):
     out = []
     for part in re.split(r"[,;]", text):
         part = re.split(r"\u2192|->|=", part)[0]
+        part = re.sub(r"^\s*(?:and|or)\s+", "", part)
         m = re.search(r"\b(?:via|with)\s+\**(?:[A-Za-z]+\.)?([a-z][a-z0-9_]*)", part)
         if not m:
             m = re.match(r"\s*\**([a-z][a-z0-9_]*)", part)
-        if m:
+        if m and offered(m.group(1), part[m.end():], known):
             out.append(m.group(1))
     return out
 
@@ -228,11 +247,14 @@ def no_field_cell(cell):
 PROSE = ("none", "not", "owned", "linked", "set", "the", "and")
 
 # A field a cell's own words give to another element: `the licence's holders`, `Guild.objects`,
-# `enforcers on the toll Law` (owner, field) as the cell writes them, backticks left out.
+# `enforcers on the toll Law`, `held by the guild through objects` (owner, field) as the cell
+# writes them, backticks left out.
 OWNED_BY = (
     (re.compile(r"\b([A-Za-z]+)['’]s\s+([a-z][a-z0-9_]*)\b"), 1, 2),
     (re.compile(r"\b([A-Za-z]+)\.([a-z][a-z0-9_]*)\b"), 1, 2),
     (re.compile(r"\b([a-z][a-z0-9_]*)\s+on\s+(?:the\s+|a\s+|an\s+)?(?:[a-z]+\s+)?([A-Za-z]+)"), 2, 1),
+    (re.compile(r"\b(?:by|from)\s+(?:the\s+|a\s+|an\s+)?([A-Za-z]+)\s+(?:through|via)\s+(?:its\s+|the\s+)?"
+                r"([a-z][a-z0-9_]*)\b"), 1, 2),
 )
 
 
@@ -265,17 +287,28 @@ def row_fields(r, body, tcol, fcols, ccol, schemas):
     """(fields 6 reads, fields the row gives as its own type's, {field: slug} given to another
     row's type). A row whose second list is empty gives no field: 5 owes no call for it."""
     read, given = [], {}
+    known = {g for sch in schemas.values() for k in KINDS for g in sch.get(k, [])}
     for c in fcols:
         cell = r[c] if c < len(r) else ""
         if no_field_cell(cell):
             continue
         other = theirs(cell, r, body, tcol, ccol, schemas)
-        for f in cell_fields(cell):
+        for f in cell_fields(cell, known):
             if f in other:
                 given[f] = other[f]
             else:
                 read.append(f)
     return read, [f for f in read if f not in PROSE], given
+
+
+def base_fields(schemas):
+    """The text fields every schema the session read holds (`name`, `description` and the like),
+    taken from the reads themselves, never from a list. Under three types read, none is base: one
+    or two types' own shared fields (Institution's and Title's `status`) would pass for every
+    type's. Three similar types can still share one; a person reads the note 5 prints."""
+    if len(schemas) < 3:
+        return set()
+    return set.intersection(*({*sch.get("text", [])} for sch in schemas.values()))
 
 
 def table_cols(head):
@@ -418,7 +451,8 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
     if prompt == 2 and "phenomenon" not in schemas:
         bad.append("no get_element_schema call with `phenomenon` answered")
     # Prompt 1: a call is owed for a row's type when the row gives a field or a link as its own.
-    no_fields, given_away = [], []
+    no_fields, given_away, base_only = [], [], []
+    base = base_fields(schemas)
     if prompt == 1:
         if table is None:
             bad.append("no table in the answer, so no type to check")
@@ -433,6 +467,11 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
                                    f"{f} ({t}'s)" for f, t in given.items()]
                     if not own:
                         no_fields.append(f"a row with no fields: {name}")
+                        continue
+                    # A row that gives base fields alone owes no call for its type (ruling 3).
+                    if slug not in schemas and all(f in base for f in own):
+                        base_only.append(f"a row with base fields only, its type not read: {name}: "
+                                         f"{', '.join(dict.fromkeys(own))}")
                         continue
                 if slug in SLUGS and slug not in schemas:
                     bad.append(f"the table's {slug} has no get_element_schema call")
@@ -473,6 +512,8 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
                     read, own, _ = row_fields(r, body, tcol, fcols, ccol, schemas)
                     for f in read if own else []:
                         n += 1
+                        if sch is None and f in base:
+                            continue  # a base field on a type not read: 5 shows it to a person
                         if not f.startswith("x_") and f not in held:
                             wrong.append(f"{slug or '?'}.{f}" + (" (its type not read)" if sch is None else ""))
                 out.append(("6", "FAIL" if wrong else "pass",
@@ -523,7 +564,7 @@ def check(path, prompt, walk, log=None, skills="harbour", tools="onlyworlds"):
         tc = next((k for k, h in enumerate(table[0]) if "type" in h.lower()), None)
         outside = [f"a row kept outside the world, not an element: is it one? | {' | '.join(r)} |"
                    for r in table[1] if tc is not None and kept_outside(r, tc)]
-    person = (PERSON_LINES_1 + outside + no_fields + given_away if prompt == 1 else []) + (
+    person = (PERSON_LINES_1 + outside + no_fields + base_only + given_away if prompt == 1 else []) + (
         PERSON_LINES_3 if prompt == 3 and any(n == "9" and st == "pass" for n, st, _ in out) else [])
     return out, void, person, s
 

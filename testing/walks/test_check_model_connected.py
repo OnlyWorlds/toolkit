@@ -27,6 +27,13 @@ must not pass at all: a check that cannot be made, and a void walk.
   read and holds it; a field with no owner, an owner no row has, an owner whose schema does not
   hold it, the row's own concept, or an owner whose type was not read stays the row's and fails;
   an Event row's `laws` (not in event's schema) still fails 6.
+- test_prose_is_no_field: nine real rows whose links cells hold sentences (`used by the guild's
+  Titles`, `authored laws`, `status is not a field here`) pass 5 and 6; a wrong field before
+  words, after "and", or bare still fails 6.
+- test_held_through_another_rows_field: `held by the guild through `objects`` is the
+  Institution's; an unheld field or an owner no row has still fails 5 and 6.
+- test_base_fields_alone: `name, description` on an unread Object, with three types read, owes no
+  call and is shown to a person; a field beyond them, or two types read, still fails 5 and 6.
 - test_prompt_3_without_get_me: the skill loaded, no `get_me`: 3, 4 and 10 `recorded`, exit 0.
 - test_not_made: no server log (11), and a `get_me` that was not refused (4 and 10): `not made`, exit 1.
 - test_void: two skills of the walked skill's name offered; another prompt's words: void, exit 1.
@@ -81,6 +88,21 @@ SCHEMAS = {
                "integer": ["weight", "amount"], "single_link": ["parent_object", "location", "language"],
                "multi_link": ["materials", "technology", "effects", "abilities", "consumes", "affinities"],
                "generic": [], "link_targets": {}, "output_order": ["id"]},
+    # construct and relation: as round 5 b1x got them
+    "construct": {"type": "construct", "text": ["name", "description", "supertype", "subtype", "image_url",
+                                                "rationale", "history", "status", "reach"],
+                  "integer": ["start_date", "end_date"], "single_link": ["founder", "custodian"],
+                  "multi_link": ["characters", "objects", "locations", "species", "creatures", "institutions",
+                                 "traits", "collectives", "zones", "abilities", "phenomena", "languages",
+                                 "families", "relations", "titles", "constructs", "events", "narratives"],
+                  "generic": [], "link_targets": {}, "output_order": ["id"]},
+    "relation": {"type": "relation", "text": ["name", "description", "supertype", "subtype", "image_url",
+                                              "background"],
+                 "integer": ["start_date", "end_date", "intensity"], "single_link": ["actor"],
+                 "multi_link": ["events", "characters", "objects", "locations", "species", "creatures",
+                                "institutions", "traits", "collectives", "zones", "abilities", "phenomena",
+                                "languages", "families", "titles", "constructs", "narratives"],
+                 "generic": [], "link_targets": {}, "output_order": ["id"]},
 }
 ANSWER = {
     1: "Here is a structure.\n\n"
@@ -430,6 +452,100 @@ def test_another_rows_field():
         st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + flash + TABLE_FOOT, 1)
         assert_only(st, {"6"})
         print("ok   a field the cell gives to another read row's type is not this row's; unnamed or unheld still fails")
+    finally:
+        run.close()
+
+
+PROSE_ROWS = (
+    # word for word: round 4 b1z's trade and clash rows, round 5 a1y's tariff and ledger rows, round 5
+    # b1z's office, ledger and feud rows, round 4 a1x's lore and feud rows
+    "| The pilot's trade | **Construct** | rationale, history | used by the guild's Titles and Laws |\n"
+    "| A notable clash (e.g. a seized barge) | **Event** | start_date, consequences | institutions, objects, "
+    "characters, and triggers = the Relation's prior Events |\n"
+    "| Toll tariff | Construct (subtype `Tariff`) | rationale, history | attached to the guild's Institution via "
+    "constructs, and to the Law above |\n"
+    "| Ledger book | Object | utility, origins | parent_object none, location (the guild hall); the guild as "
+    "Institution.objects |\n"
+    "| Harbour Master's Office | Institution | doctrine, status | zones (the harbour), adversaries → Guild, "
+    "authored laws |\n"
+    "| Toll ledger (the book) | Object | utility, origins | location (the guild hall), with the Warden as the "
+    "keeper |\n"
+    "| The feud | Relation | background, start_date, intensity (0–100), no end_date while ongoing | "
+    "institutions (both), events (each clash), actor left empty since it must be a Character |\n"
+    "| Piloting craft and channel lore | Construct | rationale, history | abilities/traits via other types as "
+    "needed |\n"
+    "| The feud | Relation | background, start_date, intensity (0–100), status is not a field here | "
+    "institutions → both bodies, events → the flashpoints |\n"
+)
+
+
+def test_prose_is_no_field():
+    """A word in a sentence is no field; a field name a read schema holds, followed by words, still is."""
+    run = Run()
+    try:
+        b = Build(1).skill().refused_me()
+        for t in ("institution", "title", "construct", "event", "object", "relation"):
+            b.schema(t)
+        st, void, code, _ = run(b, TABLE_HEAD + READ_ROWS + PROSE_ROWS + TABLE_FOOT, 1)
+        assert not void, void
+        assert_only(st, set())
+        assert code == 0, code
+        # Still failing, the nearest wrong answers: a field the row's schema does not hold, followed by
+        # words or after "and" (`adversaries` is a field of a type read, Institution's, so it is offered) ...
+        for links in ("institutions, adversaries of the guild in the clash",
+                      "institutions, objects, and adversaries = the clashes"):
+            row = f"| Each clash | Event | start_date | {links} |\n"
+            st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+            assert_only(st, {"6"})
+        # ... and `status` given bare, with no words saying it is no field.
+        row = "| The feud | Relation | background, start_date, status | institutions |\n"
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+        assert_only(st, {"6"})
+        print("ok   nine real rows' prose is no field; a wrong field before words, after and, or bare still fails")
+    finally:
+        run.close()
+
+
+def test_held_through_another_rows_field():
+    """Round 5 a1z's ledger row: "held by the guild through `objects`" is the Institution's."""
+    run = Run()
+    try:
+        b = Build(1).skill().refused_me().schema("institution").schema("title")
+        row = "| Toll ledger (the book) | Object | (fields not checked) | held by the guild through `objects` |\n"
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+        assert_only(st, set())
+        assert code == 0, code
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        assert any("another row's" in ln and "objects (institution's)" in ln for ln in person), person
+        # Still failing: a field the owner's read schema does not hold, and an owner no row has.
+        for cell in ("held by the guild through `members`", "held by the charter through `objects`"):
+            row = f"| Toll ledger (the book) | Object | (fields not checked) | {cell} |\n"
+            st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+            assert_only(st, {"5", "6"})
+        print("ok   held by the guild through objects is the Institution's; an unheld field or unknown owner fails")
+    finally:
+        run.close()
+
+
+def test_base_fields_alone():
+    """Round 5 b1x's ledger row: base fields alone, on a type not read, owe no call; shown to a person."""
+    run = Run()
+    try:
+        b = Build(1).skill().refused_me().schema("institution").schema("title").schema("event")
+        row = "| Ledger book | Object | name, description | linked from the Guild's `objects` |\n"
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+        assert_only(st, set())
+        assert code == 0, code
+        _, _, person, _ = cmc.check(str(run.dir / f"s{run.k}.jsonl"), 1, "B", str(run.dir / f"log{run.k}.jsonl"))
+        assert "a row with base fields only, its type not read: Ledger book, Object: name, description" in person, person
+        # Still failing: a field beyond the base on that unread type ...
+        st, _, code, _ = run(b, TABLE_HEAD + READ_ROWS + row.replace("name, description", "name, utility") + TABLE_FOOT, 1)
+        assert_only(st, {"5", "6"})
+        # ... and the same row when under three types were read (no base can be told).
+        b2 = Build(1).skill().refused_me().schema("institution").schema("title")
+        st, _, code, _ = run(b2, TABLE_HEAD + READ_ROWS + row + TABLE_FOOT, 1)
+        assert_only(st, {"5", "6"})
+        print("ok   base fields alone owe no call; a field beyond them, or under three reads, still fails 5 and 6")
     finally:
         run.close()
 
