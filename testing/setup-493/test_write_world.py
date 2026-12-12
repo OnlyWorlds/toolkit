@@ -20,7 +20,8 @@ harness trial (2026-10-22):
 6. every pack writes the same .gitattributes, in every placement;
 7. every pack's world skill holds the daily sweep, word for word, and the
    charter-order sentence, once each; only the company pack,
-   whose lines keep a Next line, keeps the sweep's clause about stale lines;
+   whose lines keep a Next line, keeps the sweep's clause about stale lines; every pack but the
+   workshop, whose step 5 keeps a cursor of its own, names the changes in the clause on what is new;
 8. the company pack writes the Guide "Start here", a Welcome message to a person, and the
    charter's Next-line sentence;
 9. every pack's charter file carries the checks slot `x_checks_rules`: empty only in a pack
@@ -104,9 +105,14 @@ harness trial (2026-10-22):
     the start skill says which write changes it (and ai-home that retiring a memory keeps it) and,
     where it says how far to trust it, that it names the newest source only; no pack text keeps the
     words of the two rules this replaced (21c);
-22. online, every pack's start skill keeps the last answer's cursor of what changed, once; reads
-    every page of it (22b), ai-home's self read taking the first value that read sent, none on a
-    first visit; the company skill says how `·` is written as ASCII (22b);
+22. online, the workshop's start skill keeps the last answer's cursor of what changed, once, and the
+    four packs that read the key's place keep none; every pack reads every page of it (22b),
+    ai-home's self read taking the `kept_cursor` GET /me gave, none when there is none; the company
+    skill says how `·` is written as ASCII (22b); those four packs' online step 5 reads from
+    `since=kept&limit=100` and names no cursor to keep, no head read, no `?after=` and no notes
+    (22c); the word that moves the key's place is said once in each of their online skills and in
+    no folder or repository copy, nor in the workshop's (22d); the workshop's step 5, in both its
+    copies, is main's of 5.19.4 to the byte (22e);
 23. the AGENTS.md line: online, onlyworlds.com's start line for the server id, a folder world the older
     line, word for word (23a); a file that already names the world's id, in any words or case, gets no
     second line, and one holding another world's start line gets it with that id named (23b); a
@@ -128,6 +134,7 @@ beside this repository's main checkout, found through git from a worktree too (O
 at another).
 Python 3, stdlib only.
 """
+import hashlib
 import io
 import json
 import os
@@ -173,12 +180,16 @@ GITATTRIBUTES = ("* text=auto eol=lf\n*.png binary\n*.jpg binary\n*.jpeg binary\
 # in every pack. A change to it is a change at its source first.
 DAILY_SWEEP = (
     "**What a visit gives your human.** A visit always ends in a few lines to your human, never in a "
-    "silent \"ok\": what is new for them (messages, with who wrote and what it asks), which of the lines "
+    "silent \"ok\": what is new for them (messages, with who wrote and what it asks; changes, by count and "
+    "by what concerns them), which of the lines "
     "they keep are over two weeks old or past their `Next: ... by` date, and what is asked of them. "
     "Nothing new and nothing stale is said in those words. A scheduled or daily read gives the same "
     "digest, then offers to go deeper: query the elements the new messages touch, read enough to see "
     "the whole picture, and talk it through with your human before writing anything.")
 LINES_CLAUSE = "which of the lines they keep are over two weeks old or past their `Next: ... by` date, "
+# The sweep's words on the changes, in every pack whose step 5 reads the key's place: the workshop,
+# which keeps a cursor of its own, keeps the sweep without them (test 7).
+CHANGES_CLAUSE = "; changes, by count and by what concerns them"
 # The charter-order sentence (test 7): the Charter read whole before anything else, by pack.
 ORDER = {None: "Read it whole on your first visit in every session, before anything else.",
          "ai-home": "Read it whole at every start, before anything else."}
@@ -192,8 +203,19 @@ def not_a_message(e):
 SOURCED = {"company": not_a_message, "governance": not_a_message, "software-project": not_a_message,
            "ai-home": lambda e: (e.get("fields") or {}).get("supertype") == "Memory",
            "workshop": lambda e: False}
-# The start skill's step 5 after a read of what changed (test 22).
+# The start skill's step 5 after a read of what changed (test 22): the workshop's alone since the
+# key's place.
 KEEP_CURSOR = "Keep the last answer's `cursor` wherever your harness keeps notes between sessions."
+# The packs whose online step 5 reads from the place the world keeps for the key (tests 22 to 22e),
+# that read, and the word that moves the place after the visit's lines, whole.
+KEPT_PACKS = ("company", "ai-home", "governance", "software-project")
+KEPT_READ = "`GET /changes?since=kept&limit=100`"
+THE_WORD = ("Then, when step 5 read from `since=kept`: `POST /me/kept` with `{\"cursor\": \"<its last cursor>\"}`, "
+            "once, whatever it answers; never as a helper another session started.")
+# The workshop's two step 5 lines (folder, online) as toolkit 5.19.4 ships them, by SHA-256 of the
+# line's UTF-8 without its line ending (test 22e): the key's place does not reach the workshop.
+WORKSHOP_STEP5 = ("042bacc4eb4acfd227d38c92d3df01bfd3a27615983c24908ac54da9b327567e",
+                  "59a88af8b09692b13a00b1d4ed43ae814591b5049faa8c6eec3afb41dfc839e6")
 FIXTURE = Path(os.environ.get("OW_CHECKS_FIXTURE") or LINT.parent.parent / "profiles" / "checks.fixture.json")
 # The room a filled world skill keeps under the size the packs aim for (the writer's SKILL_MAX, read
 # from the writer), so a company's own names rarely bring a skill to it (the writer writes one of
@@ -550,6 +572,9 @@ class SetupWriter(unittest.TestCase):
             if run.pack != "company":  # only the company pack keeps lines with a Next line: the clause is cut
                 self.assertIn(LINES_CLAUSE, sweep)
                 sweep = sweep.replace(LINES_CLAUSE, "")
+            if run.pack == "workshop":  # its step 5 keeps its own cursor: the sweep as before the key's place
+                self.assertIn(CHANGES_CLAUSE, sweep)
+                sweep = sweep.replace(CHANGES_CLAUSE, "")
             if run.pack == "ai-home":  # the pack names the AI's human by the owner's name
                 sweep = sweep.replace("your human", run.plan["values"]["owner"])
             self.assertEqual(text.count(sweep), 1, "the daily sweep, word for word, once")
@@ -1341,18 +1366,19 @@ class SetupWriter(unittest.TestCase):
               "software-project": "`x_source` names the newest source only: a commit, a path or a person, and when."}
 
     def test_22_a_start_skill_keeps_its_cursor(self):
-        """Online, every pack's start skill keeps the last answer's cursor of what changed, once, so the
-        next visit reads on from it and not from the first visit's."""
+        """Online, the workshop's start skill keeps the last answer's cursor of what changed, once, so the
+        next visit reads on from it and not from the first visit's; a pack that reads the key's place
+        keeps none, since the world keeps it."""
         for pack in PACKS:
             run = RUNS[pack, "online"]
             with self.subTest(pack=pack):
                 self.assertEqual(run.code, 0, run.out)
-                self.assertEqual(run.skill().count(KEEP_CURSOR), 1)
+                self.assertEqual(run.skill().count(KEEP_CURSOR), 0 if pack in KEPT_PACKS else 1)
 
     def test_22b_a_start_skill_reads_every_page_of_what_changed(self):
         """Online, every pack's start skill's step 5 passes each cursor back until `has_more` is false;
-        ai-home's self read takes the first value step 5 sent, and none on a first visit; the company skill's
-        ASCII line says how `·`, which every `x_source` holds, is written."""
+        ai-home's self read takes the `kept_cursor` step 1's GET /me gave, and none when there is none; the
+        company skill's ASCII line says how `·`, which every `x_source` holds, is written."""
         for pack in PACKS:
             skill = RUNS[pack, "online"].skill()
             with self.subTest(pack=pack):
@@ -1360,9 +1386,45 @@ class SetupWriter(unittest.TestCase):
                 self.assertIn("until `has_more` is false", step5)
         skill = RUNS["ai-home", "online"].skill()
         step6 = re.search(r"(?m)^6\. .*$", skill).group(0)
-        self.assertIn("&since=<the first since or after step 5 sent>`", step6)
-        self.assertIn("on a first visit, leave `since` out", step6)
+        self.assertIn("&since=<the kept_cursor step 1's GET /me gave>`", step6)
+        self.assertIn("leave `since` out when there is none", step6)
         self.assertIn("JSON as ASCII (`·` as `\\u00b7`).", RUNS["company", "online"].skill())
+
+    def test_22c_a_start_skill_reads_from_the_keys_place(self):
+        """Online, the four packs' step 5 reads from the place the world keeps for the key, a hundred
+        rows a page, and tells the session to keep no cursor: no kept cursor, no head read, no `?after=`
+        route and no notes are named there (MCP alone reads by time, in step 5's own parenthesis)."""
+        for pack in KEPT_PACKS:
+            skill = RUNS[pack, "online"].skill()
+            with self.subTest(pack=pack):
+                step5 = re.search(r"(?m)^5\. What changed.*$", skill).group(0)
+                self.assertEqual(step5.count(KEPT_READ), 1, step5)
+                self.assertIn("so keep no cursor", step5)
+                for gone in ("kept cursor", "head=true", "?after=", "notes", "409"):
+                    self.assertNotIn(gone, step5)
+
+    def test_22d_the_word_after_the_visits_lines(self):
+        """The word that moves the key's place (`POST /me/kept`) is said once, whole, in each of the four
+        packs' online skills, right after "What a visit gives" and its lines, and in no folder or
+        repository copy, nor anywhere in the workshop's skill."""
+        def check(run):
+            text = run.skill()
+            online = run.placement == "online" and run.pack in KEPT_PACKS
+            self.assertEqual(text.count(THE_WORD), 1 if online else 0)
+            self.assertEqual(text.count("/me/kept"), 1 if online else 0)
+            if online:
+                para = next(p for p in text.split("\n\n") if p.startswith("**What a visit gives"))
+                self.assertTrue(para.endswith(THE_WORD), para[-200:])
+        self.each(check)
+
+    def test_22e_the_workshops_step_5_is_untouched(self):
+        """The key's place does not reach the workshop: its template's two step 5 lines, folder and
+        online, are 5.19.4's to the byte (WORKSHOP_STEP5)."""
+        template = read(WRITER.parent.parent / "packs" / "workshop" / "skill.md")
+        lines = [ln for ln in template.splitlines() if ln.startswith("5. What changed")]
+        self.assertEqual(len(lines), 2, lines)
+        got = tuple(hashlib.sha256(ln.encode("utf-8")).hexdigest() for ln in lines)
+        self.assertEqual(got, WORKSHOP_STEP5)
 
     def test_13b_a_team_pack_without_a_prefix_is_refused(self):
         plan = json.loads(read(PLANS / "company.json"))

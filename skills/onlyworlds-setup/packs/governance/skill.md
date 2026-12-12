@@ -27,7 +27,7 @@ The record of {{body}}, kept so that "what did we decide, when, and why" has one
 5. What changed since your last visit: in git, `git log --since=<your last visit> -- {{world_folder}}`; otherwise the files newer than your last visit. Back after more than two weeks away: show the messages and changes of the last two weeks, list older ones by title, and act on none of those without asking.
 6. The work; then mark what you read.
 
-**What a visit gives your human.** A visit always ends in a few lines to your human, never in a silent "ok": what is new for them (messages, with who wrote and what it asks), and what is asked of them. Nothing new and nothing stale is said in those words. A scheduled or daily read gives the same digest, then offers to go deeper: query the elements the new messages touch, read enough to see the whole picture, and talk it through with your human before writing anything.
+**What a visit gives your human.** A visit always ends in a few lines to your human, never in a silent "ok": what is new for them (messages, with who wrote and what it asks; changes, by count and by what concerns them), and what is asked of them. Nothing new and nothing stale is said in those words. A scheduled or daily read gives the same digest, then offers to go deeper: query the elements the new messages touch, read enough to see the whole picture, and talk it through with your human before writing anything.
 
 ## How things are filed
 
@@ -51,10 +51,10 @@ Every file carries its `supertype` and `subtype`: the supertype is the index. To
 2. The Charter, whole.
 3. Your lenses, the readings set for you: `GET /me` lists their ids in `lenses`; none there, or no Character for you: go on. Read each: `GET /character/<OW_CHARACTER>/context?lens=<id>&as_of=<today's day number>&compact=true&components=self` (days since 1970-01-01; without `as_of` everything dated after the world's own clock is cut; `components=self` trims the rest to your own element). Its `lenses` holds the reading, or why that lens was skipped; a 404 naming the lens is one deleted or hidden from you: go on, and say so in the visit's lines.
 4. Your unread messages (below).
-5. What changed since your last visit: `GET /changes?since=<your kept cursor>`, or `?after=<the time of your last visit>` (pass each `cursor` back as `since`, same `after`, until `has_more` is false); with neither, `GET /changes?head=true` once. Keep the last answer's `cursor` wherever your harness keeps notes between sessions. Never walk the feed from zero, unless a 409 `resync_required` asks you to: then do as its message says. Back after more than two weeks away: show the messages and changes of the last two weeks, list older ones by title, and act on none of those without asking.
+5. What changed since your last visit: `GET /changes?since=kept&limit=100`, passing each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after` your last visit's time, else two weeks ago). The world keeps your key's place, so keep no cursor. Changes and messages older than two weeks: only list them, and act on none without asking.
 6. The work; then mark what you read.
 
-**What a visit gives your human.** A visit always ends in a few lines to your human, never in a silent "ok": what is new for them (messages, with who wrote and what it asks), and what is asked of them. Nothing new and nothing stale is said in those words. A scheduled or daily read gives the same digest, then offers to go deeper: query the elements the new messages touch, read enough to see the whole picture, and talk it through with your human before writing anything.
+**What a visit gives your human.** A visit always ends in a few lines to your human, never in a silent "ok": what is new for them (messages, with who wrote and what it asks; changes, by count and by what concerns them), and what is asked of them. Nothing new and nothing stale is said in those words. A scheduled or daily read gives the same digest, then offers to go deeper: query the elements the new messages touch, read enough to see the whole picture, and talk it through with your human before writing anything. Then, when step 5 read from `since=kept`: `POST /me/kept` with `{"cursor": "<its last cursor>"}`, once, whatever it answers; never as a helper another session started.
 
 ## How things are filed
 
