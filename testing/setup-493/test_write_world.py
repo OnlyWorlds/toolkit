@@ -20,8 +20,7 @@ harness trial (2026-10-22):
 6. every pack writes the same .gitattributes, in every placement;
 7. every pack's world skill holds the daily sweep, word for word, and the
    charter-order sentence, once each; only the company pack,
-   whose lines keep a Next line, keeps the sweep's clause about stale lines; every pack but the
-   workshop, whose step 5 keeps a cursor of its own, names the changes in the clause on what is new;
+   whose lines keep a Next line, keeps the sweep's clause about stale lines;
 8. the company pack writes the Guide "Start here", a Welcome message to a person, and the
    charter's Next-line sentence;
 9. every pack's charter file carries the checks slot `x_checks_rules`: empty only in a pack
@@ -109,9 +108,10 @@ harness trial (2026-10-22):
     four packs that read the key's place keep none; every pack reads every page of it (22b),
     ai-home's self read taking the `kept_cursor` GET /me gave, none when there is none; the company
     skill says how `·` is written as ASCII (22b); those four packs' online step 5 reads from
-    `since=kept&limit=100` and names no cursor to keep, no head read, no `?after=` and no notes
-    (22c); the word that moves the key's place is said once in each of their online skills and in
-    no folder or repository copy, nor in the workshop's (22d); the workshop's step 5, in both its
+    `since=kept&limit=100`, says what it found in the visit's lines, and names no cursor to keep,
+    no head read, no `?after=` and no notes (22c); that sentence and the word that moves the key's
+    place are said once in each of their online skills and in no folder or repository copy, nor in
+    the workshop's (22d); the workshop's step 5, in both its
     copies, is main's of 5.19.4 to the byte (22e);
 23. the AGENTS.md line: online, onlyworlds.com's start line for the server id, a folder world the older
     line, word for word (23a); a file that already names the world's id, in any words or case, gets no
@@ -180,16 +180,12 @@ GITATTRIBUTES = ("* text=auto eol=lf\n*.png binary\n*.jpg binary\n*.jpeg binary\
 # in every pack. A change to it is a change at its source first.
 DAILY_SWEEP = (
     "**What a visit gives your human.** A visit always ends in a few lines to your human, never in a "
-    "silent \"ok\": what is new for them (messages, with who wrote and what it asks; changes, by count and "
-    "by what concerns them), which of the lines "
+    "silent \"ok\": what is new for them (messages, with who wrote and what it asks), which of the lines "
     "they keep are over two weeks old or past their `Next: ... by` date, and what is asked of them. "
     "Nothing new and nothing stale is said in those words. A scheduled or daily read gives the same "
     "digest, then offers to go deeper: query the elements the new messages touch, read enough to see "
     "the whole picture, and talk it through with your human before writing anything.")
 LINES_CLAUSE = "which of the lines they keep are over two weeks old or past their `Next: ... by` date, "
-# The sweep's words on the changes, in every pack whose step 5 reads the key's place: the workshop,
-# which keeps a cursor of its own, keeps the sweep without them (test 7).
-CHANGES_CLAUSE = "; changes, by count and by what concerns them"
 # The charter-order sentence (test 7): the Charter read whole before anything else, by pack.
 ORDER = {None: "Read it whole on your first visit in every session, before anything else.",
          "ai-home": "Read it whole at every start, before anything else."}
@@ -210,6 +206,8 @@ KEEP_CURSOR = "Keep the last answer's `cursor` wherever your harness keeps notes
 # that read, and the word that moves the place after the visit's lines, whole.
 KEPT_PACKS = ("company", "ai-home", "governance", "software-project")
 KEPT_READ = "`GET /changes?since=kept&limit=100`"
+# Step 5's sentence on telling the human what the read found, a refused read or a moved view included.
+SAY_CHANGED = "Say what changed in the visit's lines, with a count; a 422 or a `kept.why` too."
 THE_WORD = ("Then, when step 5 read from `since=kept`: `POST /me/kept` with `{\"cursor\": \"<its last cursor>\"}`, "
             "once, whatever it answers; never as a helper another session started.")
 # The workshop's two step 5 lines (folder, online) as toolkit 5.19.4 ships them, by SHA-256 of the
@@ -572,9 +570,6 @@ class SetupWriter(unittest.TestCase):
             if run.pack != "company":  # only the company pack keeps lines with a Next line: the clause is cut
                 self.assertIn(LINES_CLAUSE, sweep)
                 sweep = sweep.replace(LINES_CLAUSE, "")
-            if run.pack == "workshop":  # its step 5 keeps its own cursor: the sweep as before the key's place
-                self.assertIn(CHANGES_CLAUSE, sweep)
-                sweep = sweep.replace(CHANGES_CLAUSE, "")
             if run.pack == "ai-home":  # the pack names the AI's human by the owner's name
                 sweep = sweep.replace("your human", run.plan["values"]["owner"])
             self.assertEqual(text.count(sweep), 1, "the daily sweep, word for word, once")
@@ -1399,6 +1394,7 @@ class SetupWriter(unittest.TestCase):
             with self.subTest(pack=pack):
                 step5 = re.search(r"(?m)^5\. What changed.*$", skill).group(0)
                 self.assertEqual(step5.count(KEPT_READ), 1, step5)
+                self.assertEqual(step5.count(SAY_CHANGED), 1, step5)
                 self.assertIn("so keep no cursor", step5)
                 for gone in ("kept cursor", "head=true", "?after=", "notes", "409"):
                     self.assertNotIn(gone, step5)
@@ -1406,11 +1402,13 @@ class SetupWriter(unittest.TestCase):
     def test_22d_the_word_after_the_visits_lines(self):
         """The word that moves the key's place (`POST /me/kept`) is said once, whole, in each of the four
         packs' online skills, right after "What a visit gives" and its lines, and in no folder or
-        repository copy, nor anywhere in the workshop's skill."""
+        repository copy, nor anywhere in the workshop's skill; so is step 5's sentence on telling the
+        human what changed (SAY_CHANGED)."""
         def check(run):
             text = run.skill()
             online = run.placement == "online" and run.pack in KEPT_PACKS
             self.assertEqual(text.count(THE_WORD), 1 if online else 0)
+            self.assertEqual(text.count(SAY_CHANGED), 1 if online else 0)
             self.assertEqual(text.count("/me/kept"), 1 if online else 0)
             if online:
                 para = next(p for p in text.split("\n\n") if p.startswith("**What a visit gives"))

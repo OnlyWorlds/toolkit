@@ -273,29 +273,17 @@ The design skill, and the report skill where the world has one, leave the test t
 
 ## A world set up before the next release
 
-Online, the start skill reads what changed from a cursor its AI kept in its notes, so an AI that starts a session with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the start skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message to copy the skill again. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. In a folder the start skill reads git or the files and needs no change but the clause in "What a visit gives your human" below.
+Online, the start skill reads what changed from a cursor its AI kept in its notes, so an AI that starts a session with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the start skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message to copy the skill again. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. In a folder the start skill needs no change.
 
 Online, step 5 becomes, whole,
 
 ```
-5. What changed since your last visit: `GET /changes?since=kept&limit=100`, passing each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after` your last visit's time, else two weeks ago). The world keeps your key's place, so keep no cursor. One of your skills (below) among them: copy it again. Changes and messages older than two weeks: only list them, and act on none without asking.
+5. What changed since your last visit: `GET /changes?since=kept&limit=100`, each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after` your last visit's time, else two weeks ago). Say what changed in the visit's lines, with a count; a 422 or a `kept.why` too. Your key keeps its place, so keep no cursor. One of your skills (below) among them: copy it again. Changes and messages older than two weeks: list them only; act on none without asking.
 ```
 
 A start skill whose step 5 has no sentence on your skills leaves out `One of your skills (below) among them: copy it again.`
 
-In "What a visit gives your human", in every placement,
-
-```
-what is new for them (messages, with who wrote and what it asks)
-```
-
-becomes
-
-```
-what is new for them (messages, with who wrote and what it asks; changes, by count and by what concerns them)
-```
-
-and online the paragraph gains at its end
+Online, "What a visit gives your human" gains at its end
 
 ```
 Then, when step 5 read from `since=kept`: `POST /me/kept` with `{"cursor": "<its last cursor>"}`, once, whatever it answers; never as a helper another session started.
