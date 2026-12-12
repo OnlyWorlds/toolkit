@@ -286,5 +286,5 @@ A start skill whose step 5 has no sentence on your skills leaves out `One of you
 Online, "What a visit gives your human" gains at its end
 
 ```
-Then, if step 5 read from `since=kept`: `POST /me/kept` `{"cursor": "<its last cursor>"}`, once, whatever it answers; never as another session's helper.
+Then, if step 5 read from `since=kept`, `kept.why` or not: `POST /me/kept` `{"cursor": "<its last cursor>"}`, once; never as another session's helper.
 ```

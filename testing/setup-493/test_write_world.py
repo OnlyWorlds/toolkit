@@ -210,8 +210,8 @@ KEPT_READ = "`GET /changes?since=kept&limit=100`"
 # moved view leaves the list short (NOT_WHOLE, its human by the pack's word: ai-home names the owner).
 SAY_CHANGED = "Say what changed in the visit's lines, with a count."
 NOT_WHOLE = "A refused first read, or a page with `kept.why`: tell {human} the list may not be whole, and why."
-THE_WORD = ("Then, if step 5 read from `since=kept`: `POST /me/kept` `{\"cursor\": \"<its last cursor>\"}`, once, "
-            "whatever it answers; never as another session's helper.")
+THE_WORD = ("Then, if step 5 read from `since=kept`, `kept.why` or not: `POST /me/kept` "
+            "`{\"cursor\": \"<its last cursor>\"}`, once; never as another session's helper.")
 
 
 def not_whole(run):
