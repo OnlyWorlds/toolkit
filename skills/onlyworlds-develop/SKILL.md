@@ -75,6 +75,8 @@ A file (pdf; txt, md, json, csv, yaml, toml; an image, png, jpg, webp, avif; a w
 - `head` on every page is the world's tip. A stored cursor ahead of `head` means the world was restored from backup: re-sync from zero.
 - Deletes arrive as `"op": "delete"`. World-meta edits never enter this feed.
 - What changed lately: `?after=2026-10-21T09:00:00Z` (`after` on `get_changes`) keeps only what changed at or after that time, a filter, so the first page starts at the window; page it with `since` and the same `after`.
+- The key's own place: `?since=kept` starts after the place this key keeps in the feed (a new key's is the world's newest change when it was made); each page's `cursor` is then a token, passed back as `since` like any cursor, and the page's `kept` says where the walk started and, in `why`, whether your view or role changed since. A reader that keeps its own copy of a world keeps a plain cursor instead.
+- The word: `POST /api/v2/me/kept` with `{"cursor": "<the walk's last token>"}` moves the place to where that walk reached; only a token moves it, never a plain cursor or a read with `after`. Which keys keep a place, the answer's `moved` and `why`, and the rest: the API document.
 
 ## Errors
 
@@ -83,7 +85,7 @@ v2 and /bulk answer `{"error": {"type", "code", "message", "param", "doc_url"}}`
 | You get | Fix |
 |---|---|
 | `401` `invalid_credentials`: bad or missing key, or a wrong PIN (`key_revoked`: revoked) | Check `API-Key` and `API-Pin`; a revoked key needs a new one |
-| `409` `resync_required`: a guest's `/changes` cursor predates a change to what it can see | Pull again from `since=0` |
+| `409` `resync_required`: a guest's or a contributor's plain `/changes` cursor (not a walk's token) predates a change to what it can see | Pull again from `since=0` |
 | `429` `too_many_requests`: over the request budget, 300 a minute per key or token (60 per address with none, and with the practice world's key) | Wait `Retry-After`; `RateLimit-Remaining` says where you stand |
 | `503` `server_busy`: every request slot is busy | Retry after `Retry-After` |
 
