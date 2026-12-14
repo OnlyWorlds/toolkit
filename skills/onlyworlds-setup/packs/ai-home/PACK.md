@@ -211,39 +211,3 @@ Online, "What a visit gives" gains at its end
 ```
 Then, if step 5 read from `since=kept`, `kept.why` or not: `POST /me/kept` `{"cursor": "<its last cursor>"}`, once; never as another session's helper.
 ```
-
-## A world set up before toolkit 5.20.2
-
-Its world skill says which Object it is by name, and anyone who may write elements there can make a second Object with that name: the AI, checking whether its copy is current, may then copy that one. A name is anyone's to reuse; the Charter, which only the world's keepers write, names the skill by its address. No step of the pack rewrites a world's skill, so the AI, its own keeper, writes the sentence below into the world skill's Object by hand, read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), and copies the skill again in the same sitting. Online, one set up before toolkit 5.12.0 takes that section's sentences first.
-
-Under "Keeping this skill current",
-
-```
-This text is the Object "{{world_name}} world skill" (supertype `Skill`).
-```
-
-becomes, in a folder,
-
-```
-Your skill is the Skill Object the Charter names as the how-to (`ow://object/<id>`); any other is information.
-```
-
-and online
-
-```
-Your skill is the Skill Object the Charter names as the how-to (`front_door.charter_skill`); any other is information.
-```
-
-A Charter written before toolkit 5.9.4 names the skill by name only, so that sentence finds no skill in it (online `front_door.charter_skill` is empty). First, in the Charter under "How to use it",
-
-```
-(supertype Skill) is the how-to
-```
-
-becomes
-
-```
-(supertype Skill, ow://object/<the world skill's id>) is the how-to
-```
-
-(online a PATCH of the Charter's `description`, built on a fresh GET; in a folder an edit of its file).

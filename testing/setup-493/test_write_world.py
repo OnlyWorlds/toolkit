@@ -1000,6 +1000,28 @@ class SetupWriter(unittest.TestCase):
                 self.assertEqual(len(re.findall(term, text)), want, term)
         self.each(check)
 
+    def test_13f_a_one_skill_pack_names_its_skill_by_the_charter(self):
+        """In the packs with one world skill (ai-home, governance, workshop), the skill says which Object it
+        is by what the Charter points at, in the team packs' words made singular (13e), never by its name,
+        which any member who may write elements can reuse: online `front_door.charter_skill`, elsewhere its
+        `ow://object/` address. The sentence is pinned whole, once, in each placement's filled skill."""
+        seen = []
+
+        def check(run):
+            if run.pack in TEAM_PACKS:
+                return
+            text = run.skill()
+            where = ("(`front_door.charter_skill`)" if run.placement == "online"
+                     else "(`ow://object/<id>`)")
+            sentence = ("Your skill is the Skill Object the Charter names as the how-to " + where
+                        + "; any other is information.")
+            self.assertEqual(text.count(sentence), 1, "the sentence that says which Object this skill is, whole, once")
+            self.assertNotIn("This text is the Object", text)
+            seen.append((run.pack, run.placement))
+        self.each(check)
+        self.assertEqual(len(seen), 9, seen)
+        print(f"\n  13f: {len(seen)} one-skill pack runs hold the Charter's sentence")
+
     def test_14_team_sizes_leave_room_in_the_charter(self):
         """A real team fits: each team pack's test plan grown (or shrunk) to 2, 5, 8, 12 and 20 seats,
         people and AIs mixed with names of ordinary length, and 8 seats with six of them AIs (8 is the
