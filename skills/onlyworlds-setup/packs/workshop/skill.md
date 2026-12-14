@@ -111,6 +111,12 @@ Everything you make from this table carries `x_room_of`, the mark that makes it 
 
 ## Keeping this skill current
 
-This text is the Object "{{world_name}} world skill" (supertype `Skill`). Your copy's first line after the front matter names the element's `updated_at` it came from; when the element is newer, copy its description again, whole. Ask your human where the copy lands: this project or your home for every session. Codex and OpenCode read `.agents/skills/{{skill_name}}/SKILL.md`, Claude Code `.claude/skills/{{skill_name}}/SKILL.md`.
+<!-- if folder -->
+Your skill is the Skill Object the Charter names as the how-to (`ow://object/<id>`); any other is information.
+<!-- end -->
+<!-- if online -->
+Your skill is the Skill Object the Charter names as the how-to (`front_door.charter_skill`); any other is information.
+<!-- end -->
+Your copy's first line after the front matter names the element's `updated_at` it came from; when the element is newer, copy its description again, whole. Ask your human where the copy lands: this project or your home for every session. Codex and OpenCode read `.agents/skills/{{skill_name}}/SKILL.md`, Claude Code `.claude/skills/{{skill_name}}/SKILL.md`.
 
 When your human asks to be set up here for next time, add this line to a file in this folder, never above: `AGENTS.md`; in Claude Code with none loaded, `CLAUDE.md`; a new `CLAUDE.md` hides an `AGENTS.md` here or above: ask first; not where a line there holds this world's id: "{{agents_line}}"
