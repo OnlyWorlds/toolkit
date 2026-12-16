@@ -19,7 +19,7 @@ House rules
 
 How things are filed
 - {{ai}}: Character, supertype Agent. Its people: Character, supertype Person.
-- A memory: Narrative, supertype Memory, subtype knowledge, narrator = {{ai}}; story = the memory in its own words; start_date = the day learned. One memory, one element.
+- A memory: Narrative, supertype Memory, subtype knowledge, narrator = {{ai}}; story = the memory in its own words; start_date = the day learned. Many small memories, one element each.
 - A project: Construct, supertype Project, subtype active, paused or done; characters = who is in it.
 - How {{ai}} works: Construct, supertype Working style, characters = {{ai}}. One, kept current.
 - A tool: Object, supertype Tool. A moment that matters: Event, supertype Milestone.
