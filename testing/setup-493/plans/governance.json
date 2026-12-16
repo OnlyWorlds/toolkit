@@ -17,7 +17,7 @@
     {"key": "hal", "type": "character", "seat": {"role": "owner"},
      "fields": {"name": "Hal Brennick", "supertype": "Member",
                 "description": "Chairs the Board.", "x_source": "Hal Brennick (setup interview) · as of {{today}}"}},
-    {"key": "sunniva", "type": "character", "seat": {"role": "contributor"},
+    {"key": "sunniva", "type": "character", "seat": {"role": "co_builder"},
      "fields": {"name": "Sunniva Dale", "supertype": "Member",
                 "description": "Secretary; keeps the record.", "x_source": "Hal Brennick (setup interview) · as of {{today}}"}},
     {"key": "ai-ledger", "type": "character", "seat": {"role": "contributor", "ai_of": "sunniva"},

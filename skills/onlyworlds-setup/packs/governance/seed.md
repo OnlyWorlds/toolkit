@@ -5,7 +5,7 @@ What a fresh governance world starts with, as rows of the plan `write_world.py` 
 | Key | Type | supertype | subtype | name | Links | Fills it | Example |
 |-----|------|-----------|---------|------|-------|----------|---------|
 | `body` | institution | `Board` (or `Council`, `Committee`) | | `{{body}}` | `parent_institution` for a committee | question 2 | Lantern Row Allotment Board |
-| `member-<n>` | character | `Member` | | each member | seat `owner` (the user) or `contributor` | question 3 | Hal Brennick, Sunniva Dale, Joss Ferrer |
+| `member-<n>` | character | `Member` | | each member | seat `owner` (the user), `co_builder` (the keeper) or `contributor` | question 3 | Hal Brennick, Sunniva Dale, Joss Ferrer |
 | `ai-<n>` | character | `Agent` | | each member's AI | seat `contributor`, `ai_of` its member | question 4; **a folder world only** | Ledger (Sunniva Dale's AI) |
 | `office-<n>` | title | `Office` | | each office | `body`: `body`, `holders`: [the current holder] | question 6 | Chair, Secretary, Treasurer |
 | `tenure-<n>` | relation | `Tenure` | | `<office>: <holder>` | `actor`, `titles`: [`office-<n>`]; `start_date`: `day:<since>` | question 6 | Chair: Hal Brennick, from 2025-01-15 |

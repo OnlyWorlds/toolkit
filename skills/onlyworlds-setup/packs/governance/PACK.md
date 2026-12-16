@@ -2,7 +2,7 @@
 
 **For**: a council, a board or a committee that wants its record kept as a world its members and their AIs can query: the rules in force and how they changed, the offices and who held each when, the motions, the votes, the decisions, the minutes. Nothing in the record is rewritten: a rule changes by a new rule that names its parent, an office changes hands by ending one tenure and starting another.
 
-**Who is in such a world**: the owner (often the secretary), the members as person members, their AIs on their own seats. The keeper is the secretary by default: only the keeper settles a decision or accepts an AI's draft.
+**Who is in such a world**: the owner (often the secretary), the members as person members, their AIs on their own seats. The keeper is the secretary by default: only the keeper settles a decision or accepts an AI's draft. Seats: the owner; the keeper, when not the owner, as a co-builder (on onlyworlds.com only the owner and co-builders settle or decline a draft); every other member and every AI as a contributor.
 
 ## The types and why
 
