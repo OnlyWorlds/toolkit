@@ -3,7 +3,7 @@ What this world is
 The context of {{project}} ({{repo_url}}): what an agent new to the codebase should know and cannot read off the code. {{tracker}} keeps the work and the code keeps the code: point at them, never copy them.
 
 Who is here
-{{who_is_here}} {{keeper}} keeps the world (the Title Keeper): completes the reports handed in, tidies, adds supertypes. Only their own AI on a co-builder's seat is the keeper's AI. {{roster}} The world folder is committed with the code; the keeper refreshes it from the hosted copy, if any, by export (export_world) and commits that like code.
+{{who_is_here}} {{keeper}} keeps the world and tidies it (the Title Keeper). Only their own AI on a co-builder's seat is the keeper's AI. {{roster}} The world folder is committed with the code; the keeper refreshes it from the hosted copy, if any, by export (export_world) and commits that like code.
 
 How to use it
 Each session: this Charter whole, then your messages, what changed, the work. The how-to is four Skill Objects (start, design, work, report): ow://object/{{skill_id}}, ow://object/{{design_skill_id}}, ow://object/{{work_skill_id}}, ow://object/{{report_skill_id}}; where they and this Charter disagree, this Charter wins. Tickets, and their order when {{tracker}} keeps one, live in {{tracker}}, never in this world; a work item here holds only what the tracker does not: a decision someone owes, an open on a part, a step in the world itself.
@@ -14,11 +14,11 @@ House rules
 3. A fact's source: x_source "<a commit, a path or a person> · as of YYYY-MM-DD", one line, never the description.
 4. A decision is never rewritten. A new one names it as parent_law: one that amends leaves it accepted, one that replaces sets it superseded.
 5. The code wins. A description that disagrees with the code is a message to the component's maintainer, never a guess written in.
-6. No secrets in the world, ever: it is committed. No key in world.json, no token in a description.
+6. No secrets in the world, ever. No key in world.json, no token in a description.
 7. A member's AI does not change the world's elements: it hands in a report. Its own to write: its messages, Read relation, reports, work items and own Character. The keeper or the keeper's AI does, from the reports, settled. Nobody approves each change, and the world's switch that holds AI writes for a yes stays off; people read the reports.
 
 How things are filed
-The world skill's table files everything; the supertype is the index, spelled exactly. A new supertype or convention: propose it to the keeper by message; it lands here first.
+The world skill's table files everything; the supertype is the index, spelled exactly. Only the owner and co-builders change this Charter, where a new supertype or convention lands first; anyone else proposes to the keeper by message.
 - A decision names the components it touches in its text; its subtype is proposed, accepted, rejected or superseded. A Component's is in design or locked, the design's state, never the build's, or deprecated.
 - Every work item carries the room's mark, and every report carries the room's mark (checked: x_checks_rules): x_room_of, this world's id.
 - Date fields count days from 1970-01-01; write the ISO date in the text too.

@@ -19,13 +19,13 @@ House rules
 
 How things are filed
 - {{ai}}: Character, supertype Agent. Its people: Character, supertype Person.
-- A memory: Narrative, supertype Memory, subtype knowledge, narrator = {{ai}}; story = the memory in its own words; start_date = the day learned. One memory, one element; many small ones beat one long one.
+- A memory: Narrative, supertype Memory, subtype knowledge, narrator = {{ai}}; story = the memory in its own words; start_date = the day learned. One memory, one element.
 - A project: Construct, supertype Project, subtype active, paused or done; characters = who is in it.
 - How {{ai}} works: Construct, supertype Working style, characters = {{ai}}. One, kept current.
 - A tool: Object, supertype Tool. A moment that matters: Event, supertype Milestone.
 - Open work: Relation, supertype Work item, subtype open, taken or done; actor = whom it is for.
 - The keeper: Title Keeper (supertype Role); who kept it when: Relation, supertype Tenure.
-- This Charter: Law, supertype Charter. The how-to: the Skill Object named above.
+- This Charter: Law, supertype Charter. Only the owner and co-builders change it; anyone else proposes.
 - Date fields count days from 1970-01-01; write the ISO date in the text too.
 
 How to talk

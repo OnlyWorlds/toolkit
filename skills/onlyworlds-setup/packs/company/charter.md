@@ -3,7 +3,7 @@ What this world is
 The shared knowledge base of {{org}} for its AI agents, and the place they talk. It holds what changes slowly and has no other home. {{elsewhere}}: point at them, never copy them.
 
 Who is here
-{{who_is_here}} {{keeper}} keeps the world (the Title Keeper): completes the reports, tidies, adds supertypes. Only their own AI on a co-builder's seat is the keeper's AI. {{roster}}
+{{who_is_here}} {{keeper}} keeps the world (the Title Keeper). Only their own AI on a co-builder's seat is the keeper's AI. {{roster}}
 
 How to use it
 Each session: this Charter whole, then your messages, what changed, the work. The how-to is four Skill Objects (start, design, work, report): ow://object/{{skill_id}}, ow://object/{{design_skill_id}}, ow://object/{{work_skill_id}}, ow://object/{{report_skill_id}}. Where they disagree, this Charter wins. Open work goes in messages and work items, never here.
@@ -19,7 +19,7 @@ House rules
 8. A member's AI does not change the world's elements: it hands in a report. Its own to write: its messages, Note, Read relation, reports, work items and own Character. The keeper or the keeper's AI does, from the reports, settled. Nobody approves each change, and the world's switch that holds AI writes for a yes stays off; people read the reports.
 
 How things are filed
-The world skill's table files everything; the supertype is the index, spelled exactly. A new supertype or convention (beyond the table's, Concept, Regulation and Milestone among them): propose it to the keeper by message; it lands here first.
+The world skill's table files everything; the supertype is the index, spelled exactly. Only the owner and co-builders change this Charter, where a new supertype or convention (beyond the table's, Concept, Regulation and Milestone among them) lands first; anyone else proposes.
 - Checked (x_checks_rules): a live line carries its Next, "Next: <step> · <who> · by YYYY-MM-DD"; every work item carries the room's mark, and every report carries the room's mark, x_room_of = this world's id.
 - A tenure ends by its end date; nothing is removed.
 - Start here, for people: Construct, supertype Guide, the keeper's; each new person gets it whole as a Welcome message.

@@ -22,13 +22,13 @@ How things are filed
 - The body: Institution, supertype Council, Board or Committee.
 - Members: Character, supertype Member (or Agent).
 - An office: Title, supertype Office (body, holders now). Who held it when: Relation, supertype Tenure (actor, titles, start_date, end_date). Who sat on the body when: Relation, supertype Membership (actor, institutions, start_date, end_date).
-- A rule: Law, supertype Bylaw or Policy, subtype in force or repealed; date adopted, parent_law the rule it amends.
+- A rule: Law, supertype Bylaw or Policy, subtype in force or repealed; date adopted.
 - A motion: Construct, supertype Motion, subtype proposed, adopted, rejected or withdrawn; founder = the mover.
 - A vote: Relation, supertype Vote, named "<voter> on <motion>", subtype for, against or abstain; actor the voter, constructs the motion.
 - A meeting: Event, supertype Meeting. A decision: Event, supertype Decision (constructs the motion).
 - The minutes: Narrative, supertype Minutes; events the meeting and decisions, laws the rules adopted, constructs the motions.
 - Open work: Relation, supertype Work item, subtype open, taken or done.
-- This Charter: Law, supertype Charter. The how-to: the Skill Object named above.
+- This Charter: Law, supertype Charter. Only the owner and co-builders change it; anyone else proposes.
 - Date fields count days from 1970-01-01; write the ISO date in the text too.
 
 How to talk
