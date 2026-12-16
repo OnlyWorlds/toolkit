@@ -159,10 +159,10 @@ SOURCE_LINE = re.compile(r"Source:[^\n]*· as of (?:\d{4}-\d{2}-\d{2}|\{\{today\
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 PREFIX = re.compile(r"^[a-z][a-z0-9]{0,15}$")
 # A team world's skills beside the world skill: the template, the Object's name and utility.
-EXTRA_SKILLS = (("design", "design skill", "How an agent talks a design through with a person here."),
-                ("work", "work skill", "How an agent finds and does the work here, and how the keeper's AI "
+EXTRA_SKILLS = (("design", "Design skill", "How an agent talks a design through with a person here."),
+                ("work", "Work skill", "How an agent finds and does the work here, and how the keeper's AI "
                                        "completes the reports handed in."),
-                ("report", "report skill", "How an agent hands in a report on a stretch of work here."))
+                ("report", "Report skill", "How an agent hands in a report on a stretch of work here."))
 IF = re.compile(r"^<!-- if (folder|online) -->$")
 END = "<!-- end -->"
 NAMED = 8
@@ -761,7 +761,7 @@ def write_world(argv, state):
                         f"store; remove it")
     w = plan.get("world") if isinstance(plan.get("world"), dict) else {}
     one_line_at = one_line_places(pack, placement) if lone is None else {}
-    texts = [("world.name", w.get("name"), "the world skill's name and the AGENTS.md line", True),
+    texts = [("world.name", w.get("name"), "the AGENTS.md line", True),
              ("world.slug", w.get("slug"), "a file name", False), ("prefix", plan.get("prefix"), "the skills' names", False),
              ("copies", plan.get("copies"), "a folder path", False),
              ("today", plan.get("today"), "a date", True)]
@@ -1053,7 +1053,7 @@ def write_world(argv, state):
     charter["x_checks_rules"] = checks_of(plan.get("charter", {}), pack, problems)
     charter["x_charter_of"] = charter_of
     files["elements/law/charter.json"] = dump(charter)
-    skill = {"id": skill_id, "name": f"{w['name']} world skill", "supertype": "Skill", "description": skill_text,
+    skill = {"id": skill_id, "name": "World skill", "supertype": "Skill", "description": skill_text,
              "utility": fill(plan.get("skill", {}).get("utility", "How an agent reaches this world. Copy the "
                              "description, whole, to where your harness reads skills, as SKILL.md."), "plan skill, utility")}
     # A name the slug drops whole (no letters it keeps) names the skill files by the world skill's id,
@@ -1065,7 +1065,7 @@ def write_world(argv, state):
     files[f"elements/object/{file_slug}-skill.json"] = dump(skill)
     for kind, label, utility in extras:
         files[f"elements/object/{file_slug}-{kind}-skill.json"] = dump(
-            {"id": extra_ids[kind], "name": f"{w['name']} {label}", "supertype": "Skill",
+            {"id": extra_ids[kind], "name": label, "supertype": "Skill",
              "description": extra_texts[kind][0],
              "utility": utility + " Copy the description, whole, to where your harness reads skills, as SKILL.md."})
 

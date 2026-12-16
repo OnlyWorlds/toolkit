@@ -1933,10 +1933,10 @@ class SetupWriter(unittest.TestCase):
                 for n in objects:
                     body = json.loads(read(folder / n))
                     by_name[body["name"]] = (n, body["id"])
-                name, sid = by_name["東京 world skill"]
+                name, sid = by_name["World skill"]
                 self.assertEqual(name, f"{sid}-skill.json")
                 for kind in TEAM_KINDS:
-                    self.assertEqual(by_name[f"東京 {kind} skill"][0], f"{sid}-{kind}-skill.json")
+                    self.assertEqual(by_name[f"{kind.capitalize()} skill"][0], f"{sid}-{kind}-skill.json")
         with self.subTest(pack="governance"):
             plan = json.loads(read(PLANS / "governance.json"))
             plan["world"]["name"] = "Москва"
