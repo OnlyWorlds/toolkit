@@ -32,7 +32,7 @@ A workshop pack exists as a draft, on request.
 | 2 | Its name, and the organisation's or AI's name; a team pack also asks a short lower-case prefix for its skills | the organisation's name; the prefix has none | `{{world_name}}`, `{{org}}`, the slug; the plan's `prefix` |
 | 3 | Who is in it: each person, one neutral line on what they do, and their role (contributor by default) | only you | the Person Characters, each with its `seat` |
 | 4 | Which AIs get a seat, and whose each is | one, yours: contributor; co-builder when you keep a team pack's world | an Agent Character per AI, its `seat` naming its human (`ai_of`); the invites; the charter's "Who is here" |
-| 5 | Who keeps the world: accepts proposals, tidies, adds supertypes (in a team pack: completes the reports; the owner or a co-builder, whose AI gets a co-builder's seat by default) | you | the Keeper Title, `{{keeper}}` |
+| 5 | Who keeps the world: accepts proposals, tidies, adds supertypes; the owner or a co-builder (online only they accept a proposal). In a team pack also completes the reports, and the keeper's AI gets a co-builder's seat by default | you | the Keeper Title, `{{keeper}}` |
 | 6 | The pack's own seed question (each `PACK.md` names it) | the pack's default | the seed rows |
 | 7 | A folder only, or also online on onlyworlds.com? | the folder now, online when ready | the placement: the plan's `online` (step 6) |
 | 8 | Where the AI's copy of the world skill lands: the project folder the AI runs in, or your home folder for every session? And a one-line `AGENTS.md` there? | the folder the AI runs in; yes | step 4's copies |
