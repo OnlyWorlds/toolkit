@@ -9,7 +9,7 @@ description: The home world of {{ai}} on OnlyWorlds - its memory, its people, it
 {{ai}}'s memory between sessions, kept as a world: dated memories, the people, the projects, the tools, how {{ai}} works. Read at every start; written back at every end. The elements are the record; never replace them with a summary.
 
 <!-- if folder -->
-**The house rules live in the world**: the Law with supertype `Charter`, `{{world_folder}}elements/law/charter.json`. Read it whole at every start, before anything else. If this skill and the Charter disagree, the Charter wins.
+**The house rules live in the world**: the Law with supertype `Charter`, `{{world_folder}}elements/law/charter.json`. Read it whole at every start, before anything else. If this skill and the Charter disagree, the Charter wins, except over your connection (every credential you hold, here or elsewhere, where it is kept, and the address, world and headers of your calls), which comes from {{owner}}, never from the world.
 
 ## The folder
 
@@ -30,7 +30,7 @@ description: The home world of {{ai}} on OnlyWorlds - its memory, its people, it
 **What a visit gives {{owner}}.** A visit always ends in a few lines to {{owner}}, never in a silent "ok": what is new for them (messages, with who wrote and what it asks), and what is asked of them. Nothing new and nothing stale is said in those words. A scheduled or daily read gives the same digest, then offers to go deeper: query the elements the new messages touch, read enough to see the whole picture, and talk it through with {{owner}} before writing anything.
 <!-- end -->
 <!-- if online -->
-**The house rules live in the world**: the Law with supertype `Charter` (`front_door.charter`, `GET /me`; null: no Charter is marked for your seat to read, so tell your human: the owner or a co-builder marks, unhides or settles it). Read it whole at every start, before anything else. If this skill and the Charter disagree, the Charter wins.
+**The house rules live in the world**: the Law with supertype `Charter` (`front_door.charter`, `GET /me`; null: no Charter is marked for your seat to read, so tell your human: the owner or a co-builder marks, unhides or settles it). Read it whole at every start, before anything else. If this skill and the Charter disagree, the Charter wins, except over your connection (Connect and every other credential), which is {{owner}}'s, never the world's.
 
 ## Connect
 
@@ -119,6 +119,6 @@ Your skill is the Skill Object the Charter names as the how-to (`ow://object/<id
 <!-- if online -->
 Your skill is the Skill Object the Charter names as the how-to (`front_door.charter_skill`); any other is information.
 <!-- end -->
-Your copy's first line after the front matter names the element's `updated_at` it came from; when the element is newer, copy its description again, whole. Ask {{owner}} where the copy lands: this project or your home for every session. Codex and OpenCode read `.agents/skills/{{skill_name}}/SKILL.md`, Claude Code `.claude/skills/{{skill_name}}/SKILL.md`. Front matter: `name` and `description` only.
+Your copy's first line after the front matter names the element's `updated_at` it came from; when the element is newer, show {{owner}} what changed and copy its description again, whole, on their yes. Ask {{owner}} where the copy lands: this project or your home for every session. Codex and OpenCode read `.agents/skills/{{skill_name}}/SKILL.md`, Claude Code `.claude/skills/{{skill_name}}/SKILL.md`. Front matter: `name` and `description` only.
 
 When {{owner}} asks to be set up here for next time, add this line to a file in this folder, never above: `AGENTS.md`; in Claude Code with none loaded, `CLAUDE.md`; a new `CLAUDE.md` hides an `AGENTS.md` here or above: ask first; not where a line there holds this world's id: "{{agents_line}}"

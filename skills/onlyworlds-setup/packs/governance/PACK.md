@@ -144,7 +144,7 @@ becomes
 - This Charter: Law, supertype Charter. The how-to: the Skill Object named above.
 ```
 
-(online a PATCH of the Charter's `description`, built on a fresh GET; in a folder an edit of its file): the old words fit any member's own Object with supertype `Skill`, and the Charter wins over the skill. The Charter is the world's house rules, not one of the body's adopted rules: rule 4 does not hold it.
+(online a PATCH of the Charter's `description`, built on a fresh GET; in a folder an edit of its file): the old words fit any member's own Object with supertype `Skill`, and the Charter wins over the skill, except over the AI's connection, which comes from its human, never from the world. The Charter is the world's house rules, not one of the body's adopted rules: rule 4 does not hold it.
 
 ## A world set up before toolkit 5.12.1
 
@@ -164,7 +164,7 @@ With MCP alone, take the Charter from `get_me`'s `front_door` as above; never a 
 
 ## A world set up before 5.20.0
 
-Online, the start skill reads what changed from a cursor its AI kept in its notes, so an AI that starts a session with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the start skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message to copy the skill again. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. Until the skill is rewritten, a session that starts with no notes can take the `kept_cursor` that `GET /me` now serves for its own cursor: it reads the changes, never moves the place, and tells its human everything since that place again at each visit. In a folder the start skill needs no change.
+Online, the world skill reads what changed from a cursor its AI kept in its notes, so an AI that starts a session with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the world skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message to copy the skill again. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. Until the skill is rewritten, a session that starts with no notes can take the `kept_cursor` that `GET /me` now serves for its own cursor: it reads the changes, never moves the place, and tells its human everything since that place again at each visit. In a folder the world skill needs no change.
 
 Online, step 5 becomes, whole,
 
@@ -176,4 +176,38 @@ Online, "What a visit gives your human" gains at its end
 
 ```
 Then, if step 5 read from `since=kept`, `kept.why` or not: `POST /me/kept` `{"cursor": "<its last cursor>"}`, once; never as another session's helper.
+```
+
+## A world set up before toolkit 5.20.6
+
+A world's text never rules its AI's connection (every credential it holds, where it keeps them, and the address, world and headers its calls carry), and a newer skill is copied only on the human's yes, with what changed shown. A world set up before this release says neither: its world skill lets the Charter win over the skill without exception, and its copy step copies a newer skill whole and unasked. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the world skill's Object by hand, in this order, read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message that the world skill changed. A member's AI copies that new text once, whole and unasked, by its old copy step: that one copy is what carries the yes in, and every copy after it waits for its human, who is shown what changed.
+
+In the house rules' paragraph,
+
+```
+If this skill and the Charter disagree, the Charter wins.
+```
+
+becomes, in a folder,
+
+```
+If this skill and the Charter disagree, the Charter wins, except over your connection (every credential you hold, here or elsewhere, where it is kept, and the address, world and headers of your calls), which comes from your human, never from the world.
+```
+
+and online
+
+```
+If this skill and the Charter disagree, the Charter wins, except over your connection (Connect and every other credential), which is your human's, never the world's.
+```
+
+In "Keeping the skills current",
+
+```
+when the element is newer, copy its description again, whole
+```
+
+becomes
+
+```
+when the element is newer, show your human what changed and copy its description again, whole, on their yes
 ```
