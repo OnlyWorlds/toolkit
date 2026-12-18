@@ -65,7 +65,7 @@ State the plan in one line and proceed; ask more only when the source is large a
 - **Time**: the calendar and units, and the point in the source that counts as now. A date field holds one whole number in the world's time unit; a source date finer than the unit (a day in a world counted in years) goes in the text.
 - **Open questions**: rulings not yet made.
 
-Write a rule when the same call has come up twice. Stop changing the rules once a round of new material no longer breaks earlier output; from then on they can guide other hands (a helper agent, a later parse) without drifting. For a short text with no rules file: use the source's own words for names, and report any name you coin. For very large sources, a short **source map** per document first (cast, places, events, in order) makes the extraction faster and easier to check.
+Write a rule when the same call has come up twice. Stop changing the rules once a round of new material no longer breaks earlier output; from then on they can guide other hands (a helper agent, a later parse) without drifting. A helper agent takes documents that do not lean on each other's order (the pages of a wiki, not the chapters of a novel) and writes one thing: its own extraction file, links by name, a source pointer on every row. The registry, the ids and the world folder stay yours: you add its rows to the registry yourself, each through the identity check (Step 4). For a short text with no rules file: use the source's own words for names, and report any name you coin. For very large sources, a short **source map** per document first (cast, places, events, in order) makes the extraction faster and easier to check.
 
 **Sources that are not one author's canon.**
 - **Research is a source.** Histories, reference works and web pages go in the inventory like any document (for a web page, the date it was read) and are cited per element in `x_source`.
@@ -91,7 +91,12 @@ The structure check by script runs on the written folder (Step 7, read back); th
 - **Schema, by type**: every field exists under that element's own type (a whole-file search passes `status` on Character because Creature has it). Known traps: `knowledge/common-errors.md`.
 - **Links**: every name in a link field matches an element; create the missing one or drop the link.
 - **Identity** (principles §3), within the parse and against any existing world: near-spellings, sound-alikes, the same person under a title and a name, two things sharing a name, a new element that duplicates the job of an existing one.
-- **Recall**: sample-read the output against the source; a clean schema check says nothing about missed or merged facts. For large sources, run a second independent pass and compare; the differences show where to read again.
+- **Against the source, both ways.** A clean schema check says nothing about a wrong fact or a missed one.
+  - *Numbers and names, by script*: list every number in the elements' text and date fields (not the `x_` keys), and every element name, that stands nowhere in the sources. A hit is a question, not a fault: most are the source's own value in another form (a number in words, a name in another case or with its title). What is left is a value you worked out (report it with its sum), a name you coined (report it), or a fault (mend it). With no shell, do it by reading and say so (principles §2).
+  - *Statements, by reading*: for about fifteen elements the script draws, spread over the types (every element of a short parse; with no shell, every Nth row of the registry), open the source again at the element's pointer and read the two side by side. A statement the source does not make, or two things made one that the world rules did not rule so, is mended, and its kind is looked for in the other elements of that type. The report names the elements read.
+  - *What the source says*: take one section at random from a source already extracted and list what on it is not in the world (a stub counts as in).
+  - Where a helper agent can be started, the two readings go to one that did not do the parse, with the sources, the elements, the registry and the world rules file, and without your reasons for any one element.
+  - For large sources, also run a second independent pass and compare; the differences show where to read again.
 
 ### Step 5: Reconcile with an existing world
 
@@ -111,7 +116,7 @@ Write the change list in the same row format the update skill uses (`../onlyworl
 1. **Resolve names to ids.** Mint a UUID per new element (v7 recommended). Resolve every link name to an id, searching only the link's target type. A name with no match, or more than one, goes back to the user; never guess.
 2. **Write**:
    - **World folder** (the default, no account needed): `world.json` + one file per element, per `knowledge/world-folder.md`. It opens in Atlas; folder mode needs a Chromium browser, and in Firefox or Safari Atlas opens the world as one `.owworld` file (the carry skill makes it).
-   - **Account world**: new elements through develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`); an existing element is updated by PATCH or the links route, never resent in a batch (Bulk Upload says why).
+   - **Account world**: a new world bound for an account is a world folder first: written, put through the folder check (3 below) and reviewed by the user (Key Rule 10), and only then sent up, by the carry skill's road for a new folder (`../onlyworlds-carry/SKILL.md`, its table). Into an account world that exists, new elements go through develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`); an existing element is updated by PATCH or the links route, never resent in a batch (Bulk Upload says why).
    - **Grouped JSON with names** is only a review form; it is not uploadable as is.
 3. **Read back** what landed and compare it with the approved change list, or for a new folder with the extraction file (principles §5). A world folder's read-back starts with schema-dist's folder check through the Python package, `python -m onlyworlds.lint <folder>` after `pip install onlyworlds` (how, and the clone when pip is not there: `knowledge/world-folder.md`, the check paragraph), never a checker found on the disk. It catches invented fields, unresolved or mistyped links and wrong value shapes in one pass, and its last line is the count it checked.
 
@@ -144,6 +149,7 @@ Whatever else it holds, the answer to a request through this skill carries these
 - A source pointer for every element, in the registry (Key Rule 8).
 - The credit to a published work the world rests on, and where it was written (Step 2, sources).
 - Into an existing world, the change list, and nothing applied before the user rules (Step 5).
+- The source check: the numbers and names found in no source and what each was, which elements were read against their source and what was wrong, and what the random section held that the world did not (Step 4).
 - The folder check's count line (Step 7, 3); what else was checked and how (principles §5).
 
 ## References
