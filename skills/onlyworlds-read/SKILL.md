@@ -189,21 +189,21 @@ Apply only the approved items.
 2. **Edit per the world-folder writer rules**: change only the approved link fields; keep every other field, including `atlas_*`/`shadow_*`/`x_*` values and nulls, value for value; keep keys in their original order. In a folder linked to an account, set a fresh `local_updated_at` on every edited file, or Atlas never sends the edit. A new Relation is a new file: mint a UUID, name the file per the folder rules, and omit `local_updated_at`/`server_updated_at`.
 3. **Read back**: re-load each edited file and confirm every approved link landed and nothing else changed (principles §5).
 
-**API** (develop's Add or Remove Links (`../onlyworlds-develop/references/writing.md`) is the full reference):
+**API** (develop's Add or Remove Links (`../onlyworlds-develop/references/writing.md`) is the full reference). Every write below sends these headers:
+
+```bash
+W=(-H "API-Key: $OW_API_KEY" -H "API-Pin: $OW_API_PIN" -H "X-OW-Agent: 1" -H "X-OW-Client: toolkit" -H "Content-Type: application/json")
+```
 
 - **Multi-link fields** (`objects`, `characters`, `friends`, …): the links endpoint adds and removes atomically on the server, skips ids already linked, tolerates removing ids that aren't there, and returns `400 invalid_link` if an added target doesn't exist. MCP-connected users: the `edit_links` tool does the same.
 ```bash
-curl -s -X POST "https://www.onlyworlds.com/api/v2/{type}/{uuid}/links/{field}" \
-  -H "API-Key: $OW_API_KEY" -H "API-Pin: $OW_API_PIN" -H "X-OW-Agent: 1" \
-  -H "Content-Type: application/json" \
+curl -s -X POST "https://www.onlyworlds.com/api/v2/{type}/{uuid}/links/{field}" "${W[@]}" \
   -d '{"add": ["target-uuid-1", "target-uuid-2"], "remove": []}'
 ```
 - **Single-link fields** (`location`, `parent_location`, `birthplace`): PATCH `/api/v2/{type}/{uuid}` with the bare field name and a UUID value (`{"location": "target-uuid"}`; no `_id` suffix on v2). PATCH *replaces* the field: read the element first. Never PATCH a multi-link array to add to it.
 - **New Relations**: POST `/api/v2/relation`, minting your own UUID so you can set the links in the same call. A Relation has a single `actor` (the defining Character) plus multi-link involves-fields (`characters`, `institutions`, `objects`, …) for the other parties:
 ```bash
-curl -s -X POST "https://www.onlyworlds.com/api/v2/relation" \
-  -H "API-Key: $OW_API_KEY" -H "API-Pin: $OW_API_PIN" -H "X-OW-Agent: 1" \
-  -H "Content-Type: application/json" \
+curl -s -X POST "https://www.onlyworlds.com/api/v2/relation" "${W[@]}" \
   -d '{"id": "{your-uuidv7}", "name": "Fluffington-Snoot Rivalry", "description": "...", "intensity": 85, "actor": "actor-uuid", "characters": ["other-party-uuid"]}'
 ```
   If a linked UUID doesn't exist you get a `400 invalid_link` naming the field; fix and resend.

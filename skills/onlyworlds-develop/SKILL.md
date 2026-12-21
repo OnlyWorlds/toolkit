@@ -23,7 +23,7 @@ Look for `.ow/config.json` first: its `credential_mode` says what `.env` holds, 
 ```bash
 set -a; . ./.env; set +a
 K="API-Key: ${OW_API_KEY:-$ONLYWORLDS_API_KEY}"; P="API-Pin: ${OW_API_PIN:-$ONLYWORLDS_API_PIN}"
-W=(-H "$K" -H "$P" -H "X-OW-Agent: 1" -H "Content-Type: application/json")   # every write: references/writing.md first
+W=(-H "$K" -H "$P" -H "X-OW-Agent: 1" -H "X-OW-Client: toolkit" -H "Content-Type: application/json")   # every write of yours: references/writing.md first; a tool you build sends its own X-OW-Client
 B=https://www.onlyworlds.com/api/v2
 ```
 
