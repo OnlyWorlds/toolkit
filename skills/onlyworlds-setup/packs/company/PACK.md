@@ -350,6 +350,10 @@ becomes
 A changed file of one of your skills: its copy step below.
 ```
 
+## A world set up before toolkit 5.20.11
+
+Its Charter's rule 8 says the switch that holds AI writes "stays off". If the owner turns it on for a new AI's first stretch, the keeper writes the exception into that rule by hand first: "is on only while the owner reads a new AI's". A world whose owner leaves it off needs no change.
+
 ## A world set up before toolkit 5.20.10
 
 Its Charter leaves a person who is new to it with a few questions, and the keeper can answer any of them by hand in the Charter (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file): put `## ` before each section label; in the first section, add `Addresses: ` with the address of each place work lives (never a key or a password) and, when the world has that page, `People start with "Start here", the page each new person gets as a Welcome message.`; open "Who is here" with `The team, people and AIs.`; put a line over the house rules that says which are about AIs, by that Charter's own numbers; and write `Where a skill and this Charter disagree` for `Where they disagree`. Nothing breaks if they do not, and the skills need no change.
