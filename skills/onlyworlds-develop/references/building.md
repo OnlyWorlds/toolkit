@@ -35,7 +35,8 @@ import { OwV2Client } from '@onlyworlds/sdk';
 // Node: load .env first (`node --env-file=.env`); never hardcode keys
 const client = new OwV2Client({
   apiKey: (process.env.OW_API_KEY ?? process.env.ONLYWORLDS_API_KEY)!,
-  apiPin: process.env.OW_API_PIN ?? process.env.ONLYWORLDS_API_PIN   // writes only (a seat's ow_s_ too); unset to read
+  apiPin: process.env.OW_API_PIN ?? process.env.ONLYWORLDS_API_PIN,  // writes only (a seat's ow_s_ too); unset to read
+  client: 'your-tool-name'   // the tool's own, sent with each write (Step 4)
 });
 for await (const el of client.listAll('character')) { /* all pages; list() is one */ }
 const made = await client.create('location', { name: 'Feltropolis' });
@@ -66,6 +67,8 @@ Link fields are as on the wire; on an existing element, change a multi link with
 A read key in a public bundle lets anyone read that world: use one only for a public world. Browser patterns (build-time read key, runtime prompt, hybrid, no PIN in `localStorage`): `../knowledge/deployment.md`, "Credential Handling Patterns".
 
 **Code a person will run does not declare itself an agent.** Leave out `agent: true`, `agent=True` and the `X-OW-Agent` header: what a client does by default, every person using the app does, so each of their edits would be recorded as agent-made.
+
+**A tool says its own name.** `client: 'your-tool-name'` in the SDK, `client="your-tool-name"` in Python's `Client`, or the header `X-OW-Client` on each write: lower case letters, digits and hyphens, at most 32. onlyworlds.com keeps it on each element the tool writes (`changed_client`); a tool that gives none is `sdk` or `python`, the package's name. Never `toolkit`: that is the name on what you write yourself through these skills.
 
 #### Sign in with OnlyWorlds
 

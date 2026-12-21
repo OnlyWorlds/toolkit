@@ -1,4 +1,4 @@
-"""A write made through these skills says `toolkit`.
+"""A write made through these skills says `toolkit`; a tool a person builds says its own name.
 
 onlyworlds.com reads who wrote from the header X-OW-Client. A session copies its headers from a
 skill's page, so the pages are held here by their text:
@@ -9,6 +9,8 @@ skill's page, so the pages are held here by their text:
   headers from that line and spells none of the credentials itself.
 - test_carry_names_its_push: the carry skill's push goes through a Client named toolkit, and its one
   raw POST names the header.
+- test_a_built_tool_is_never_told_to_say_toolkit: the page on building a tool gives no line that
+  passes `toolkit` as the client's name, and its SDK example passes a name that is a valid one.
 - test_the_packs_name_no_client: a pack's world skill is an AI seat's own page, and its writes are
   already recorded as a seat's; it sends no client name.
 
@@ -28,6 +30,7 @@ SKILLS = Path(__file__).resolve().parent.parent / "skills"
 HEADER = "X-OW-Client: toolkit"
 W_LINE = re.compile(r"^W=\((.*?)\)", re.M)
 WRITES = re.compile(r"curl [^\n]*-X (?:POST|PUT|PATCH|DELETE)[^\n]*")
+RULE = re.compile(r"[a-z0-9-]{1,32}")                         # the platform's value rule
 
 
 def page(rel):
@@ -62,6 +65,15 @@ def test_carry_names_its_push():
     assert 'push(baseline, folder, client=Client(key, pin, client="toolkit"), log_path=...)' in text
     handover = next(ln for ln in text.splitlines() if "worlds/handover" in ln)
     assert HEADER in handover, handover
+
+
+def test_a_built_tool_is_never_told_to_say_toolkit():
+    for rel in ("references/building.md", "references/agents.md", "knowledge/scaffold.md",
+                "knowledge/deployment.md"):
+        text = page("onlyworlds-develop/" + rel)
+        assert not re.search(r"""(?:client\s*[:=]\s*['"]|X-OW-Client:\s*)toolkit""", text), rel
+    names = re.findall(r"^\s*client: '([^']*)'", page("onlyworlds-develop/references/building.md"), re.M)
+    assert len(names) == 1 and RULE.fullmatch(names[0]), names
 
 
 def test_the_packs_name_no_client():
