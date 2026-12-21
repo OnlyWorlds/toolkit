@@ -21,7 +21,8 @@ harness trial (2026-10-22):
 7. every pack's world skill holds the daily sweep, word for word, and the
    charter-order sentence, once each; only the company pack,
    whose lines keep a Next line, keeps the sweep's clause about stale lines;
-8. the company pack writes the Guide "Start here", a Welcome message to a person, and the
+8. the company pack writes the Guide "Start here", a Welcome message to a person, the charter's
+    first section naming that page as the one people start with, and the
    charter's Next-line sentence;
 9. every pack's charter file carries the checks slot `x_checks_rules`: empty only in a pack
    with no rule; the company pack ships three rules (the Next line and the two room marks), the
@@ -126,7 +127,15 @@ harness trial (2026-10-22):
     refused in the same words (24c); a command line the writer does not know exits 2 before the plan is
     read, writing nothing (24d); the team packs' Charter and report skill say the keeper or the keeper's
     AI does the changes, and the set-up skill seats the keeper's own AI on a co-builder's seat by default
-    and takes step 3's filled text from `--check` (24e).
+    and takes step 3's filled text from `--check` (24e);
+25. a reader who is new to the world finds their way in the charter: every section label is a Markdown
+    heading, in every pack (25a); the company charter gives the address of each place work lives, or
+    says the keeper still fills them in, a plan saved before it did included, and its design and work
+    skills send the AI there and hold no address (25b), and eight seats with three addresses fit the
+    budget; the two team packs say the named are the team and that a skill and the charter are what
+    may disagree (25c); company, governance and software-project say which house rules are about AIs,
+    the other two, whose rules do not sort so, do not (25d); a charter names the page people start
+    with only in the pack that seeds it (25e).
 
 Output goes to a fresh folder under <repo>/.scratch/tests/ (OW_SETUP_TEST_OUT to override);
 nothing is deleted. The lint is schema-dist's walk/lint_folder.py, from the schema-dist checkout
@@ -609,7 +618,14 @@ class SetupWriter(unittest.TestCase):
                             and b.get("name", "").startswith("Welcome") and len(b.get("characters") or []) == 1]
                 self.assertTrue(welcomes and all(w["characters"][0] in people for w in welcomes),
                                 "a Welcome message to a person")
-                self.assertIn("Start here, for people: Construct, supertype Guide", run.charter())
+                # a person reads in the first section which page is theirs; an AI finds its pair where
+                # things are filed, and whose it is in the world skill's table
+                first = re.search(r"What this world is\n(.*?)\n\n", run.charter(), re.S).group(1)
+                self.assertIn('People start with "Start here", the page each new person gets as a Welcome message.', first)
+                filed = run.charter().split("How things are filed\n")[1].split("\n\n")[0]
+                self.assertIn("\n- Start here: Construct, supertype Guide.\n", filed)
+                self.assertEqual(run.charter().count("Start here"), 2)
+                self.assertIn("the Guide is `Start here`, the keeper's |", run.skill())
                 self.assertIn('carries its Next, "Next: <step> · <who> · by YYYY-MM-DD"', run.charter())
 
     def test_9_checks_slot_every_pack(self):
@@ -1101,6 +1117,90 @@ class SetupWriter(unittest.TestCase):
                         size = len(json.loads(read(world / "elements" / "law" / "charter.json"))["description"])
                         print(f"\n  charter {pack} {n} seats{' (6 AIs)' if heavy else ''} {placement}: {size}")
                         self.assertLessEqual(size, budget - CHARTER_ROOM, f"{size} characters filled")
+
+    SECTIONS = ["What this world is", "Who is here", "How to use it", "House rules", "How things are filed",
+                "How to talk"]
+
+    def test_25a_every_section_label_is_a_heading(self):
+        """The charter's first line is a heading, and its headings are the pack's section labels, each
+        `## `; no label is left a plain line, which a reader takes for the paragraph's first words."""
+        def check(run):
+            lines = run.charter().split("\n")
+            self.assertEqual(lines[0], "## What this world is")
+            most = self.SECTIONS[:5] if run.pack == "workshop" else self.SECTIONS
+            self.assertEqual([ln for ln in lines if ln.startswith("#")], ["## " + s for s in most])
+            self.assertEqual([ln for ln in lines if ln.strip() in self.SECTIONS], [])
+        self.each(check)
+
+    def test_25b_the_places_work_lives_have_addresses(self):
+        """No `addresses` in the plan (as one saved before the charter named them), or an empty one: the
+        charter says the keeper fills them in. Given, they stand in the charter whole and in no skill;
+        the design and work skills say the charter has them."""
+        gap = "Addresses: still to be filled in by the keeper."
+        base = json.loads(read(PLANS / "company.json"))
+        self.assertNotIn("addresses", base["values"])
+        given = ("issue tracker: https://tracker.fernhollow.example/projects/tidetable, repository: "
+                 "https://code.fernhollow.example/fernhollow/tidetable, handbook: https://handbook.fernhollow.example/en")
+        for tag, value, says in (("absent", None, gap), ("empty", " ", gap), ("given", given, "Addresses: " + given)):
+            for placement in ("folder", "online"):
+                with self.subTest(addresses=tag, placement=placement):
+                    plan = json.loads(json.dumps(base))
+                    if value is not None:
+                        plan["values"]["addresses"] = value
+                    code, out, world, _ = self.write_plan(plan, placement, f"addresses-{tag}-{placement}")
+                    self.assertEqual(code, 0, out)
+                    text = json.loads(read(world / "elements" / "law" / "charter.json"))["description"]
+                    self.assertIn("path or address, never copy it. " + says + "\n", text)
+                    skills = [json.loads(read(p))["description"] for p in (world / "elements" / "object").glob("*-skill*.json")]
+                    self.assertEqual(len(skills), 4)
+                    self.assertFalse([s for s in skills if "fernhollow.example" in s], "an address in a skill")
+                    self.assertEqual(sum("the handbook the specs (their addresses: the Charter)" in s for s in skills), 2)
+        # eight seats, all named, with three addresses: written
+        plan = json.loads(json.dumps(base))
+        plan["values"]["addresses"] = given
+        for i, name in enumerate(("Juniper", "Halden", "Marlow", "Sorrow-Lark", "Tamsin")):
+            plan["elements"].append({"key": f"x-ai-{i}", "type": "character",
+                                     "seat": {"role": "contributor", "ai_of": "tomas"},
+                                     "fields": {"name": name, "supertype": "Agent"}})
+        code, out, _, _ = self.write_plan(plan, "folder", "addresses-eight")
+        self.assertEqual(code, 0, out)
+        page = read(REPO / "skills" / "onlyworlds-setup" / "packs" / "company" / "PACK.md")
+        self.assertIn("Where do the work, the code and the docs live, each with its address (a link or a path; never a "
+                      "key, a password or a link that carries one)?", page)
+
+    def test_25e_the_guide_is_named_where_it_is_seeded(self):
+        """A charter sends people to "Start here" in the pack that seeds that Guide, and in no other."""
+        def check(run):
+            seeds = any(b.get("supertype") == "Guide" for _, b in run.elements())
+            self.assertEqual(seeds, run.pack == "company")
+            self.assertEqual("Start here" in run.charter(), seeds)
+        self.each(check)
+
+    def test_25c_the_team_and_what_may_disagree(self):
+        def check(run):
+            text = run.charter()
+            if run.pack in TEAM_PACKS:
+                self.assertIn("Who is here\nThe team, people and AIs. Seated at setup: ", text)
+                self.assertIn("Where a skill and this Charter disagree, this Charter wins.", text)
+            self.assertNotRegex(text, r"(?i)where they disagree")
+        self.each(check)
+
+    def test_25d_which_rules_are_about_ais(self):
+        """The line over the house rules names the rules that speak to an AI by number: each rule it
+        names, and no other, speaks of "your human" or of an AI's writes."""
+        about = {"company": (1, 8), "governance": (1, 8), "software-project": (1, 7)}
+
+        def check(run):
+            rules = re.search(r"House rules\n(.*?)\n\n(?:## )?How things are filed\n", run.charter(), re.S).group(1)
+            if run.pack not in about:
+                self.assertTrue(rules.startswith("1. "), rules[:60])
+                return
+            line, _, rest = rules.partition("\n\n")
+            self.assertEqual(line, "Rules {} and {} are about AIs; the rest hold for everyone.".format(*about[run.pack]))
+            speaks = [int(ln.split(".")[0]) for ln in rest.split("\n")
+                      if re.search(r"\byour human\b|\b(member's AI|AI seat's)\b", ln)]
+            self.assertEqual(speaks, list(about[run.pack]))
+        self.each(check)
 
     # Each pack's charter as toolkit 5.9.5 (commit ac34e55) filled the test's own plans, folder and
     # online. A charter's free text has no longest case, so the guard is the length a plan had

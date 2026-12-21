@@ -74,7 +74,7 @@ The API filters on `name`, `name__icontains`, `supertype`, `subtype`, a type's s
 | A role; who held it when | `title`; `relation` | `Role`; `Tenure` | `holders`; a tenure's `actor`, `titles`, `start_date`, `end_date` |
 | Work items | `relation` | `Work item` | subtype `open` `taken` (open work), `done`, `standing`; `actor` whom it is for |
 | Messages; what you read; your line | `narrative`; `relation`; `narrative` | `Message`; `Read`; `Note` | below |
-| The house rules; this skill; the start-here | `law`; `object`; `construct` | `Charter`; `Skill`; `Guide` | one each; the Guide is `Start here` |
+| The house rules; this skill; the start-here | `law`; `object`; `construct` | `Charter`; `Skill`; `Guide` | the Guide is `Start here`, the keeper's |
 | A word; a rule from outside; a date | `construct`; `law`; `event` | `Concept`; `Regulation`; `Milestone` | a Regulation's `author` is its issuer; a Milestone is named `YYYY-MM-DD <what>` |
 
 `x_source` names the newest source only.

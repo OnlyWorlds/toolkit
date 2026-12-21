@@ -66,12 +66,15 @@ Online, this pack's start skill reads the Charter only from `front_door.charter`
 | `{{org}}` | question 2 | the world's name |
 | `{{owner}}`, `{{keeper}}` | questions 3, 5 | the user |
 | `{{elsewhere}}` | question 6 | "Your tracker keeps the work, your repository the code, your docs the specs" |
+| `{{addresses}}` | question 6 | the writer's own, when the plan gives none: "still to be filled in by the keeper." |
 | `{{privacy_rule}}` | question 6 | "No personal data beyond a name and a work role; never a customer's own data." |
 | `{{org_kinds}}`, `{{line_kinds}}` | question 6 | the defaults in the table above, written as a list |
 
 ## The seed question (question 6)
 
-"Which organisations do you deal with, where does each line stand, and who is your contact there? Which products do you have? Where do the work, the code and the docs live? Anything that must never enter the world?" Default: none yet. The world starts with the company, the team, the keeper and a welcome, and grows from use.
+"Which organisations do you deal with, where does each line stand, and who is your contact there? Which products do you have? Where do the work, the code and the docs live, each with its address (a link or a path; never a key, a password or a link that carries one)? Anything that must never enter the world?" Default: none yet. The world starts with the company, the team, the keeper and a welcome, and grows from use.
+
+`{{addresses}}` ends the Charter's first paragraph and names every place `{{elsewhere}}` names: `issue tracker: <address>, repository: <address>, handbook: still to be filled in by the keeper.` (commas, no full stop after an address: a page that makes links of addresses leaves a comma out). A place the user gave no address for is said so in those words, never left out. A long address takes the place's front page, since the Charter's size is bounded. The addresses stand in the Charter alone: the skills name the places and point there, since each person's copy of a skill is renewed only on their yes, and the Charter is read at every visit.
 
 ## The size budget
 
@@ -346,3 +349,7 @@ becomes
 ```
 A changed file of one of your skills: its copy step below.
 ```
+
+## A world set up before toolkit 5.20.10
+
+Its Charter leaves a person who is new to it with a few questions, and the keeper can answer any of them by hand in the Charter (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file): put `## ` before each section label; in the first section, add `Addresses: ` with the address of each place work lives (never a key or a password) and, when the world has that page, `People start with "Start here", the page each new person gets as a Welcome message.`; open "Who is here" with `The team, people and AIs.`; put a line over the house rules that says which are about AIs, by that Charter's own numbers; and write `Where a skill and this Charter disagree` for `Where they disagree`. Nothing breaks if they do not, and the skills need no change.

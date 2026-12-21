@@ -245,3 +245,7 @@ becomes
 ```
 when the element is newer, show {{owner}} what changed and copy its description again, whole, on their yes
 ```
+
+## A world set up before toolkit 5.20.10
+
+The section labels of its Charter are plain lines, which a page that renders Markdown runs into the paragraph under them. The keeper can put `## ` before each by hand (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file). Nothing breaks if they do not, and the world skill needs no change.

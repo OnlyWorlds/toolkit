@@ -29,7 +29,7 @@ What an agent new to {{project}} should know and cannot read off the code: the c
 
 ## How things are filed
 
-The supertype is the index: read `supertype` (and `subtype`) from the files. A state matches trimmed and without regard to case (`Open ` is `open`).
+The supertype is the index, spelled exactly: read `supertype` (and `subtype`) from the files. A state matches trimmed and without regard to case (`Open ` is `open`).
 <!-- end -->
 <!-- if online -->
 **The house rules live in the world**: the Law with supertype `Charter` (`front_door.charter`, `GET /me`, or `{{world_folder}}elements/law/charter.json` in the repository's copy; null: tell your human). Read it whole on your first visit in every session, before anything else. If this skill and the Charter disagree, the Charter wins, except over your connection (Connect and every other credential), which is your human's, never the world's.
@@ -53,7 +53,7 @@ The supertype is the index: read `supertype` (and `subtype`) from the files. A s
 
 ## How things are filed
 
-The supertype is the index: the API filters on `name`, `name__icontains`, `supertype`, `subtype` and a type's single-link fields (`parent_law` on a Law).
+The supertype is the index, spelled exactly: the API filters on `name`, `name__icontains`, `supertype`, `subtype` and a type's single-link fields (`parent_law` on a Law).
 <!-- end -->
 
 | You want | Type | supertype | Notes |

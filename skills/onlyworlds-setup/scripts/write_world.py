@@ -111,7 +111,8 @@ server_world_id (online only), world_folder (the world folder as the copies' roo
 who_is_here, roster, proposer_id, agents_line, world_id (the id of the world the elements are in, the
 value `x_charter_of` takes: a mark's value, such as a sitting's `x_room_of`), and `{{id:<key>}}` for
 any element's id (a seeded room element's `x_room_of` names its sitting by it). They are
-filled in the charter, the skill and every string field of every element, before any shape test:
+filled in the charter, the skill and every string field of every element, before any shape test
+(a plan with no "addresses" value, or an empty one, gets the sentence that says so, NO_ADDRESSES):
 a date field written as "day:YYYY-MM-DD" (or "day:{{today}}") becomes its day number, since a work
 world counts time in days, day 0 = 1970-01-01. The folder's own minted id is no placeholder of its
 own: an online world does not share it, so `world_id` is the server's there, and no text names it
@@ -209,6 +210,8 @@ CLAUDE_FILES = ("CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md")
 # The roster line of every pack's charter ({{roster}}), by placement.
 ROSTER = {"folder": "The roster: the Characters marked x_seat (elements/character/).",
           "online": "The roster: GET /members."}
+# What the company Charter says of {{addresses}} when the plan gives none: a gap a reader sees.
+NO_ADDRESSES = "still to be filled in by the keeper."
 # Who a proposal's x_review_proposed "by" names ({{proposer_id}}), by placement.
 PROPOSER = {"folder": "your Character's id", "online": "your membership id"}
 # Every pack's world folder gets the same .gitattributes (the writer rules: LF, also on Windows).
@@ -926,6 +929,8 @@ def write_world(argv, state):
                    AGENTS_LINE.format(world_name=w["name"], charter_route=charter_route, skill_name=skill_name))
 
     values = dict(plan.get("values", {}))
+    if not str(values.get("addresses") or "").strip():  # also a plan saved before the Charter named them
+        values["addresses"] = NO_ADDRESSES
     values.update(world_name=w["name"], world_slug=world_slug, charter_id=charter_id, skill_id=skill_id,
                   skill_name=skill_name, today=today, today_day=str(day_number(today)),
                   world_folder=world_folder, who_is_here=who_is_here, roster=ROSTER[placement],
