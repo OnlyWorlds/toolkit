@@ -22,7 +22,10 @@ not read adds that one line to the page and nothing else.
 Small worlds then hold an element the World's hidden list names (the picture stays the reader's),
 an id two files hold with one copy hidden (in both orders: neither is drawn), a --presentation file
 given by its absolute path (the page names no folder), and an element of a type outside the 22
-(counted, never named); the 22 types graph.py lists are the package's.
+(counted, never named); the 22 types graph.py lists are the package's, and the colour group it gives
+each offline is the one in schema-dist's presentation.json (the file beside the schema.json that
+OW_SCHEMA_JSON names, else in the schema-dist checkout beside this repository's main checkout, which
+must not sit behind its fetched origin/main).
 
 graph.py's left-out rules (hidden, proposed, room, reading aid) stay its own copies, since map.py
 imports them and runs on the standard library alone: one table holds each equal to the package's
@@ -419,6 +422,21 @@ def test_the_scripts_22_types_are_the_packages():
     start = src.index("OFFLINE_FAMILY = {")
     listed = re.findall(r'"([a-z]+)": "(?:blue|green|pink|amber)"', src[start:src.index("}", start)])
     assert sorted(listed) == sorted(TYPES_22), listed
+
+
+def test_the_offline_groups_are_the_published_ones():
+    sys.path.insert(0, str(HERE))
+    import gen_type_fields
+    src = gen_type_fields.source_path(ROOT).parent / "presentation.json"
+    assert src.exists(), f"no presentation.json at {src}: clone schema-dist beside the toolkit, or set OW_SCHEMA_JSON"
+    if not os.environ.get("OW_SCHEMA_JSON"):
+        behind = subprocess.run(["git", "-C", str(src.parent), "rev-list", "--count", "HEAD..origin/main"],
+                                check=False, capture_output=True, text=True).stdout.strip()
+        assert behind in ("", "0"), f"schema-dist is {behind} commits behind its fetched origin/main: git -C {src.parent} pull"
+    published = {t: v["family"] for t, v in json.loads(src.read_text(encoding="utf-8"))["types"].items()}
+    ours = graph_module().OFFLINE_FAMILY
+    assert ours == published, {t: (ours.get(t), published.get(t)) for t in ours.keys() | published.keys()
+                               if ours.get(t) != published.get(t)}
 
 
 # The scripts' own copies of the package's left-out rules. graph.py's rules are imported by map.py,

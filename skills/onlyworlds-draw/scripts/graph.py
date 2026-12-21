@@ -77,14 +77,15 @@ CUT_WORDS = (("map_space", "map space (map, pin, marker)"), ("reading_aid", "rea
 # key on a node stays `family`.
 FAMILY_ORDER = ("blue", "green", "pink", "amber")
 PRESENTATION_URL = "https://raw.githubusercontent.com/OnlyWorlds/schema-dist/main/presentation.json"
-# The groups as presentation.json listed them at serial 86: used only when the fetch fails, so a
-# node still has a group; the colours then fall back to greys.
+# The groups as presentation.json lists them at serial 170 (testing/test_draw_graph.py holds them
+# equal to the published file): used only when the fetch fails, so a node still has a group; the
+# colours then fall back to greys.
 OFFLINE_FAMILY = {
     "character": "blue", "collective": "blue", "creature": "blue", "family": "blue",
-    "institution": "blue", "species": "blue",
+    "species": "blue", "trait": "blue",
     "location": "green", "map": "green", "marker": "green", "object": "green", "pin": "green",
     "zone": "green",
-    "construct": "pink", "language": "pink", "law": "pink", "title": "pink", "trait": "pink",
+    "construct": "pink", "institution": "pink", "language": "pink", "law": "pink", "title": "pink",
     "ability": "amber", "event": "amber", "narrative": "amber", "phenomenon": "amber",
     "relation": "amber",
 }
