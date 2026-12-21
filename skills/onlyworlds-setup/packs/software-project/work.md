@@ -79,7 +79,7 @@ You are the keeper's AI when your human (your `x_seat`'s `ai_of`) is among the `
 <!-- end -->
 
 <!-- if online -->
-First, `GET /world`: if `agent_writes_proposed` is true, stop and tell your human: the owner turns it off on the world page.
+First, `GET /world`: if `agent_writes_proposed` is true, stop and tell your human: the reports wait until the owner turns it off on the world page.
 <!-- end -->
 
 <!-- if folder -->

@@ -127,7 +127,9 @@ harness trial (2026-10-22):
     refused in the same words (24c); a command line the writer does not know exits 2 before the plan is
     read, writing nothing (24d); the team packs' Charter and report skill say the keeper or the keeper's
     AI does the changes, and the set-up skill seats the keeper's own AI on a co-builder's seat by default
-    and takes step 3's filled text from `--check` (24e);
+    and takes step 3's filled text from `--check` (24e); the switch that holds AI writes is said one
+    way, off but for a new AI's first stretch, by the Charters, the work skills, the packs' pages and
+    the set-up skill that offers it (24g);
 25. a reader who is new to the world finds their way in the charter: every section label is a Markdown
     heading, in every pack (25a); the company charter gives the address of each place work lives, or
     says the keeper still fills them in, a plan saved before it did included, and its design and work
@@ -3298,6 +3300,27 @@ class Check(unittest.TestCase):
                 self.assertRegex(step, r"`<file>` is an absolute path( too)?, outside this skill's folder and "
                                        r"outside `OUT`, and a new file: the writer refuses a path where anything "
                                        r"already is")
+
+    def test_24g_the_switch_that_holds_ai_writes_is_said_one_way(self):
+        """The set-up skill offers the owner the switch that holds AI seats' writes for a new AI's
+        first stretch, so no team Charter says it is simply off: its rule names that exception, the
+        pack's page names it too and says that it holds the keeper's AI and that the reports wait, and
+        the work skill's keeper's step stops and says the same, never telling the human to turn it off."""
+        offer = next(ln for ln in read(self.SKILL_DIR / "SKILL.md").split("\n") if "**An AI's first stretch" in ln)
+        self.assertIn("Offer it to the owner when the team's first AI gets its seat; the owner turns it off", offer)
+        for pack in TEAM_PACKS:
+            with self.subTest(pack=pack):
+                folder = self.SKILL_DIR / "packs" / pack
+                rule = [ln for ln in read(folder / "charter.md").split("\n") if "switch holding AI writes" in ln]
+                self.assertEqual(len(rule), 1)
+                self.assertIn("the switch holding AI writes for a yes is on only while the owner reads a new AI's; "
+                              "people read the reports.", rule[0])
+                page = read(folder / "PACK.md")
+                self.assertIn("**The world's switch stays off**, except while the owner reads what a new AI writes", page)
+                self.assertIn("the keeper's AI's included, so the work skill's keeper's step stops when it reads it "
+                              "on, and the reports wait until it is off.", page)
+                self.assertIn("if `agent_writes_proposed` is true, stop and tell your human: the reports wait until the "
+                              "owner turns it off on the world page.", read(folder / "work.md"))
 
     def test_24h_the_yes_guards_the_world_and_the_plan_is_the_users(self):
         """The set-up skill's yes guards the world, not the session's working files: step 3 and the
