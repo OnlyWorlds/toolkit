@@ -17,11 +17,11 @@ Rules 1 and 8 are about AIs; the rest hold for everyone.
 4. {{privacy_rule}}
 5. Change what you made; for another's, message its maker first (the keeper may tidy anything). Search before you add. If something here already covers it, change that or say so to its maker; don't make a second.
 6. Hold what is decided, also when it looks like a mistake. An open question, or what you inferred, goes as a message to whoever decides it, never into an element as settled.
-7. What is here stays here: never into public material or another world.
-8. A member's AI does not change the world's elements: it hands in a report. Its own to write: its messages, Note, Read relation, reports, work items and Character. The keeper or the keeper's AI does, from the reports, settled. No approvals: the switch holding AI writes for a yes is on only while the owner reads a new AI's; people read the reports.
+7. Nothing from here goes into public material or another world.
+8. A member's AI does not change the world's elements: it hands in a report. Its own to write: its messages, Note, Read relation, reports, work items and Character. The keeper or the keeper's AI does, from the reports, settled. Nobody approves each change: the switch holding AI writes for a yes is on only while the owner reads a new AI's; people read the reports.
 
 ## How things are filed
-The world skill's table files everything. Only the owner and co-builders change this Charter, where a new supertype or convention (the table has Concept, Regulation, Milestone) lands first; anyone else proposes.
+The world skill's table files everything. Only the owner and co-builders change this Charter, where a new supertype or convention (the table has Concept, Regulation, Milestone) lands first; others propose.
 - Checked (x_checks_rules): a live line carries its Next, "Next: <step> · <who> · by YYYY-MM-DD"; every work item carries the room's mark, and every report carries the room's mark, x_room_of = this world's id.
 - A tenure ends by its end date, never removed.
 - Start here: Construct, supertype Guide.

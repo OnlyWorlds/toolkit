@@ -354,6 +354,10 @@ becomes
 A changed file of one of your skills: its copy step below.
 ```
 
+## A world set up before toolkit 5.21.0
+
+Three lines are new in the Charter, for a keeper who wants them in a world that stands; nothing breaks without. Write by hand in the Charter (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file, committed like code), by that Charter's own numbers: in rule 1, `show it to your human and say what you would do; act on their yes to that.` for `show it to your human and act on their yes.`; in the rule on decisions, `, also when it looks like a mistake` after `A decision is never rewritten`; as a new last rule, `Search before you add. If something here already covers it, change that or say so to its maker; don't make a second.` No skill needs a change.
+
 ## A world set up before toolkit 5.20.11
 
 Its Charter's rule 7 says the switch that holds AI writes "stays off". If the owner turns it on for a new AI's first stretch, the keeper writes the exception into that rule by hand first: "is on only while the owner reads a new AI's". A world whose owner leaves it off needs no change.

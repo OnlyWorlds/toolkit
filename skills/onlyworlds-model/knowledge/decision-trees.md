@@ -116,7 +116,7 @@ Decision trees for choosing between confusing element types. This file is the on
 **Title schema reminder**:
 - `issuer` → Institution that grants the title
 - `body` → Institution the title belongs to
-- `holders` → Characters who hold/held the title
+- `holders` → Characters who currently hold or represent the title
 - `locations` → Places where title has authority
 
 ---

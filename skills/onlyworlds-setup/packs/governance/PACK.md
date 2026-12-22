@@ -212,6 +212,10 @@ becomes
 when the element is newer, show your human what changed and copy its description again, whole, on their yes
 ```
 
+## A world set up before toolkit 5.21.0
+
+Two lines are new in the Charter, for a keeper who wants them in a world that stands; nothing breaks without. Write by hand in the Charter (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), by that Charter's own numbers: in rule 1, `show it to your human and say what you would do; act on their yes to that.` for `show it to your human and act on their yes.`; as a new last rule, `Search before you add. If something here already covers it, say so to the keeper; don't make a second.` No skill needs a change.
+
 ## A world set up before toolkit 5.20.10
 
 The keeper can make its Charter easier for a new member to read, by hand (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file): put `## ` before each section label, and a line over the house rules that says which are about AIs, by that Charter's own numbers. Nothing breaks if they do not, and the world skill needs no change.

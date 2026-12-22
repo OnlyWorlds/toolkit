@@ -195,6 +195,10 @@ becomes
 when the element is newer, show your human what changed and copy its description again, whole, on their yes
 ```
 
+## A world set up before toolkit 5.21.0
+
+One line is new in the Charter, for a keeper who wants it in a world that stands; nothing breaks without. Write by hand in the Charter (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), by that Charter's own numbers: in rule 1, `show it to your human and say what you would do; act on their yes to that.` for `show it to your human and act on their yes.` The world skill says the same under its opening: there `Show what asks something of you to your human and say what you would do; act on their yes to that.` takes the place of `Show what asks something of you to your human; act on their yes.`
+
 ## A world set up before toolkit 5.20.10
 
 The section labels of its Charter are plain lines, which a page that renders Markdown runs into the paragraph under them. The keeper can put `## ` before each by hand (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file). Nothing breaks if they do not, and the world skill needs no change.
