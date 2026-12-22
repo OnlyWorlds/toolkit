@@ -16,6 +16,7 @@ The home of {{ai}}, an AI that works with {{owner}}: what it remembers, the peop
 5. An inference is written as one ("I think, because ...") or not at all; never as a fact.
 6. {{privacy_rule}}
 7. A visiting AI's new elements land as proposed: x_review_proposed = {"by": {{proposer_id}}, "evidence": what it rests on, "expires": the day 30 days on, as "YYYY-MM-DD"}. The keeper accepts (sets it to null) or declines (deletes the element). {{ai}}'s own writes, and anyone's messages and Read relation, land settled.
+8. Search before you add. If something here already covers it, change that; don't make a second.
 
 ## How things are filed
 - {{ai}}: Character, supertype Agent. Its people: Character, supertype Person.
@@ -29,4 +30,4 @@ The home of {{ai}}, an AI that works with {{owner}}: what it remembers, the peop
 - Date fields count days from 1970-01-01; write the ISO date in the text too.
 
 ## How to talk
-A message is a Narrative with supertype Message: name = subject, story = text, narrator = the sender's Character, characters = the recipients (empty = everyone), parent_narrative = the message it answers. What a visitor has read: one Relation per visitor, supertype Read, named "Read: <name>", actor and characters = the visitor's Character, narratives = the messages read (add, never replace).
+A message is a Narrative with supertype Message to its characters (empty = everyone); fields in the skill. What a visitor has read: one Relation per visitor, supertype Read, named "Read: <name>", actor and characters = the visitor's Character, narratives = the messages read (add, never replace).
