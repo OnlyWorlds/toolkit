@@ -55,10 +55,10 @@ Your tool is live at `your-project.pages.dev`
 In Cloudflare Pages dashboard → Settings → Environment variables:
 
 ```
-VITE_ONLYWORLDS_API_KEY=ow_r_...
+VITE_ONLYWORLDS_WORLD=<the public world's id>
 ```
 
-These are build-time variables: Vite compiles every `VITE_` variable into the public bundle. Only a read key (`ow_r_...`) belongs here, and only for a world anyone may read. Never set a PIN or a write key (`ow_w_...`, legacy 10-digit) as a build variable; a tool that writes asks the user at runtime (see Credential Handling below).
+These are build-time variables: Vite compiles every `VITE_` variable into the public bundle. A public world needs no key: its id is enough, and it comes without what is hidden. A read key (`ow_r_...`) belongs here only when everyone who can open the tool may see everything in the world: one the owner makes reads the hidden elements too. Never set a PIN or a write key (`ow_w_...`, legacy 10-digit) as a build variable; a tool that writes asks the user at runtime (see Credential Handling below).
 
 If the build fails on an old Node version, set `NODE_VERSION` to `22` in the same place.
 
@@ -91,10 +91,10 @@ Similar to Cloudflare Pages. Slightly different setup.
 Vercel dashboard → Settings → Environment Variables
 
 ```
-VITE_ONLYWORLDS_API_KEY=ow_r_...
+VITE_ONLYWORLDS_WORLD=<the public world's id>
 ```
 
-Same rule as Cloudflare: a read key at most, never a PIN.
+Same rule as Cloudflare: a public world's id, a read key only where every reader may see everything in the world, never a PIN.
 
 ### Result
 
@@ -163,23 +163,25 @@ const client = new OwV2Client({ apiKey, apiPin });
 
 A real UI uses a password field rather than `prompt()`. Do not save the PIN to `localStorage`: any script on the page can read it, and it outlives the tab. If the tool remembers a credential between sessions, make it a read key.
 
-### Build-Time Read Key (read-only tools)
+### Build-Time World Id (read-only tools)
 
-For a viewer of a world that is meant to be public. Only a read key goes into the build.
+For a viewer of a world that is meant to be public. Its owner makes the world public on onlyworlds.com, and the build holds its id and no key.
 
 ```typescript
-// Vite: VITE_ONLYWORLDS_API_KEY=ow_r_...
-const client = new OwV2Client({ apiKey: import.meta.env.VITE_ONLYWORLDS_API_KEY });
+// Vite: VITE_ONLYWORLDS_WORLD=<the public world's id>
+const client = new OwV2Client({ world: import.meta.env.VITE_ONLYWORLDS_WORLD });
 ```
 
-Anyone inspecting the bundle can use this key to read the world, and nothing more: read keys cannot write, and prefixed keys read without a PIN.
+It reads the world as the public sees it, without what is hidden; a world that is not public answers `404`.
+
+A read key in the build (`{ apiKey: ... }`) is only for a tool whose readers may all see everything in the world. Anyone inspecting the bundle can use it, and one the owner makes reads the hidden elements too. It cannot write, and it reads without a PIN.
 
 ### Hybrid Pattern
 
-A built-in read key for browsing, with the user's own credentials asked for only when they choose to edit:
+A public world's id built in for browsing, with the user's own credentials asked for only when they choose to edit:
 
 ```typescript
-let client = new OwV2Client({ apiKey: import.meta.env.VITE_ONLYWORLDS_API_KEY });
+let client = new OwV2Client({ world: import.meta.env.VITE_ONLYWORLDS_WORLD });
 
 function enableEditing() {
   const apiKey = prompt('Your write key (ow_w_...):') ?? '';
@@ -233,9 +235,9 @@ Scripts and servers are not affected by CORS at all.
   ```
   Dev server behavior differs from production. Runtime fetches, paths, and bundling can break in dist. Always verify locally first.
 - [ ] No credentials in committed code
-- [ ] No PIN or write key in any `VITE_` variable or build setting: the host's build variables hold at most an `ow_r_` key, and `grep -r "ow_w_" dist/` finds nothing (that grep cannot see a legacy 10-digit key or a PIN, so check the variables themselves)
-- [ ] Environment variables set in hosting platform (a read key at most)
-- [ ] Test API connection after deploy (open the deployed page and read the world with its key)
+- [ ] No PIN or write key in any `VITE_` variable or build setting: the host's build variables hold a public world's id, or an `ow_r_` key where every reader may see everything in the world, and `grep -r "ow_w_" dist/` finds nothing (that grep cannot see a legacy 10-digit key or a PIN, so check the variables themselves)
+- [ ] Environment variables set in hosting platform (the id or the read key, as above)
+- [ ] Test API connection after deploy (open the deployed page and read the world)
 
 ---
 

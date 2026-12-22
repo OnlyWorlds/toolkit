@@ -61,10 +61,10 @@ Link fields are as on the wire; on an existing element, change a multi link with
 | Tool | API key | PIN |
 |------|---------|-----|
 | Script on your own machine | `.env`, gitignored, read at runtime | `.env`, only if it writes |
-| Browser app that only reads | a read key (`ow_r_...`) | none |
+| Browser app that only reads | none for a public world: its id, `new OwV2Client({ world: '<id>' })`; a read key (`ow_r_...`) only where every reader may see everything in the world | none |
 | Browser app that writes | the user enters it at runtime | the user enters it at runtime |
 
-A read key in a public bundle lets anyone read that world: use one only for a public world. Browser patterns (build-time read key, runtime prompt, hybrid, no PIN in `localStorage`): `../knowledge/deployment.md`, "Credential Handling Patterns".
+A read key in a public bundle lets anyone who opens it read that world, hidden elements included when the owner made the key. Browser patterns (build-time world id, runtime prompt, hybrid, no PIN in `localStorage`): `../knowledge/deployment.md`, "Credential Handling Patterns".
 
 **Code a person will run does not declare itself an agent.** Leave out `agent: true`, `agent=True` and the `X-OW-Agent` header: what a client does by default, every person using the app does, so each of their edits would be recorded as agent-made.
 
@@ -98,7 +98,7 @@ for ch in client.iter_elements("character"):   # walks every page
 
 ### Step 6: Deployment
 
-`../knowledge/deployment.md`. In short: GitHub → Cloudflare Pages, build `npm run build`, output `dist`, a read key at most in the env vars, never a PIN.
+`../knowledge/deployment.md`. In short: GitHub → Cloudflare Pages, build `npm run build`, output `dist`, a public world's id in the env vars (a read key only where every reader may see everything in the world), never a PIN.
 
 ### Step 7: Full Scaffold
 

@@ -56,4 +56,4 @@ A name match is a **candidate**, never a conclusion.
 ## 6. Credentials
 
 - Load keys and PINs from `.env` (ignored by git before it is written: check `git ls-files .env`). Send them from variables; never print, quote, or commit them.
-- A PIN never goes into a build. Deployed or public tools use a read key (`ow_r_...`) or ask the user at runtime.
+- A PIN never goes into a build. A deployed or public tool reads a public world with no key: the world's id is enough (`?world=<id>`), and what is hidden stays out. A read key (`ow_r_...`) the owner makes reads the whole world, hidden elements included, so it goes only into a tool whose readers may see everything in the world. Any other tool asks the user at runtime.

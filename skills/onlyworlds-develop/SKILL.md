@@ -15,7 +15,7 @@ Look for `.ow/config.json` first: its `credential_mode` says what `.env` holds, 
 
 **Credentials never go through chat.** The user types them into `.env`; you load them and never print or repeat them, even one pasted into chat (ask for it in `.env`).
 
-- **API-Key**: one world's. Prefixed (`ow_w_…` write, `ow_r_…` read, made for sharing) or a legacy 10-digit key (valid, no longer issued): on onlyworlds.com, **Worlds** → the world → **Access** → **Keys** (**Make a key**; a new key shows once).
+- **API-Key**: one world's. Prefixed (`ow_w_…` write, `ow_r_…` read: one the owner makes reads hidden elements too, so share it only with someone who may see everything in the world) or a legacy 10-digit key (valid, no longer issued): on onlyworlds.com, **Worlds** → the world → **Access** → **Keys** (**Make a key**; a new key shows once).
 - A legacy key that can write reads a world with a PIN only with its PIN as well (`-H "$K" -H "$P"`); a prefixed key reads with `$K` alone. The PIN, the agent header, the practice world (a key to read with no account) and account tokens (`ow_a_`, which read too): `references/writing.md`, Credentials.
 
 **The examples** load `.env` into the shell first and build two header sets (reads with a prefixed key need no PIN):
