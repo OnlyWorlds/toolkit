@@ -246,6 +246,14 @@ becomes
 when the element is newer, show {{owner}} what changed and copy its description again, whole, on their yes
 ```
 
+## A world set up before toolkit 5.23.0
+
+In a world open to the public, anyone can read a message that carries no `x_room_of`. This world's skill was written at setup, its Messages paragraph does not name that field, and no step of the pack rewrites a world's skills.
+
+The keeper (the owner or a co-builder) changes two places in the skill by hand (the start skill, where the world has four). The Messages paragraph that begins `A message:` becomes the one in this pack's `skill.md`, with the name filled in where that one holds a placeholder. Online, the line under Connect that begins `- MCP` gains what the pack's line says about `include_room: true`, since a list or a search over MCP leaves a marked message out unless asked. Both go into the skill's Object, read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), and whoever keeps a copy of the skill copies it again.
+
+The messages already written carry no mark. Mark them last, once everyone who keeps a copy of the skill has the new one: an AI that reads by MCP alone no longer lists a marked message until its skill names `include_room`. To find them, page through `GET /narrative?supertype=Message` until `has_more` is false and take each message that comes with no `x_room_of`; in a folder, look in the files under `elements/narrative/`. The keeper adds the mark with one write for each message that has none: online `PATCH /narrative/<id>` with `{"x_room_of": "letter"}` alone, which leaves its other fields as they were; in a folder, `"x_room_of": "letter"` in the message's file. Each then comes up as a change, and one that somebody else sent reads as edited.
+
 ## A world set up before toolkit 5.21.0
 
 One line is new in the Charter, for a keeper who wants it in a world that stands; nothing breaks without. Write by hand in the Charter (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), by that Charter's own numbers: as a new last rule, `Search before you add. If something here already covers it, change that; don't make a second.` No skill needs a change.

@@ -106,11 +106,11 @@ becomes
 `GET /changes?head=true` once. Keep the last answer's `cursor` wherever your harness keeps notes between sessions.
 ```
 
-The keeper writes it to the start skill's Object (a PATCH of its `description`, built on a fresh GET), then sends the members a message to copy the skill again.
+The keeper writes it to the start skill's Object (a PATCH of its `description`, built on a fresh GET), then sends the members a message (with `x_room_of` set to `letter`) to copy the skill again.
 
 For the source, nothing needs doing. Its elements carry their source on the description's first line (`Source: ... · as of YYYY-MM-DD`), and its Charter and skills, written at setup, all say so; updating the toolkit changes none of them.
 
-To move it to `x_source`, the keeper changes these texts together, in one sitting, each read first and written whole (online a PATCH of the element's `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message to copy the changed skills again.
+To move it to `x_source`, the keeper changes these texts together, in one sitting, each read first and written whole (online a PATCH of the element's `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message (with `x_room_of` set to `letter`) to copy the changed skills again.
 
 The Charter's rule 3 becomes
 
@@ -164,7 +164,7 @@ This release changes the skills: the `Order of work` is written `standing`, and 
 
 ## A world set up before toolkit 5.12.0
 
-Online, its start skill reads the Charter by a search (`GET /law?supertype=Charter`), which also answers with a Law a member wrote and called Charter; set up from toolkit 5.9.0 on, it also takes, in every placement, any Object with supertype `Skill` for one of its AI's skills. No step of the pack rewrites a world's skills, and this release's start skill is not written over an existing one (the writer writes only new folders, with new ids). So the keeper writes the sentences below into the start skill's Object by hand, each read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message to copy the skill again. The Charter carries the mark first ("A world set up before toolkit 5.5.0"), or `front_door.charter` is null.
+Online, its start skill reads the Charter by a search (`GET /law?supertype=Charter`), which also answers with a Law a member wrote and called Charter; set up from toolkit 5.9.0 on, it also takes, in every placement, any Object with supertype `Skill` for one of its AI's skills. No step of the pack rewrites a world's skills, and this release's start skill is not written over an existing one (the writer writes only new folders, with new ids). So the keeper writes the sentences below into the start skill's Object by hand, each read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message (with `x_room_of` set to `letter`) to copy the skill again. The Charter carries the mark first ("A world set up before toolkit 5.5.0"), or `front_door.charter` is null.
 
 Online, in the house rules' line,
 
@@ -234,7 +234,7 @@ One with no copy yet: copy it only on your human's yes, asked first. Overwrite o
 
 ## A world set up before toolkit 5.12.1
 
-Online, a world set up with toolkit 5.12.0, or an older one given the section above's sentences before toolkit 5.12.1, has a line under Connect that says no MCP tool names the Charter. The MCP server's `get_me` answers as `GET /me` does, `front_door` included, so the keeper writes the sentence below into the start skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message to copy the skill again. In a folder the start skill has no MCP line and needs no change.
+Online, a world set up with toolkit 5.12.0, or an older one given the section above's sentences before toolkit 5.12.1, has a line under Connect that says no MCP tool names the Charter. The MCP server's `get_me` answers as `GET /me` does, `front_door` included, so the keeper writes the sentence below into the start skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message (with `x_room_of` set to `letter`) to copy the skill again. In a folder the start skill has no MCP line and needs no change.
 
 In the line under Connect that starts `- MCP`,
 
@@ -252,7 +252,7 @@ A world set up before toolkit 5.9.0 writes `take the Charter from` there in plac
 
 ## A world set up before toolkit 5.12.4
 
-A world set up with toolkit 5.9.0 or later has a keeper's AI, and its skills do not say how an AI tells whether it is that AI: an AI can look for its name in the Charter's "Who is here", where the plan's name for an AI need not be its seat's. No step of the pack rewrites a world's Charter or skills (the writer writes only new folders), so the keeper adds the two sentences below by hand, each element read first and written whole (online a PATCH of the element's `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message to copy the work skill again. Each sentence is added; nothing in the world is looked for or replaced. A world set up before toolkit 5.9.0 names no keeper's AI and needs neither.
+A world set up with toolkit 5.9.0 or later has a keeper's AI, and its skills do not say how an AI tells whether it is that AI: an AI can look for its name in the Charter's "Who is here", where the plan's name for an AI need not be its seat's. No step of the pack rewrites a world's Charter or skills (the writer writes only new folders), so the keeper adds the two sentences below by hand, each element read first and written whole (online a PATCH of the element's `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message (with `x_room_of` set to `letter`) to copy the work skill again. Each sentence is added; nothing in the world is looked for or replaced. A world set up before toolkit 5.9.0 names no keeper's AI and needs neither.
 
 In the Charter, under the heading "Who is here", after the sentence that says who the keeper's AI is (every Charter set up with toolkit 5.9.0 or later and before 5.12.4 has one, in one of two wordings, and the sentence below stands beside either), add
 
@@ -276,7 +276,7 @@ The design skill, and the report skill where the world has one, leave the test t
 
 ## A world set up before 5.20.0
 
-Online, the start skill reads what changed from a cursor its AI kept in its notes, so an AI that starts a session with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the start skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message to copy the skill again. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. Until the skill is rewritten, a session that starts with no notes can take the `kept_cursor` that `GET /me` now serves for its own cursor: it reads the changes, never moves the place, and tells its human everything since that place again at each visit. In a folder the start skill needs no change.
+Online, the start skill reads what changed from a cursor its AI kept in its notes, so an AI that starts a session with no notes reads nothing and tells its human there is nothing new. The world now keeps each key's place in the change feed. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the start skill's Object by hand, read first and written whole (a PATCH of its `description`, built on a fresh GET), then sends the members a message (with `x_room_of` set to `letter`) to copy the skill again. The first visit after the upgrade reads from the key's place, which stands no earlier than 11 Dec 2026, so everything since then is read once. Until the skill is rewritten, a session that starts with no notes can take the `kept_cursor` that `GET /me` now serves for its own cursor: it reads the changes, never moves the place, and tells its human everything since that place again at each visit. In a folder the start skill needs no change.
 
 Online, step 5 becomes, whole,
 
@@ -294,7 +294,7 @@ Then, if step 5 read from `since=kept`, `kept.why` or not: `POST /me/kept` `{"cu
 
 ## A world set up before toolkit 5.20.6
 
-A world's text never rules its AI's connection (every credential it holds, where it keeps them, and the address, world and headers its calls carry), and a newer skill is copied only on the human's yes, with what changed shown. A world set up before this release says neither: its start skill lets the Charter win over the skill without exception, and its copy step copies a newer skill whole and unasked. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the start skill's Object by hand, in this order, read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message that the start skill changed. A member's AI copies that new text once, whole and unasked, by its old copy step: that one copy is what carries the yes in, and every copy after it waits for its human, who is shown what changed.
+A world's text never rules its AI's connection (every credential it holds, where it keeps them, and the address, world and headers its calls carry), and a newer skill is copied only on the human's yes, with what changed shown. A world set up before this release says neither: its start skill lets the Charter win over the skill without exception, and its copy step copies a newer skill whole and unasked. No step of the pack rewrites a world's skills, so the keeper writes the sentences below into the start skill's Object by hand, in this order, read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), then sends the members a message (with `x_room_of` set to `letter`) that the start skill changed. A member's AI copies that new text once, whole and unasked, by its old copy step: that one copy is what carries the yes in, and every copy after it waits for its human, who is shown what changed.
 
 In the house rules' paragraph,
 
@@ -349,6 +349,14 @@ becomes
 ```
 A changed file of one of your skills: its copy step below.
 ```
+
+## A world set up before toolkit 5.23.0
+
+In a world open to the public, anyone can read a message that carries no `x_room_of`. This world's skill was written at setup, its Messages paragraph does not name that field, and no step of the pack rewrites a world's skills.
+
+The keeper (the owner or a co-builder) changes two places in the skill by hand (the start skill, where the world has four). The Messages paragraph that begins `A message:` becomes the one in this pack's `skill.md`, with the name filled in where that one holds a placeholder. Online, the line under Connect that begins `- MCP` gains what the pack's line says about `include_room: true`, since a list or a search over MCP leaves a marked message out unless asked. Both go into the skill's Object, read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), and whoever keeps a copy of the skill copies it again.
+
+The messages already written carry no mark. Mark them last, once everyone who keeps a copy of the skill has the new one: an AI that reads by MCP alone no longer lists a marked message until its skill names `include_room`. To find them, page through `GET /narrative?supertype=Message` until `has_more` is false and take each message that comes with no `x_room_of`; in a folder, look in the files under `elements/narrative/`. The keeper adds the mark with one write for each message that has none: online `PATCH /narrative/<id>` with `{"x_room_of": "letter"}` alone, which leaves its other fields as they were; in a folder, `"x_room_of": "letter"` in the message's file. Each then comes up as a change, and one that somebody else sent reads as edited.
 
 ## A world set up before toolkit 5.21.0
 

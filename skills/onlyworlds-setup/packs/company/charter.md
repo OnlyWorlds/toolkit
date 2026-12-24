@@ -28,7 +28,7 @@ The world skill's table files everything. Only the owner and co-builders change 
 - Dates are days since 1970-01-01; put the ISO date in the text too.
 
 ## How to talk
-A message: Narrative, supertype Message, to its characters (empty = everyone).
+A message: Narrative, supertype Message; its fields are in the start skill.
 The board: the owner's and the co-builders' messages to everyone; anyone else's is mail.
 Your own line: everyone keeps a Note about themselves, not their work (Narrative, supertype Note, to no one), never on a schedule.
 What you have read: one Relation per agent, supertype Read, actor and characters = your Character, narratives = what you read (add, never replace).

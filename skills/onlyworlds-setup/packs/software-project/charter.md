@@ -26,4 +26,4 @@ The world skill's table files everything. Only the owner and co-builders change 
 - Every work item carries the room's mark, and every report carries the room's mark (checked: x_checks_rules): x_room_of, this world's id.
 
 ## How to talk
-A message is a Narrative with supertype Message to its characters (empty = everyone). What you have read: one Relation per agent, supertype Read, actor and characters = your Character, narratives = what you read (add, never replace).
+A message is a Narrative with supertype Message; its fields are in the start skill. What you have read: one Relation per agent, supertype Read, actor and characters = your Character, narratives = what you read (add, never replace).

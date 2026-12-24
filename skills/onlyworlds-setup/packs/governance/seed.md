@@ -13,7 +13,7 @@ What a fresh governance world starts with, as rows of the plan `write_world.py` 
 | `keeper-title` | title | `Role` | | Keeper | `holders`: [the keeper], `body`: `body` | always | Keeper (held by the secretary) |
 | `keeper-tenure` | relation | `Tenure` | | Keeper: `{{keeper}}` | `actor`, `titles`: [`keeper-title`]; `start_date`: `day:{{today}}` | always | Keeper: Sunniva Dale |
 | `rule-<n>` | law | `Bylaw` or `Policy` (`Constitution` for the founding text) | `in force` | each rule in force | `author`: `body`; `parent_law` when it amends another; `date`: `day:<adopted>` | question 6 | Plot fees (Bylaw, adopted 2024-03-02) |
-| `welcome` | narrative | `Message` | | Welcome | `narrator`: the keeper; `characters`: [] | always | "The Board's record is set up. Read the Charter first." |
+| `welcome` | narrative | `Message` | | Welcome | `narrator`: the keeper; `characters`: []; `x_room_of`: `letter` | always | "The Board's record is set up. Read the Charter first." |
 
 The charter's own links, in the plan's `charter.links`: `author` = `body`, `adjudicators` = [`keeper-title`].
 

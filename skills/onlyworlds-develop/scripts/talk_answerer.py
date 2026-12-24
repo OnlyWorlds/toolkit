@@ -252,6 +252,15 @@ def _names(e, character):
     return character in [str(c) for c in (e.get("characters") or [])]
 
 
+def mark_for(answered):
+    """The room mark an answer carries, as the platform's own send route writes it: the mark on
+    the message it answers, else the word "letter". With it a public world's public pages leave
+    the answer out."""
+    mark = answered.get("x_room_of")
+    empty = not mark.strip() if isinstance(mark, str) else mark in (None, [], {})
+    return "letter" if empty else mark
+
+
 def waiting(packet, seat_id, seat_character, visitor_rows, left=()):
     """-> a list of conversations in which something waits, one per visitor:
     {"visitor": row, "character": the visitor's Character, "lines": [(who, element)] oldest
@@ -577,7 +586,8 @@ class Answerer:
             if not text:
                 return self._count(vid, mid, "the model's answer was empty")
         body = {"supertype": "Message", "name": ANSWER_NAME, "story": text,
-                "narrator": str(self.me["character"]), "characters": [t["character"]]}
+                "narrator": str(self.me["character"]), "characters": [t["character"]],
+                "x_room_of": mark_for(newest)}
         self.kept[vid] = (mid, text)    # stays only when the write below meets a wait
         status, verdict, _, _ = self._json("the answer's write (POST /api/v2/narrative)",
                                            "POST", "/api/v2/narrative", body=body, write=True)

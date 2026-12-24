@@ -12,7 +12,7 @@ What a fresh AI home starts with, as rows of the plan `write_world.py` reads. A 
 | `project-<n>` | construct | `Project` | `active` | each project | `characters`: [who is in it]; `start_date` when known | question 6 | The spring print run |
 | `style` | construct | `Working style` | | How `{{ai}}` works | `characters`: [`self`] | question 6; its `description`, in the user's words; else the AI writes it on its first visit | "Short answers first; asks before sending anything out." |
 | `tool-<n>` | object | `Tool` | | each tool | | question 6 | The studio's order sheet |
-| `welcome` | narrative | `Message` | | Welcome | `narrator`: `owner`; `characters`: [`self`] | always | "This is your home. Read the Charter, then write your Working style and your first memory." |
+| `welcome` | narrative | `Message` | | Welcome | `narrator`: `owner`; `characters`: [`self`]; `x_room_of`: `letter` | always | "This is your home. Read the Charter, then write your Working style and your first memory." |
 
 The charter's own links, in the plan's `charter.links`: `adjudicators` = [`keeper-title`] (no `author`: an AI's home has no Institution). Online, the rows that link `self` (the Keeper's holders, its tenure, the style, the welcome's recipient) wait for the AI's first visit.
 

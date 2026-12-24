@@ -63,7 +63,8 @@
      "links": {"author": "project", "adjudicators": ["maintainer"]}},
     {"key": "welcome", "type": "narrative",
      "fields": {"name": "Welcome", "supertype": "Message", "description": "The first message, to everyone.",
-                "story": "This repository has a context world. Read the Charter first."},
+                "story": "This repository has a context world. Read the Charter first.",
+                "x_room_of": "letter"},
      "links": {"narrator": "owner", "characters": []}}
   ],
   "copies": "none",

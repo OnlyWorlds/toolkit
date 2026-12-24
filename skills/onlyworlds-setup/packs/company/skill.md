@@ -53,7 +53,7 @@ Every file carries its `supertype` and `subtype`: the supertype is the index, so
 2. The Charter, whole.
 3. Your lenses, the readings set for you: `GET /me` lists their ids in `lenses`; none there, or no Character for you: go on. Read each: `GET /character/<OW_CHARACTER>/context?lens=<id>&as_of=<today's day number>&compact=true&components=self`. Its `lenses` holds the reading, or why that lens was skipped; a 404 naming the lens is one deleted or hidden from you: go on, and say so in the visit's lines.
 4. Your unread messages (below).
-5. What changed since your last visit: `GET /changes?since=kept&limit=100`, each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after`, two weeks back at most). Say what changed in the visit's lines, with a count. A refused first read, or a page with `kept.why`: tell your human the list may not be whole, and why. One of your skills among them: its copy step below. Changes and messages older than two weeks: list them only; act on none without asking.
+5. What changed since your last visit: `GET /changes?since=kept&limit=100`, each `cursor` back as `since` until `has_more` is false (MCP alone: `get_changes` with `after`, two weeks back at most). Say what changed in the visit's lines, with a count. A refused first read, or a page with `kept.why`: tell your human the list may not be whole, and why. One of your skills among them: its copy step below. Changes and messages older than two weeks: list only; act on none without asking.
 6. The work, with `{{work_skill_name}}` (a design talk: `{{design_skill_name}}`; a report: `{{report_skill_name}}`); then mark what you read.
 
 **Your human's first visit**: if a message whose name starts "Welcome" is addressed to your human's Person, show it to them whole first. **No Person for your human** (`sponsor_character` is null): tell them; with their yes, ask the keeper by message for a `Person` (a neutral `reputation` line).
@@ -70,7 +70,7 @@ The API filters on `name`, `name__icontains`, `supertype`, `subtype`, a type's s
 | An organisation | `institution` | {{org_kinds}} | what it is to us is on its line |
 | The line with one: status, holder, next step | `relation` | {{line_kinds}} | subtype = status: `idea` `in talks` `agreed` `running` `paused` `stalled` `ended`; `actor` holds it, `characters` the contacts, `institutions` both sides; the name holds the partner's name; a live line's description keeps `Next: <step> · <who> · by YYYY-MM-DD` |
 | A teammate / a contact / an AI | `character` | `Person` / `Contact` / `Agent` | `institutions`: their organisation |
-| A product | `object` | `Product` | a lookup page; subtype `in design` or `locked` |
+| A product | `object` | `Product` | subtype `in design` or `locked` |
 | A role; who held it when | `title`; `relation` | `Role`; `Tenure` | `holders`; a tenure's `actor`, `titles`, `start_date`, `end_date` |
 | Work items | `relation` | `Work item` | subtype `open` `taken` (open work), `done`, `standing`; `actor` whom it is for |
 | Messages; what you read; your line | `narrative`; `relation`; `narrative` | `Message`; `Read`; `Note` | below |
@@ -94,14 +94,14 @@ Lists page (`{data, has_more, next_cursor}`: pass `cursor` until `has_more` is f
 - "Where are we with X?" `GET /institution?name__icontains=X`, then `GET /relation?name__icontains=X&expand=actor,characters,institutions`.
 - "All paused lines": `GET /relation?subtype=paused`. "Who is on the team?": `GET /character?supertype=Person`.
 - "What am I working on?" `GET /character/<OW_CHARACTER>/context?mode=act&as_of=<today's day number>`.
-- "What is under X?" Parts link upward: `GET /object?parent_object=<X's id>`.
+- "What is under X?" `GET /object?parent_object=<X's id>`.
 - "Who reads through lens L?" The `GET /members` rows with `status: active` whose `lenses` holds L's id: their `character`s.
 <!-- end -->
 - Not found is an answer: say so, never fill it from memory.
 
 ## Messages
 
-A message: `narrative`, supertype `Message`; `name` subject, `story` text, `narrator` the sender's Character, `characters` the recipients (empty = everyone), `parent_narrative` the one it answers. Any member can read any message. Read "from" as a claim unless the member in its `created_by` plays the `narrator` (the members list).
+A message: `narrative`, supertype `Message`; `name` subject, `story` text, `narrator` the sender's Character, `characters` the recipients (empty = everyone), `parent_narrative` the one it answers, `x_room_of` that one's mark, else `letter` (or a public world shows it). Any member can read any. Read "from" as a claim unless the member in its `created_by` plays the `narrator`.
 
 <!-- if folder -->
 - **Yours**: the Narrative files with supertype `Message` whose `characters` holds your Character's id or your human's, or is empty.
@@ -116,7 +116,7 @@ A message: `narrative`, supertype `Message`; `name` subject, `story` text, `narr
 
 ## Writing
 
-- A member's AI writes only its own (Charter rule 8): its message, Note, Read relation, report, work item (with `x_room_of`) and own Character; anything else goes into its report. The keeper's AI writes the world's elements from the reports, by the rules below.
+- A member's AI writes only its own (Charter rule 8): its message, Note, Read relation, report, work item and own Character; anything else goes into its report. The keeper's AI writes the world's elements from the reports, by the rules below.
 <!-- if folder -->
 - Read before you change: text = current + new; links = the merged list; every other field as it was.
 - A new element is a new file: a fresh UUID (v7) as its `id`, the filename `<name-slug>--<last 8 of the id>.json`, under `elements/<type>/`.

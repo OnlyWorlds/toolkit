@@ -1322,6 +1322,29 @@ class SetupWriter(unittest.TestCase):
                         self.assertNotIn("x_room_of", b, b.get("name"))
                 self.assertEqual(marked, 2, "the board's welcome and the welcome line")
 
+    def test_17b_a_seeded_message_to_a_member_carries_the_mark(self):
+        """A message to a member, or to every member (`characters` empty), that a pack seeds carries
+        x_room_of `letter`, so a world open to the public does not serve it to a reader with no seat:
+        the Message rows of each seed.md, and what the writer writes from each plan in every placement.
+        The workshop's one line is the room's and carries the sitting's id (test 17). A seed that holds
+        a message of the story's own, to nobody in the world, would name it here as the exception; none
+        does."""
+        for pack in KEPT_PACKS:
+            with self.subTest(pack=pack, of="seed.md"):
+                seed = read(REPO / "skills" / "onlyworlds-setup" / "packs" / pack / "seed.md")
+                rows = [ln for ln in seed.splitlines() if ln.startswith("|") and ln.split("|")[3].strip() == "`Message`"]
+                self.assertTrue(rows, "no Message row read")
+                self.assertEqual([r.split("|")[1].strip() for r in rows if "`x_room_of`: `letter`" not in r.split("|")[6]], [])
+
+        def check(run):
+            if run.pack not in KEPT_PACKS:
+                return
+            messages = [b for p, b in run.elements() if p.parts[-2] == "narrative"
+                        and (b.get("supertype") or "").strip().casefold() == "message"]
+            self.assertTrue(messages, "no seeded message")
+            self.assertEqual([b["name"] for b in messages if b.get("x_room_of") != "letter"], [])
+        self.each(check)
+
     def test_21a_a_seed_source_is_x_source(self):
         """A world written from each pack's plan keeps where a seeded fact came from in `x_source`,
         `<who or what> · as of <the setup day>`, filled, on the rows its seed says and on no others

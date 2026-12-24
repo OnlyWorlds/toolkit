@@ -614,8 +614,19 @@ def test_rule12_the_cut_and_the_write(platform):
     b = platform.posts[0]
     assert b["supertype"] == "Message" and b["name"] and len(b["story"]) <= 1200
     assert b["narrator"] == SEAT_CHAR and b["characters"] == [VISITOR_CHAR]
+    assert b["x_room_of"] == "letter"
     post = requests(platform, "POST")[0]
     assert post[2].get("api-key") == KEY and post[2].get("api-pin") == PIN
+
+
+@pytest.mark.parametrize("answered,mark", [
+    ({}, "letter"), ({"x_room_of": None}, "letter"), ({"x_room_of": "  "}, "letter"),
+    ({"x_room_of": []}, "letter"), ({"x_room_of": {}}, "letter"),
+    ({"x_room_of": "letter"}, "letter"), ({"x_room_of": "a-room"}, "a-room"),
+])
+def test_an_answer_carries_the_mark_of_the_message_it_answers(answered, mark):
+    """Without it, the answer would stand on a public world's public pages."""
+    assert ta.mark_for(answered) == mark
 
 
 # --- rule 13 -------------------------------------------------------------------------------------

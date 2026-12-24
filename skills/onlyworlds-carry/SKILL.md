@@ -1,6 +1,6 @@
 ---
 name: onlyworlds-carry
-description: "Move a world between files, tools and homes: pack a world folder into one .owworld file and back, bring in an export from World Anvil, LegendKeeper, Kanka, Campfire or Notion, export to Markdown or OKF, or copy an onlyworlds.com world to a folder and send a folder up. Use when the user says 'import my World Anvil world', 'export my world', 'back up my world', 'send my world to a friend', 'move my world to OnlyWorlds'."
+description: "Move a world between files, tools and homes: pack a world folder into one .owworld file and back, bring in an export from World Anvil, LegendKeeper, Kanka, Campfire or Notion, bring a world into Foundry VTT or take a campaign's journals and actors out of it as a world, export to Markdown or OKF, or copy an onlyworlds.com world to a folder and send a folder up. Use when the user says 'import my World Anvil world', 'export my world', 'back up my world', 'send my world to a friend', 'move my world to OnlyWorlds'."
 ---
 
 # OnlyWorlds Carry
@@ -22,7 +22,7 @@ The `onlyworlds` Python package unless said (`pip install onlyworlds`, Python 3.
 | new folder → new account world | develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`), keys stripped per `knowledge/world-folder.md`'s writer rules; with an account token, the world and its elements in one call (Other moves, the handover) |
 | World Anvil, LegendKeeper, Kanka, Campfire, Notion → folder | the door with `--plan`, then without it (The doors) |
 | folder → Markdown for an AI notebook · → OKF | `python -m onlyworlds.pack FOLDER OUT` · `python -m onlyworlds.okf FOLDER OUT` (after `pip install "onlyworlds[okf]"`, which adds PyYAML) |
-| Azgaar in · Foundry VTT out · an Obsidian vault | the public converters · the Obsidian plugin (Neighbours) |
+| Azgaar in · Foundry VTT, both ways · an Obsidian vault | the public converters · the Obsidian plugin (Neighbours) |
 | a converted folder joining an existing world | import's Step 5, Reconcile with an existing world (`../onlyworlds-import/SKILL.md`) |
 | notes, a book, a wiki's text | the import skill |
 
@@ -90,7 +90,7 @@ World Anvil and Campfire take the export by `--file`; Kanka and Notion take it a
 ## Neighbours
 
 - **Azgaar converter**, [github.com/OnlyWorlds/azgaar-converter](https://github.com/OnlyWorlds/azgaar-converter): turns an Azgaar Fantasy Map Generator JSON export into an OnlyWorlds world folder (or a `/bulk` payload).
-- **Foundry VTT converter**, [github.com/OnlyWorlds/foundry-converter](https://github.com/OnlyWorlds/foundry-converter): turns a world folder into an installable Foundry VTT module (one-way, out of OnlyWorlds).
+- **OnlyWorlds for Foundry VTT**, [github.com/OnlyWorlds/foundry-converter](https://github.com/OnlyWorlds/foundry-converter): a Foundry VTT module that works both ways: it brings a world file (`.owworld`, or Atlas's `.zip`) in as a compendium of journals, and takes a campaign's journals and actors out as `.owworld` files. The same repository's command line turns a world folder into a Foundry module of its own.
 - **Unity**, [github.com/OnlyWorlds/unity-sdk](https://github.com/OnlyWorlds/unity-sdk): the unity-sdk package reads a world folder or an `.owworld` into typed elements and writes one back, graded by the same `fixtures/owworld/`.
 - **Obsidian plugin**, [github.com/OnlyWorlds/obsidian-plugin](https://github.com/OnlyWorlds/obsidian-plugin): builds and syncs OnlyWorlds worlds as Markdown notes in a vault.
 

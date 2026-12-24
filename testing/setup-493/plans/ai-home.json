@@ -44,7 +44,8 @@
      "links": {"narrator": "self", "characters": ["ravi"]}},
     {"key": "welcome", "type": "narrative",
      "fields": {"name": "Welcome", "supertype": "Message", "description": "The first message.",
-                "story": "This is your home. Read the Charter, then write your first memory."},
+                "story": "This is your home. Read the Charter, then write your first memory.",
+                "x_room_of": "letter"},
      "links": {"narrator": "owner", "characters": ["self"]}}
   ],
   "copies": "none",

@@ -48,7 +48,8 @@
      "links": {"author": "body"}},
     {"key": "welcome", "type": "narrative",
      "fields": {"name": "Welcome", "supertype": "Message", "description": "The first message, to everyone.",
-                "story": "The Board's record is set up. Read the Charter first."},
+                "story": "The Board's record is set up. Read the Charter first.",
+                "x_room_of": "letter"},
      "links": {"narrator": "sunniva", "characters": []}}
   ],
   "copies": "none",
