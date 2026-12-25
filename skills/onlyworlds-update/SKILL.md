@@ -130,7 +130,8 @@ The list goes in a file beside the session's notes, never inside the world folde
 |---|---|
 | the session itself, verbatim | `Narrative.story`, with `events`, `characters`, `parent_narrative` (campaign → chapter → scene) |
 | what happened | `Event` (`characters`, `locations`, `start_date`, `triggers`, `consequences`) |
-| someone moved | `Character.location` (a Location), replaced; a move home is also an `Event`, named as one (her in `characters`, the old home and the new in `locations`, in that order, `start_date`) |
+| someone moved | `Character.location` (a Location), replaced: where she is now, never where she lives |
+| someone moved home: she lives somewhere else now, seen or only told ("she went to live there for good") | both of these, never one without the other: an `Event`, named as the move (her in `characters`, the old home and the new in `locations`, `start_date`), and her `Home`, a `Relation` with supertype `Home` (her in `actor`, the one Location she lives at in `locations`, the Event in `events`), also where the world holds no `Home` yet. A `Home` of hers that is already there: in a world with dates it gets its `end_date` and the new one starts that day, and a date past the world's `time_current` moves that as well; in a world without dates it is itself changed to the new Location |
 | a relationship changed | `Relation` (`intensity`, `start_date`, `end_date`, `events`) |
 | who learned what | a knowledge entry: `Narrative` with subtype `knowledge`, held by `narrator`, `collectives`, or both; a rumour and the truth are separate entries held by different people. See `knowledge/atlas-conventions.md` |
 | a death | Creature `status`; Character: model's "Marking a Dead Character" |
