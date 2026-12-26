@@ -61,7 +61,7 @@ Principles §2: the script reads the folder and computes every position, link an
 
 ### 5. Timeline
 
-`timeline.py` places every integer date field in the world's `time_basic_unit`: `start_date` to `end_date` and `grant_date` to `revoke_date` as spans; `birth_date`, `founding_date`, `formation_date` and `date` as points. Rows group by type in the colour groups' order; the world's `time_current` is a dashed line.
+`timeline.py` places every integer date field in the world's `time_basic_unit`: `start_date` to `end_date` and `grant_date` to `revoke_date` as spans; `birth_date`, `founding_date`, `formation_date` and `date` as points. Rows group by type in the colour groups' order; the world's `time_current` is a dashed line (a 0 there says no now, so no line).
 
 - **The range** is `time_range_min..time_range_max`. A date outside it is counted, not drawn, and a span crossing an edge is cut there. A world with no range is drawn over its own dates, and the foot says so.
 - **Eras** are Constructs with both a `start_date` and an `end_date`: their own rows at the top, and shaded bands behind every row when they do not overlap.

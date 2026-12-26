@@ -3,7 +3,8 @@
 Reads a world folder with graph.py's reader and writes one page into the output folder, never
 into the world. Every integer date field is placed, in the world's time_basic_unit: start_date
 and end_date, grant_date and revoke_date (spans), birth_date, founding_date, formation_date and
-date (points). Rows are grouped by type in the colour groups' order; the world's time_current is a line.
+date (points). Rows are grouped by type in the colour groups' order; the world's now is a line, in a world
+that says one (a time_current of 0, the standard's default, says none).
 Eras are Constructs with both a start_date and an end_date, drawn as bands behind the rows.
 
 The axis runs over the world's time_range_min..time_range_max (over the dates themselves when
@@ -51,6 +52,15 @@ except ImportError:
 
 SPANS = (("start_date", "end_date"), ("grant_date", "revoke_date"))
 POINTS = ("birth_date", "founding_date", "formation_date", "date")
+
+
+def _now(world):
+    """The world's now (schema-dist profiles/calendar.md, serial 174): `time_current` when that is a
+    whole number other than 0, else `time_range_current`; a 0, the standard's default, says nothing."""
+    for key in ("time_current", "time_range_current"):
+        if _whole(world.get(key)) and world[key] != 0:
+            return world[key]
+    return None
 
 
 def _whole(v):
@@ -266,7 +276,7 @@ def main(argv):
         groups.insert(0, {"type": "construct", "label": "eras", "family": fam_of.get("construct", ""), "items": eras})
     placed = sum(len(g["items"]) for g in groups) - len(eras)
     apart = all(x["b"] < y["a"] for x, y in zip(eras, eras[1:], strict=False))
-    cur = world.get("time_current") if _whole(world.get("time_current")) else None
+    cur = _now(world)
     unit = world.get("time_basic_unit") if isinstance(world.get("time_basic_unit"), str) else ""
     tl = {"min": rmin, "max": rmax, "unit": unit, "current": cur, "currentWords": say(cur),
           "calendar": cal_name, "placed": placed, "groups": groups,

@@ -6,6 +6,8 @@ fixtures/owworld/CaseFolding-15.1.0.txt (sha256 4e55acfdc32825a22e87670e9056a3bf
 Do not edit by hand. Never str.casefold(): that is full folding, at the Unicode version of whoever runs it.
 1457 rows, as runs of (start, count, stride, delta): code points start, start + stride, ...
 (count of them) fold to themselves plus delta; a code point in no run folds to itself.
+The table is Unicode's data, (c) 2023 Unicode, Inc., under the Unicode License V3:
+https://www.unicode.org/license.txt, and THIRD-PARTY-NOTICES.txt at the toolkit's root.
 """
 
 ROWS = 1457

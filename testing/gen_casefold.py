@@ -9,7 +9,7 @@ version of whoever runs it, so the readers carry the table instead.
 
 Each copy below is the same bytes: rows C and S of that file as runs of (start, count, stride, delta),
 the source's sha256 in the head, and `simple_fold(text)`. A skill installs alone, so each skill that
-reads a pair carries its own copy:
+reads a pair carries its own copy, and each copy names Unicode's licence:
 
     skills/onlyworlds-draw/scripts/simple_fold.py    (graph.py, and map.py and timeline.py through it)
     skills/onlyworlds-read/scripts/simple_fold.py    (count.py)
@@ -95,6 +95,8 @@ def text_of(data):
         "Do not edit by hand. Never str.casefold(): that is full folding, at the Unicode version of whoever runs it.",
         f"{len(rows)} rows, as runs of (start, count, stride, delta): code points start, start + stride, ...",
         "(count of them) fold to themselves plus delta; a code point in no run folds to itself.",
+        "The table is Unicode's data, (c) 2023 Unicode, Inc., under the Unicode License V3:",
+        "https://www.unicode.org/license.txt, and THIRD-PARTY-NOTICES.txt at the toolkit's root.",
         '"""',
         "",
         f"ROWS = {len(rows)}",

@@ -480,6 +480,19 @@ def draw_rows(rows, world_keys=None, *args):
     return r.returncode, r.stdout + r.stderr, page
 
 
+def test_the_now_is_a_line_only_in_a_world_that_says_one():
+    """The calendar page's paragraph "The world's now" (serial 174): a 0 says nothing, and one key
+    passes to the other."""
+    rows = {"event/a--00000001.json": {"id": "a", "type": "event", "name": "First", "start_date": -5},
+            "event/b--00000002.json": {"id": "b", "type": "event", "name": "Last", "start_date": 9}}
+    for keys, now in (({"time_current": 4}, 4), ({"time_current": 0}, None), ({}, None),
+                      ({"time_current": 0, "time_range_current": 6}, 6), ({"time_current": -3}, -3),
+                      ({"time_range_current": 0}, None), ({"time_current": "4"}, None)):
+        code, said, page = draw_rows(rows, keys)
+        assert code == 0, said
+        assert f'"current": {json.dumps(now)},' in page, keys
+
+
 def test_the_worlds_hidden_list_leaves_out_what_it_names():
     rows = {**THAW, "event/listed.json": {"id": LISTED, "type": "event", "name": "Listed quietly", "start_date": 5,
                                           "description": "Murmurword only here."}}
