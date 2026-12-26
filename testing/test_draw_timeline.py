@@ -490,7 +490,7 @@ def test_the_now_is_a_line_only_in_a_world_that_says_one():
                       ({"time_range_current": 0}, None), ({"time_current": "4"}, None)):
         code, said, page = draw_rows(rows, keys)
         assert code == 0, said
-        assert f'"current": {json.dumps(now)},' in page, keys
+        assert re.findall(r'"current":\s*([^,]+),', page) == [json.dumps(now)], keys
 
 
 def test_the_worlds_hidden_list_leaves_out_what_it_names():
