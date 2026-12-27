@@ -51,7 +51,7 @@ The report closes it: what each source contributed, what was not extracted, the 
 
 **Play in it and keep it true**: load the right part of your world into each AI session, then write what happened back into the world, so canon holds from one session to the next.
 
-**Move it**: pack a world folder into one `.owworld` file and back, bring in an export from World Anvil, LegendKeeper, Kanka, Campfire or Notion, or export to Markdown.
+**Move it**: pack a world folder into one `.owworld` file and back, bring in an export from World Anvil, LegendKeeper, Kanka, Campfire, CartoVox or Notion, or export to Markdown.
 
 **Build on it**: use world data as a backend for tools, games, and AI agents. REST API, TypeScript SDK, a live [MCP server](https://docs.onlyworlds.com/docs/development/mcp), no infrastructure to manage.
 

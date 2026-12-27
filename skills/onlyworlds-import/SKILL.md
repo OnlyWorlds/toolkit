@@ -24,7 +24,7 @@ Shared rules (identity, field kinds, propose-review-apply, checking your work) l
 | An existing world (folder or API) | Reconcile before writing (Step 5) |
 | Campaigns or stories in a parsed world | Commit the parsed world as canon (never a folder linked to an account), branch per campaign (`knowledge/world-folder.md`, keeping history in git), then the update skill after each session |
 | After each played session | The update skill |
-| An export from World Anvil, LegendKeeper, Kanka, Campfire or Notion | The carry skill (Step 1) |
+| An export from World Anvil, LegendKeeper, Kanka, Campfire, CartoVox or Notion | The carry skill (Step 1) |
 | Designing a system the text only implies | The model skill |
 
 ## Key Rules
@@ -47,7 +47,7 @@ Shared rules (identity, field kinds, propose-review-apply, checking your work) l
 
 Ask only what isn't visible: What are the sources (kind, count, size, order)? Where should the world live (nowhere yet, a folder, an account world)? What is it for (reference, running a game, writing, a tool)? Is the source one person's canon, or several that may disagree, and which wins a conflict? When is the world's "now" (the end of the last book, a chosen chapter, the start of a campaign)?
 
-**Another app's export? Hand it to carry.** An export from another worldbuilding app (World Anvil, LegendKeeper, Kanka, Campfire, Notion), an `.owworld` file or a backup is already structured: the carry skill converts or unpacks it into a world folder, and nothing is re-read as text. If that folder then joins an existing world, it comes back here for Step 5, never a merge by name. Mixed material (an export plus loose notes) goes both ways: carry for the export, this skill for the notes.
+**Another app's export? Hand it to carry.** An export from another worldbuilding app (World Anvil, LegendKeeper, Kanka, Campfire, CartoVox, Notion), an `.owworld` file or a backup is already structured: the carry skill converts or unpacks it into a world folder, and nothing is re-read as text. If that folder then joins an existing world, it comes back here for Step 5, never a merge by name. Mixed material (an export plus loose notes) goes both ways: carry for the export, this skill for the notes.
 
 An account world is reached through start's Connect an account (`../onlyworlds-start/SKILL.md`) first; without its local copy, Step 5 has nothing to reconcile against and the parse creates duplicates.
 

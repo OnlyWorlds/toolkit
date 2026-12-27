@@ -1,6 +1,6 @@
 ---
 name: onlyworlds-carry
-description: "Move a world between files, tools and homes: pack a world folder into one .owworld file and back, bring in an export from World Anvil, LegendKeeper, Kanka, Campfire or Notion, bring a world into Foundry VTT or take a campaign's journals and actors out of it as a world, export to Markdown or OKF, or copy an onlyworlds.com world to a folder and send a folder up. Use when the user says 'import my World Anvil world', 'export my world', 'back up my world', 'send my world to a friend', 'move my world to OnlyWorlds'."
+description: "Move a world between files, tools and homes: pack a world folder into one .owworld file and back, bring in an export from World Anvil, LegendKeeper, Kanka, Campfire, CartoVox or Notion, bring a world into Foundry VTT or take a campaign's journals and actors out of it as a world, export to Markdown or OKF, or copy an onlyworlds.com world to a folder and send a folder up. Use when the user says 'import my World Anvil world', 'export my world', 'back up my world', 'send my world to a friend', 'move my world to OnlyWorlds'."
 ---
 
 # OnlyWorlds Carry
@@ -20,7 +20,7 @@ The `onlyworlds` Python package unless said (`pip install onlyworlds`, Python 3.
 | account → folder | `export_world(dir, api_key=..., pin=...)`, Atlas's download, or the `/changes` walk (`knowledge/world-folder.md`, exporting an account world) |
 | folder edits → account | `push(baseline, folder, client=Client(key, pin, client="toolkit"), log_path=...)`, `plan_push` or `dry_run=True` first (patches only) |
 | new folder → new account world | develop's Bulk Upload (`../onlyworlds-develop/references/writing.md`), keys stripped per `knowledge/world-folder.md`'s writer rules; with an account token, the world and its elements in one call (Other moves, the handover) |
-| World Anvil, LegendKeeper, Kanka, Campfire, Notion → folder | the door with `--plan`, then without it (The doors) |
+| World Anvil, LegendKeeper, Kanka, Campfire, CartoVox, Notion → folder | the door with `--plan`, then without it (The doors) |
 | folder → Markdown for an AI notebook · → OKF | `python -m onlyworlds.pack FOLDER OUT` · `python -m onlyworlds.okf FOLDER OUT` (after `pip install "onlyworlds[okf]"`, which adds PyYAML) |
 | Azgaar in · Foundry VTT, both ways · an Obsidian vault | the public converters · the Obsidian plugin (Neighbours) |
 | a converted folder joining an existing world | import's Step 5, Reconcile with an existing world (`../onlyworlds-import/SKILL.md`) |
@@ -74,9 +74,12 @@ Each door reads one app's own export into a new world folder: no AI, no account,
 | LegendKeeper | its export file (`.lk`, or the JSON type), or the live project through LegendKeeper's API (the owner's paid plan, the user's own key) | `python -m onlyworlds.legendkeeper --file EXPORT.lk OUT --plan` · `--project ID OUT --plan`; `--map TAG=TYPE` types the resources with a tag |
 | Kanka | the campaign's JSON export (Campaign, Settings, Data, Export), the zip or the directory it unzips to | `python -m onlyworlds.kanka EXPORT.zip OUT --plan` |
 | Campfire | Export Elements in the html format, all elements selected | `python -m onlyworlds.campfire --file EXPORT.html OUT --project NAME --plan`; the name keys every id, so two projects under Campfire's default title stay apart |
+| CartoVox | the project backup (Export, Complete project backup) | `python -m onlyworlds.cartovox MY-WORLD.cartovox OUT --plan`; needs `onlyworlds` 0.198.0 or newer |
 | Notion | the Markdown & CSV export, the zip or the directory it unzips to | `python -m onlyworlds.notion EXPORT.zip OUT --plan` |
 
-World Anvil and Campfire take the export by `--file`; Kanka and Notion take it as the first argument. A run with `--plan` prints the mapping; the same command without it writes the folder.
+World Anvil and Campfire take the export by `--file`; Kanka, CartoVox and Notion take it as the first argument. A run with `--plan` prints the mapping; the same command without it writes the folder.
+
+CartoVox makes most of its world itself. The door brings what the user wrote, and by name only the towns, realms, peoples and tongues their words name (`x_cartovox_generated: true`); the plan counts what stays behind, so say those counts before the folder is written. It was tried on one real world, made in CartoVox 1.3.1.
 
 ## Other moves
 

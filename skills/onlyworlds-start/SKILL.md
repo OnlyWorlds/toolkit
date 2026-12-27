@@ -16,7 +16,7 @@ A world folder on disk (`world.json` + `elements/`) never needs credentials; onl
 | User says | Route to |
 |---|---|
 | "I have notes / a book / a wiki / a campaign bible to structure" | import (into a world folder; an account world: Connect an account first) |
-| "I have an export from World Anvil, LegendKeeper, Kanka, Campfire or Notion" / an `.owworld` / "back up my world" / "send my world to a friend" | carry |
+| "I have an export from World Anvil, LegendKeeper, Kanka, Campfire, CartoVox or Notion" / an `.owworld` / "back up my world" / "send my world to a friend" | carry |
 | "I have an Azgaar map" / "I want my world in Foundry VTT" / "I want my Foundry campaign in OnlyWorlds" / "I work in Obsidian" | carry (the public converters, the Obsidian plugin) |
 | "Copy my account world to a folder" / "put my folder on my account" | carry (moving a world between a folder and an account is carry's; develop is for building on it) |
 | "How do I model a magic system / factions / a religion" / "what type is this" / "is there a field for X" / "what fields exist" | model |
