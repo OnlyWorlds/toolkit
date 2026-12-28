@@ -70,7 +70,7 @@ def credentials(path):
         raise Stop(f"there is no OW_API_KEY in {path}")
     if re.fullmatch(r"[0-9]{10}", key):
         raise Stop(f"the key in {path} is a 10-digit one; a key made on the world's page "
-                   "(Access, Keys) is needed")
+                   "(Members and keys, Keys) is needed")
     if not re.fullmatch(r"[!-~]+", key):
         raise Stop(f"the key in {path} is not whole; its full text is shown once, when it is made")
     base = re.sub(r"(/api/v2)?/*$", "", env.get("OW_API_BASE") or "https://www.onlyworlds.com")

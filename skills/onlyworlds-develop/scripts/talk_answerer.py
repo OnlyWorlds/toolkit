@@ -177,7 +177,7 @@ def refused(what, status, base):
                 "OW_API_KEY and OW_API_PIN in .env; a seat whose visit ended needs a new seat.")
     if status == 403:
         return (f"The platform refused {what} (403): this seat may not do it. Check the seat's "
-                "role and Character on the world's Access page.")
+                "role and Character on the world's Members and keys page.")
     if 300 <= status <= 399:
         return (f"{what} was answered with a redirect ({status}) from {base}; nothing was "
                 "followed. Set OW_API_BASE to the address it names, or leave it out.")

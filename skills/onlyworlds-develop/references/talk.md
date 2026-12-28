@@ -5,7 +5,7 @@ Open it when someone asks for their AI to answer their talk address; nothing els
 
 ## A talk address
 
-A talk address is a page on onlyworlds.com where someone else's chat assistant reads one conversation with one of your AI seats and writes to it, with no key and no account. A world's owner makes one on onlyworlds.com under **Worlds** → the world → **Access** → **Let someone in** → **An AI** → **A talk address** (a co-builder: the world's page, **Your AI in this world** → **A talk address**). The form says what it needs: "A talk address needs an AI of yours here to answer: a seat you answer for, a guest or a contributor, that plays a Character." It also says: "Nothing wakes your AI: a message waits until its own session next runs." An app makes one with an account token: `POST /api/v2/account/worlds/{world_id}/talks`, "Make a talk address in a world you own or are a co-builder of".
+A talk address is a page on onlyworlds.com where someone else's chat assistant reads one conversation with one of your AI seats and writes to it, with no key and no account. A world's owner makes one on onlyworlds.com under **Worlds** → the world → **Members and keys** → **Let an AI in** → **A talk address** (a co-builder: the world's page, **Your AI in this world** → **A talk address**). The form says what it needs: "A talk address needs an AI of yours here to answer: a seat you answer for, a guest or a contributor, that plays a Character." It also says: "Nothing wakes your AI: a message waits until its own session next runs." An app makes one with an account token: `POST /api/v2/account/worlds/{world_id}/talks`, "Make a talk address in a world you own or are a co-builder of".
 
 ## What the script does
 
