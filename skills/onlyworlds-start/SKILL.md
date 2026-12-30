@@ -1,6 +1,6 @@
 ---
 name: onlyworlds-start
-description: "Where to begin with worldbuilding material: notes, a novel, campaign docs, a folder of world files, or nothing yet. Use when the user asks 'what is OnlyWorlds', 'where do I start', 'help me organise my world', 'which tool should I use', 'give my world a public page', or wants to connect this folder to their onlyworlds.com account (a key and PIN in .env). Routes to the right skill; no account needed."
+description: "Where to begin with worldbuilding material: notes, a novel, campaign docs, a folder of world files, or nothing yet. Use before inventing anything when the user has no material and asks you to come up with a character, a town, a world or an idea to start from ('give me a fantasy character', 'invent a town', 'I want to start a world but have no idea'); and when the user asks 'what is OnlyWorlds', 'where do I start', 'help me organise my world', 'which tool should I use', 'give my world a public page', or wants to connect this folder to their onlyworlds.com account (a key and PIN in .env). Routes to the right skill; no account needed."
 ---
 
 # OnlyWorlds Start
@@ -80,11 +80,17 @@ The Quick Reference routes; three cases it cannot carry:
 
 ## Nothing yet
 
-For somebody with no material who asks you for a beginning. An AI asked for one gives many people the same one, so this one starts from them:
+An AI asked for a character, a town, a world or a first idea gives many people the same one: what it thinks of first. So never write what comes first. And before anything, look what lies in the folder (list it, open what reads like notes or a world): what they already have comes first, and a new thing is made to fit it, where it leaves room.
 
-1. **Ask for two small things they would like in it, the odder the better, and end your turn there.** Offer no idea yet, not even as an example. Somebody who has none, or wants it at once, gets step 2 without them.
-2. **Write ten ideas, one line each**, with both of their things in every one, and no two alike. Mark no favourite. They pick one, join two, or just say a number.
-3. **Write out the one they picked, in a few lines, and ask what happens there.** From here it is their world: offer to keep it as the first element of a world folder (model).
+**A plain order** ("invent a town", "write me a character", also with a length or "surprise me"). Do it without asking anything:
+
+1. Think of thirteen quite different ideas, a line each, and show nothing of them. Drop the first three: they are the ones everybody gets. Number the other ten 1 to 10.
+2. Take the number of one from outside: run `date +%S` and use its last digit (0 is 10). Never choose the number yourself; with no way to run a command, ask them for a number from 1 to 10.
+3. Write out the one with that number, at the length they asked for, with no word of the list, the number or how it was picked, unless they ask. Then one line: with two small odd things of theirs in it, it becomes more their own.
+
+**Somebody who says they have nothing** ("I want to start a world and have no idea"): your first answer is one short question and nothing else: which two small things would they like in it, the odder the better? Write no idea yet, not even as an example. Then ten ideas, one line each, with both their things in every one, no two alike, no favourite marked; they pick one, join two, or say a number. Somebody who has no wish gets the ten without. Write out the one they picked, in a few lines, and ask what happens there.
+
+From here it is their world: offer to keep it as the first element of a world folder (model).
 
 ## Scope
 
