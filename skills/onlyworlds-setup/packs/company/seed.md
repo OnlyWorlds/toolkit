@@ -7,16 +7,16 @@ Every row but a Message (its `narrator` says who wrote it) carries `x_source`, `
 | Key | Type | supertype | subtype | name | Links | Fills it | Example |
 |-----|------|-----------|---------|------|-------|----------|---------|
 | `org` | institution | `Company` | | `{{org}}` | `objects`: [each `product-<n>`], its own products | question 2 | Fernhollow Systems |
-| `org-<n>` | institution | one of `{{org_kinds}}` | | the organisation's name | `parent_institution`: its group, when the world holds it | question 6 | Saltmere Ferry Cooperative (`Company`), Port of Greyhaven (`Public body`) |
+| `org-<n>` | institution | one of `{{org_kinds}}` | | the organisation's name | `parent_institution`: its group, when the world holds it | question 6 | Dobrin Tileworks (`Company`), The harbour office (`Public body`) |
 | `owner` | character | `Person` | | `{{owner}}` | `institutions`: [`org`]; seat `owner` | question 3 | Ada Varga |
 | `person-<n>` | character | `Person` | | each teammate | `institutions`: [`org`]; seat `contributor` | question 3 | Tomas Reyes, Priya Lund |
 | `ai-<n>` | character | `Agent` | | each AI | `institutions`: [`org`]; seat `contributor` (the keeper's AI: `co_builder`), `ai_of` its human | question 4; **a folder world only** | Kestrel (Ada Varga's AI) |
-| `contact-<n>` | character | `Contact` | | each outside contact | `institutions`: [their `org-<n>`] | question 6 | Wren Halloway (Saltmere) |
+| `contact-<n>` | character | `Contact` | | each outside contact | `institutions`: [their `org-<n>`] | question 6 | Piet Okonjo (Dobrin) |
 | `keeper-title` | title | `Role` | | Keeper | `holders`: [the keeper], `body`: `org` | always | Keeper |
 | `keeper-tenure` | relation | `Tenure` | | Keeper: `{{keeper}}` | `actor`: the keeper, `titles`: [`keeper-title`]; `start_date`: `day:{{today}}` | always | Keeper: Ada Varga |
 | `role-<n>` | title | `Role` | | each role the user names | `holders`, `body`: `org` | question 3 | Founder |
 | `tenure-<n>` | relation | `Tenure` | | `<role>: <holder>` | `actor`, `titles`; `start_date` when known | question 3 | Founder: Ada Varga |
-| `line-<n>` | relation | its kind from `{{line_kinds}}` | its status | `{{org}} - <partner> <kind>` | `actor`: who holds it, `characters`: [contacts], `institutions`: [`org`, `org-<n>`] | question 6 | Fernhollow Systems - Saltmere customer (`Customer`, `running`) |
+| `line-<n>` | relation | its kind from `{{line_kinds}}` | its status | `{{org}} - <partner> <kind>` | `actor`: who holds it, `characters`: [contacts], `institutions`: [`org`, `org-<n>`] | question 6 | Fernhollow Systems - Dobrin customer (`Customer`, `running`) |
 | `product-<n>` | object | `Product` | | each product | | question 6 | Tidetable (the timetabling app) |
 | `welcome` | narrative | `Message` | | Welcome to the world | `narrator`: `owner`; `characters`: [] (everyone); `x_room_of`: `letter` | always: the board's first announcement | "This world is set up. Read the Charter first; ask me anything by message. Keep a Note here about yourself, not your work." |
 | `guide` | construct | `Guide` | | Start here | | always; its `description`, written from the charter and the world skill: what the world is, how a person uses it through their AI (a seat, its `.env` lines, the Charter as its first read), what to ask it, the house rules in short, the board and your own Note | "Start here: the Fernhollow world, for people" |

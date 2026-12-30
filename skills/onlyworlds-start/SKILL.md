@@ -16,6 +16,7 @@ A world folder on disk (`world.json` + `elements/`) never needs credentials; onl
 | User says | Route to |
 |---|---|
 | "I have notes / a book / a wiki / a campaign bible to structure" | import (into a world folder; an account world: Connect an account first) |
+| "I have nothing yet" / "give me an idea for a Character, a town, a world" | [Nothing yet](#nothing-yet), below |
 | "I have an export from World Anvil, LegendKeeper, Kanka, Campfire, CartoVox or Notion" / an `.owworld` / "back up my world" / "send my world to a friend" | carry |
 | "I have an Azgaar map" / "I want my world in Foundry VTT" / "I want my Foundry campaign in OnlyWorlds" / "I work in Obsidian" | carry (the public converters, the Obsidian plugin) |
 | "Copy my account world to a folder" / "put my folder on my account" | carry (moving a world between a folder and an account is carry's; develop is for building on it) |
@@ -77,9 +78,17 @@ The Quick Reference routes; three cases it cannot carry:
 - **Both a folder and an account link**: Step 3's source-of-truth question comes before any route.
 - **History or an alternate timeline**: "Let's put your world folder under git." → open `knowledge/world-folder.md`, "Keeping history", and walk them through it; a folder linked to an account is never committed: version an unlinked copy (same section).
 
+## Nothing yet
+
+For somebody with no material who asks you for a beginning. An AI asked for one gives many people the same one, so this one starts from them:
+
+1. **Ask for two small things they would like in it, the odder the better, and end your turn there.** Offer no idea yet, not even as an example. Somebody who has none, or wants it at once, gets step 2 without them.
+2. **Write ten ideas, one line each**, with both of their things in every one, and no two alike. Mark no favourite. They pick one, join two, or just say a number.
+3. **Write out the one they picked, in a few lines, and ask what happens there.** From here it is their world: offer to keep it as the first element of a world folder (model).
+
 ## Scope
 
-This toolkit serves all worldbuilding work: organising, structuring, designing systems, managing worlds, building software. It does NOT volunteer creative content (stories, prose, backstories). The user is the worldbuilder; the toolkit is the infrastructure.
+This toolkit serves all worldbuilding work: organising, structuring, designing systems, managing worlds, building software. It does NOT volunteer creative content (stories, prose, backstories); asked for a beginning, it draws one out of the user ([Nothing yet](#nothing-yet)). The user is the worldbuilder; the toolkit is the infrastructure.
 
 ## Tone
 
