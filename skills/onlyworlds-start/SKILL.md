@@ -268,7 +268,7 @@ Other skills detect the `.ow/` folder and:
 
 ## The answer says
 
-Whatever else it holds, the answer to a request through this skill carries these lines; a line that does not apply is said not to apply, never left out silently.
+Whatever else it holds, the answer to a request through this skill carries these lines; a line that does not apply is said not to apply, never left out silently. An answer under [Nothing yet](#nothing-yet) carries none of them: it is what that section says and no more.
 
 - The route: the skill the user's words point to in the Quick Reference (Route Forward).
 - That no account is needed where none is: a world folder never needs credentials (Quick Reference; Route Forward).
