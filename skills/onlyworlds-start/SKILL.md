@@ -80,13 +80,13 @@ The Quick Reference routes; three cases it cannot carry:
 
 ## Nothing yet
 
-An AI asked for a character, a town, a world or a first idea gives many people the same one: what it thinks of first. So never write what comes first. And before anything, look what lies in the folder (list it, open what reads like notes or a world): what they already have comes first, and a new thing is made to fit it, where it leaves room.
+An AI asked for a character, a town, a world or a first idea gives many people the same one: what it thinks of first. So never write what comes first. And before anything, look what lies in the folder (list it, open what reads like notes; in a world folder open `world.json`, every Law and Construct, and each element the new thing would stand beside: a name in a file list is not yet read, and a Law's name seldom says what it forbids. In a big world, read all the Laws in one search instead, of `elements/law` for `"(name|declaration)":`): what they already have comes first, and a new thing is made to fit it, where it leaves room. **Write nothing into their folder, and change nothing in it, before they say yes:** the new thing stands in your answer, and a file only follows when they want to keep it.
 
-**A plain order** ("invent a town", "write me a character", also with a length or "surprise me"). Do it without asking anything:
+**A plain order** ("invent a town", "write me a character", also with a length or "surprise me"). Do it without asking anything first:
 
 1. Think of thirteen quite different ideas, a line each, and show nothing of them. Drop the first three: they are the ones everybody gets. Number the other ten 1 to 10.
 2. Take the number of one from outside: run `date +%S` and use its last digit (0 is 10). Never choose the number yourself; with no way to run a command, ask them for a number from 1 to 10.
-3. Write out the one with that number, at the length they asked for, with no word of the list, the number or how it was picked, unless they ask. Then one line: with two small odd things of theirs in it, it becomes more their own.
+3. Write out the one with that number in your answer and in no file, at the length they asked for, with no word of the list, the number or how it was picked, unless they ask. Then one line: with two small odd things of theirs in it, it becomes more their own. In a world folder, end by asking whether to add it there.
 
 **Somebody who says they have nothing** ("I want to start a world and have no idea"): your first answer is one short question and nothing else: which two small things would they like in it, the odder the better? Write no idea yet, not even as an example. Then ten ideas, one line each, with both their things in every one, no two alike, no favourite marked; they pick one, join two, or say a number. Somebody who has no wish gets the ten without. Write out the one they picked, in a few lines, and ask what happens there.
 
