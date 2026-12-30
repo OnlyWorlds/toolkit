@@ -140,7 +140,7 @@ def test_methods_page_has_every_skill():
     assert methods.is_file(), "METHODS.md is missing at the repository's root"
     named = {a.split("/")[1] for a in _raw_addresses(methods) if a.startswith("skills/")}
     skills = sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
-    assert len(skills) == 11, f"expected eleven skills, found {len(skills)}"
+    assert len(skills) == 12, f"expected twelve skills, found {len(skills)}"
     missing = [s for s in skills if s not in named]
     assert not missing, f"METHODS.md gives no page of: {', '.join(missing)}"
 

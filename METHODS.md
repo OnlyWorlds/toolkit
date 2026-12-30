@@ -22,6 +22,7 @@ The last column says what a reader needs to follow the page:
 | "Show my world as a graph" | https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-draw/SKILL.md | A shell with Python and the `onlyworlds` package. An account world's graph needs neither: the platform draws it, in the world's Graph view |
 | "A map of my world" | https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-draw/SKILL.md | A shell with Python. An account world needs a key as well |
 | "Put my events on a timeline" | https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-draw/SKILL.md | A shell with Python and the `onlyworlds` package. An account world needs a key as well |
+| "Let's play", "where were we?" | https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-play/SKILL.md | Files. An account world needs a key, or our MCP server connected |
 | "My AI forgets my lore", "prep my next session" | https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-context/SKILL.md | Files. An account world needs a key |
 | "Update my world from these session notes" | https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-update/SKILL.md | Files. An account world needs a key |
 | "Back up my world", "send my world to a friend" (one `.owworld` file) | https://raw.githubusercontent.com/OnlyWorlds/toolkit/main/skills/onlyworlds-carry/SKILL.md | A shell with Python and the `onlyworlds` package |

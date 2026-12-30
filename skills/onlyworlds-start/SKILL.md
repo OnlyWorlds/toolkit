@@ -23,6 +23,7 @@ A world folder on disk (`world.json` + `elements/`) never needs credentials; onl
 | "How do I model a magic system / factions / a religion" / "what type is this" / "is there a field for X" / "what fields exist" | model |
 | "What do I actually have" · "my elements feel disconnected" · "does my world contradict itself" | read (its survey, links or consistency report) |
 | "Show my world as a graph" / "a map of my world" / "my events on a timeline" | draw |
+| "Let's play" / "run a game for me in my world" / "where were we?" | play (the AI runs the game and saves it into the world; the next chat goes on from there) |
 | "I run a campaign, roleplay or story with AI and it loses canon" / "my AI forgets my lore" | context (load the world each session: a brief from the files, or on an account world one character's draught or a saved lens), then update (write each session back) |
 | "Update my world from these session notes" / "a character died in play" | update |
 | "Can my players look things up without seeing my secrets?" / "each player should see only what their Character knows" | the players' row in the next table; it needs an account world |

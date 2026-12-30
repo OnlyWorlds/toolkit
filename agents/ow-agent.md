@@ -32,6 +32,7 @@ Check the current directory (or the folder the user names):
 |---|---|---|
 | Import a corpus (a novel, a notes vault, a wiki, old session notes) | import → read (link) → read (survey) | Review the import before it is written; read's links report finds what the import left unconnected; its survey report reads the result back |
 | Ongoing import (a new batch every day or chapter) | import (reconcile against the world) → review → write → read (link) when orphans pile up | See "Ongoing import" below |
+| Play a game the AI runs | play | It saves into the world as it goes: no packet and no update after |
 | Run a campaign, roleplay, or story with AI | context (once: the recipe) → each session: build the packet, play, update | Commit the world folder after each update, unless it is linked to an account (world-folder.md, keeping history) |
 | Move a world in from another tool | carry (`--plan`) → read (consistency) → import Step 5 | carry's plan shows what becomes what before anything is written; the consistency report reads the folder it wrote; import's Step 5 reconciles it into an existing world |
 | Grow or audit a world | read (survey) → read (link) | The survey's orphans and bridges are the links report's input |
