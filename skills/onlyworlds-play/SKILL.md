@@ -21,7 +21,7 @@ You run the game, in any genre and by any rules the player likes. What happens i
 - One Narrative with supertype "Campaign" holds the game: its `story` is the recap, its `protagonist` the hero, and everything new is linked to it, hidden things too. Start from it, and not from memory.
 - Save when a scene ends, all of it together, and say in one line what changed: gained, spent, moved, hurt, dead, promised.
 - Change the page that is no longer true, hidden ones too. That matters more than adding one.
-- A promise or a debt is a Relation of its own: who, to whom, what for. Read the open ones when an evening begins.
+- A promise or a debt is a Relation of its own, supertype `Promise` or `Debt`, and its `description` opens with how it stands and who owes whom: "Open: Mara owes the ferryman a barrel of oil." Settled, the first word becomes Kept, Paid, Broken or Ended. Read the open ones when an evening begins.
 - What the hero doesn't know is saved hidden, and you don't tell it. When it has come out in the story, it needn't be hidden any more.
 - Numbers that move fast stand together, under "Sheet" on the hero's page.
 - No OnlyWorlds connection, only files? Then the world is a folder. Before the first save, read `knowledge/world-folder.md` and write by it: `world.json` with `id` and `name`, every element in `elements/<type>/`, the type in lower case (`elements/character/mara.json`), each with a new random UUID, never numbers counted up. What is hidden carries `"hidden": true`.
