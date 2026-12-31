@@ -137,7 +137,13 @@ harness trial (2026-10-22):
     budget; the two team packs say the named are the team and that a skill and the charter are what
     may disagree (25c); company, governance and software-project say which house rules are about AIs,
     the other two, whose rules do not sort so, do not (25d); a charter names the page people start
-    with only in the pack that seeds it (25e).
+    with only in the pack that seeds it (25e);
+26. a fresh world of every pack holds one calendar, the one the World names, and the package reads the
+    Charter's `date` through it as the plan's day, the bulk body carrying it and world.json neither old
+    `time_format_` field (26a); its value,
+    packs/calendar.json, reads every day around a leap year, and around a century without one, as that
+    day (26b); every pack's page says the writer makes it and, word for word alike, how the keeper of a
+    world set up before adds the same Construct from the same file (26c).
 
 Output goes to a fresh folder under <repo>/.scratch/tests/ (OW_SETUP_TEST_OUT to override);
 nothing is deleted. The lint is schema-dist's walk/lint_folder.py, from the schema-dist checkout
@@ -325,6 +331,7 @@ def visit_steps(text):
     start = max(i for i in range(at) if lines[i].startswith("1. "))
     end = next((i for i in range(at, len(lines)) if not lines[i].strip()), len(lines))
     return [ln for ln in lines[start:end] if re.match(r"\d+\. ", ln)]
+CALENDAR = WRITER.parent.parent / "packs" / "calendar.json"  # the calendar's value, its one home (test 26)
 OUT = Path(os.environ.get("OW_SETUP_TEST_OUT") or
            REPO / ".scratch" / "tests" / time.strftime("%Y%m%d-%H%M%S"))
 
@@ -1656,6 +1663,7 @@ class SetupWriter(unittest.TestCase):
         for module in ("simple_fold.py", "type_fields.py"):  # the writer's own modules
             shutil.copy2(WRITER.parent / module, tree / "scripts" / module)
         shutil.copytree(WRITER.parent.parent / "packs" / "workshop", tree / "packs" / "workshop")
+        shutil.copy2(CALENDAR, tree / "packs" / CALENDAR.name)
         if pad:
             words = "A long house note that the size test adds to this template. "
             with open(tree / "packs" / "workshop" / "skill.md", "a", encoding="utf-8", newline="") as fh:
@@ -1708,6 +1716,7 @@ class SetupWriter(unittest.TestCase):
         for module in ("simple_fold.py", "type_fields.py"):  # the writer's own modules
             shutil.copy2(WRITER.parent / module, tree / "scripts" / module)
         shutil.copytree(WRITER.parent.parent / "packs" / "company", tree / "packs" / "company")
+        shutil.copy2(CALENDAR, tree / "packs" / CALENDAR.name)
         for kind in ("work", "report"):
             path = tree / "packs" / "company" / f"{kind}.md"
             with open(path, "a", encoding="utf-8", newline="") as fh:
@@ -2251,6 +2260,82 @@ class SetupWriter(unittest.TestCase):
         for label, got, want in cases:
             with self.subTest(list=label):
                 self.assertEqual(got, want, f"{label}: {got}")
+
+
+class ReadableDates(unittest.TestCase):
+    """Test 26: a world counted in days from 1970-01-01 says its dates as dates."""
+
+    def kernel(self):
+        try:
+            from onlyworlds import calendar
+        except ImportError:
+            self.skipTest("the onlyworlds package is not installed: pip install onlyworlds")
+        return calendar
+
+    def test_26a_every_pack_has_one_calendar_and_the_world_names_it(self):
+        cal = self.kernel()
+        import datetime
+        for (pack, placement), run in RUNS.items():
+            with self.subTest(pack=pack, placement=placement):
+                self.assertEqual(run.code, 0, run.out)
+                world, bodies = run.world_json, [b for _, b in run.elements()]
+                held = [(p.parts[-2], b) for p, b in run.elements() if "atlas_calendar" in b]
+                self.assertEqual([(t, b["supertype"]) for t, b in held], [("construct", "calendar")])
+                calendar = held[0][1]
+                self.assertEqual(world["x_calendar"], calendar["id"], "the World names another id, or none")
+                self.assertEqual([k for k in world if k.startswith("time_format")], [],
+                                 "beside a calendar Atlas empties these in the World, unasked")
+                self.assertEqual(calendar["atlas_calendar"], json.loads(read(CALENDAR)))
+                spoken = cal.speaking_calendar(world, bodies)
+                self.assertIsNotNone(spoken, "no calendar speaks")
+                day = datetime.date.fromisoformat(run.plan["today"])
+                charter = json.loads(read(run.world / "elements" / "law" / "charter.json"))
+                self.assertEqual(cal.format_step(spoken.config, charter["date"]),
+                                 f"{day.day} {day:%B} {day.year}")
+                items = json.loads(read(OUT / "plans" / f"{pack}-{placement}-bulk.json"))["items"]
+                self.assertEqual([i for i in items if "atlas_calendar" in i["element"]],
+                                 [{"type": "construct", "element": calendar}], "the upload's body")
+                lint = subprocess.run([sys.executable, "-m", "onlyworlds.lint", str(run.world)],
+                                      capture_output=True, text=True, encoding="utf-8")
+                self.assertRegex(lint.stdout, r"\b0 problems\b", lint.stdout + lint.stderr)
+
+    def test_26b_the_value_reads_every_day_as_that_day(self):
+        cal = self.kernel()
+        import datetime
+        value, epoch = json.loads(read(CALENDAR)), datetime.date(1970, 1, 1)
+        self.assertEqual(cal.validate_calendar_config(value), [])
+        read_, wrong = 0, []
+        for first, last in ((1899, 1904), (1969, 1972), (1999, 2001), (2026, 2028), (2099, 2104)):
+            day = datetime.date(first, 1, 1)
+            while day.year <= last:
+                said = cal.format_step(value, (day - epoch).days)
+                read_ += 1
+                if said != f"{day.day} {day:%B} {day.year}":
+                    wrong.append((day.isoformat(), said))
+                day += datetime.timedelta(days=1)
+        print(f"\n  the calendar: {read_ - len(wrong)} of {read_} days read as themselves")
+        self.assertGreater(read_, 8000)
+        self.assertEqual(wrong[:5], [])
+
+    def test_26c_every_pack_says_it_and_says_how_an_older_world_gets_it(self):
+        made = next(b for _, b in RUNS["company", "folder"].elements() if "atlas_calendar" in b)
+        section = re.compile(r"(?ms)^## A world set up before toolkit 5\.32\.0\n.*?(?=^## |\Z)")
+        older = set()
+        for pack in PACKS:
+            with self.subTest(pack=pack):
+                page = WRITER.parent.parent / "packs" / pack / "PACK.md"
+                text = read(page).replace("\r\n", "\n")
+                now = f"The writer makes one Construct, `{made['name']}` (supertype `calendar`), and names it in the World's `x_calendar`"
+                self.assertEqual(text.count(now), 1)
+                found = section.findall(text)
+                self.assertEqual(len(found), 1, "one section for a world set up before")
+                older.add(found[0])
+                for key in ("name", "supertype", "description"):
+                    self.assertIn(f"`{key}` `{made[key]}`", found[0])
+                self.assertIn("`../calendar.json`", found[0])
+                self.assertIn('`{"x_calendar": "<its id>", "time_format_names": [], "time_format_equivalents": []}`', found[0])
+                self.assertEqual((page.parent / "../calendar.json").resolve(), CALENDAR.resolve())
+        self.assertEqual(len(older), 1, "the packs' sections differ")
 
 
 class StartLine(unittest.TestCase):

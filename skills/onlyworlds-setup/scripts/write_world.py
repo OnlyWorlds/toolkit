@@ -89,6 +89,13 @@ for an online one, whose elements live in the server world. Without the mark a r
 as lore. The key is the writer's: a plan that sets any `x_charter_` key itself is refused, and so is
 a plan row whose pair is `law`/`Charter`, since the pack's charter is the world's one Charter.
 
+The calendar: every world written here counts its dates in days from 1970-01-01, so the writer makes one
+Construct with supertype `calendar` whose `atlas_calendar` is packs/calendar.json, whole (the calendar
+profile, schema-dist `profiles/calendar.md`), and names it in world.json's `x_calendar`. A tool that reads
+calendars then shows a day number as a date. No plan gives it, and nobody types the value. world.json carries no
+`time_format_names` and no `time_format_equivalents`: beside a calendar, Atlas takes either for a calendar
+left half made, and empties both in the World unasked.
+
 A seat (question 4) is a Character row's "seat": its role (owner, co_builder, contributor, guest)
 and, for an AI, "ai_of" (the key of its human). The file carries it as `x_seat`; the charter's
 "Who is here" lists every seat. Online, an AI's Character comes from its seat (keel's "its own new
@@ -150,6 +157,9 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 FORMAT_VERSION = "0.3.32"
 EPOCH = datetime.date(1970, 1, 1)
 PACKS = Path(__file__).resolve().parent.parent / "packs"
+# The one home of the calendar's value: every pack's worlds count days from EPOCH, and a keeper whose world
+# was set up before the writer made a calendar copies this file (each PACK.md).
+CALENDAR = PACKS / "calendar.json"
 PH = re.compile(r"\{\{([a-z_]+(?::[A-Za-z0-9_-]+)?)\}\}")
 DAY = re.compile(r"^day:(\d{4}-\d{2}-\d{2})$")
 # The toolkit's old Source line, the first line of a description in a plan saved before 5.11.0:
@@ -862,7 +872,7 @@ def write_world(argv, state):
     rows = plan["elements"]
     ids = {e["key"]: uuid7() for e in rows}
     names = {e["key"]: e.get("fields", {}).get("name", e["key"]) for e in rows}
-    world_id, charter_id, skill_id = uuid7(), uuid7(), uuid7()
+    world_id, charter_id, skill_id, calendar_id = uuid7(), uuid7(), uuid7(), uuid7()
     extra_ids = {x[0]: uuid7() for x in extras}
     # The reading aids' mark names the world the element is in: online, the server's world, never the
     # folder's minted id (which is no address there).
@@ -1047,9 +1057,9 @@ def write_world(argv, state):
     files = {}  # relative path -> text
     world_json = {"id": world_id, "name": w["name"], "description": fill(w.get("description", ""), "plan world, description"),
                   "format_version": FORMAT_VERSION, "charter": charter_id,
-                  "time_basic_unit": "Day", "time_format_names": ["Day", "Week", "Year"],
-                  "time_format_equivalents": [1, 7, 365], "time_range_min": 0,
-                  "time_range_max": day_number("2099-12-31"), "time_current": day_number(today)}
+                  "time_basic_unit": "Day", "time_range_min": 0,
+                  "time_range_max": day_number("2099-12-31"), "time_current": day_number(today),
+                  "x_calendar": calendar_id}
     if online and not plan.get("repo"):
         world_json["api"] = {"world_id": server_id}  # the key stays in .env (start's Connect an account), never here
     files["world.json"] = dump(world_json)
@@ -1076,8 +1086,16 @@ def write_world(argv, state):
              "description": extra_texts[kind][0],
              "utility": utility + " Copy the description, whole, to where your harness reads skills, as SKILL.md."})
 
-    counts = {"law": 1, "object": 1 + len(extras)}
-    held = {}  # an element's short file name -> the id that holds it
+    calendar_rel = f"elements/construct/everyday-calendar--{calendar_id[-8:]}.json"
+    origin[calendar_rel] = ("OUT_FOLDER", str(out))
+    files[calendar_rel] = dump(
+        {"id": calendar_id, "name": "Everyday calendar", "supertype": "calendar",
+         "description": "How this world's dates are read: each is kept as a count of days, and this calendar "
+                        "shows it as a day, a month and a year.",
+         "atlas_calendar": json.loads(CALENDAR.read_text(encoding="utf-8"))})
+
+    counts = {"law": 1, "object": 1 + len(extras), "construct": 1}
+    held = {calendar_rel: calendar_id}  # an element's short file name -> the id that holds it
     for e in rows:
         if e["key"] in from_seat:
             continue

@@ -82,7 +82,11 @@ The charter under **4,000** characters filled, the world skill under **10,000**:
 
 ## Time
 
-Date fields count days from 1970-01-01 (the setup day 2026-10-22 is 20748); `world.json` sets the unit to Day. Every description also writes its dates in ISO in the text. There is no calendar element: a calendar's day 0 is the first day of year 0, and these numbers count from 1970. So the day number is the date, and the ISO text is how a person reads it.
+Date fields count days from 1970-01-01 (the setup day 2026-10-22 is 20748); `world.json` sets the unit to Day. The writer makes one Construct, `Everyday calendar` (supertype `calendar`), and names it in the World's `x_calendar`, so a tool that reads calendars shows 20748 as 22 October 2026; its value is `../calendar.json`. Every description also writes its dates in ISO in the text, for a reader that has no calendar.
+
+## A world set up before toolkit 5.32.0
+
+It has no calendar, so tools show its dates as day numbers (20748 for 22 October 2026). The keeper (the owner or a co-builder) adds one, and no date changes. Where the World already names a calendar (`x_calendar` in `world.json`, online in `GET /world`), nothing needs doing. Otherwise make one Construct: `name` `Everyday calendar`, `supertype` `calendar`, `description` `How this world's dates are read: each is kept as a count of days, and this calendar shows it as a day, a month and a year.`, and `atlas_calendar` the whole object in `../calendar.json`, copied from the file, never typed. It lands settled: online a calendar still marked `x_review_proposed` is not read. Then the World names it: `x_calendar` is that Construct's id, and `time_format_names` and `time_format_equivalents` become `[]` in the same write (beside a calendar, Atlas takes them for one left half made). Online that is `PATCH /world` with `{"x_calendar": "<its id>", "time_format_names": [], "time_format_equivalents": []}`, once the Construct is there; in a folder, the same three keys of `world.json`.
 
 ## A world set up before toolkit 5.5.0
 
