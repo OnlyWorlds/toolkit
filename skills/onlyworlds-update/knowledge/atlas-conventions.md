@@ -55,7 +55,7 @@ Atlas opens a world file, `.owworld` or `.zip` (one file, spec §4.7 on the [Wor
 
 - Never invent `atlas_*` fields: that namespace is Atlas's. Your own data goes in `x_<yourtool>_*` (`principles.md`).
 - **Keep null extension values.** `null` is a deleted custom field's record; `''` is a live empty one.
-- `atlas_aliases` (`string[]`, any element), the one `atlas_` field another writer may touch, feeds Atlas's mention picker. Adding a genuine alternate name to the list helps the person link; **add, never remove, and in a folder only**: Atlas never sends it, so an API write never reaches a synced copy.
+- `atlas_aliases` (`string[]`, any element), one of the two `atlas_` fields another writer may write (the other is `atlas_calendar`, below), feeds Atlas's mention picker. Adding a genuine alternate name to the list helps the person link; **add, never remove, and in a folder only**: Atlas never sends it, so an API write never reaches a synced copy.
 - **The published profiles**: Atlas prints the world's own words for the types from `world.json`'s `x_names`, hides a room's work by `x_room_of`, shows a Law with supertype Charter on Home, and keeps `x_identity_*`, `x_packet_*`, `x_review_*`, `x_room_*` and `x_checks_*` keys read only, never offered as custom fields. What each means: the docs' [Conventions](https://docs.onlyworlds.com/docs/schema/conventions) page, never a copy here.
 
 ## Calendars
@@ -63,6 +63,9 @@ Atlas opens a world file, `.owworld` or `.zip` (one file, spec §4.7 on the [Wor
 A calendar is a Construct carrying **`atlas_calendar`**, a nested object (eras, months, week days, formats).
 
 - **Detect it by the field, never by `supertype: "calendar"`**, which is only Atlas's label.
+- **A shape to copy**, for a world that counts in days: `{"version": 1, "grain": "day", "bundles": {"months": {"names": ["Frost", "Seed", "Hay"], "lengths": [30, 30, 31]}}, "format": "{day} {month} {year}"}`. Day 0 is the first day of year 0, so 14 Seed 212 is 212 years of 91 days, the 30 days of Frost and 13 more: 19335. With no year in the source, leave `{year}` out and count from the first day of the first month.
+- **Our own calendar** needs `"version": 2` and its leap rule: the twelve months with February at 28, `"intercalary": [{"name": "Leap Day", "after_month": 2, "every_years": 4, "except": [100, 400]}]`, `"format_intercalary": "29 February {year}"`. A day's number is then Python's `date(1789, 7, 14).toordinal() + 365`.
+- Read two or three known dates back through it before you write the rest (`onlyworlds.calendar`: `format_step(value, day)`). A world with two calendars names the one that speaks in `world.json`'s `x_calendar`. Everything else a calendar can hold (eras, weeks): `profiles/calendar.md` in github.com/OnlyWorlds/schema-dist.
 - Write an object; Atlas also reads the JSON-string form. A malformed config shows bare numbers, never a broken page. `date` fields stay numbers: labels are derived, never stored.
 - `time_format_names` and `time_format_equivalents` on World are a legacy seed Atlas reads once to offer a first calendar, then clears. Don't write them.
 

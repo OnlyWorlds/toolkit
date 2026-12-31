@@ -368,7 +368,7 @@ Often both: Species for the beings, Construct for cultural groupings or racial p
 ### "How do I represent time-based state changes?"
 
 - **Time lives in dated fields and Events.** `start_date`/`end_date`, `founding_date`, `birth_date` place things in time; an Event ("Fall of Feltropolis", with `consequences`) records that something changed.
-- **A date is one whole number in the world's time unit** (`time_basic_unit` in the world's settings, Year by default). A source date finer than the unit (23 April, in a world counted in years) keeps the year in the field and the full date in the text. Count in days only when the world needs to compute with them; then every date field counts days from the same zero.
+- **A date is one whole number in the world's time unit** (`time_basic_unit` in the world's settings, Year by default). A source date finer than the unit (23 April, in a world counted in years) keeps the year in the field and the full date in the text. Count in days only when the story runs by days or the world needs to compute with them; then every date field counts days from the same zero.
 - **State that changes over sessions** is the update skill. Each field has a kind (principles §4): *replaced* (current state such as `location`), *appended* (a history that grows a dated line), or *never touched* (identity and canon).
 - **History and alternate timelines** ("what if the war never happened?") are a world folder in git: commits are the history, branches are timelines (world-folder.md, "Keeping history").
 
