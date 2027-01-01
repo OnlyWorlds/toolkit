@@ -40,7 +40,19 @@ Run the door with `--plan` (it writes nothing) and show the user what becomes wh
 
 An `.owworld` is one world folder zipped (spec §4.7 on the World folders page). `write_world_file` carries `world.json` byte for byte except the `api` block, which is never written, plus `elements/`, `spatial/`, `media/` and `records/`; no dot-file and no tool's dot-folder travels unless asked (`private_dir=".atlas"`, which makes a private copy, not a portable `.owworld`). Private records (`"private": true` in `records/RECORDS.json`) are left out unless `include_private_records=True`.
 
-Hidden elements are kept by default, because a world file is a copy. A file made to hand to someone else takes `include_hidden=False` and `hidden_left_out=[]`: say how many were left out, and that a visible element linking to a hidden one keeps an id that now dangles.
+Hidden elements are kept by default, because a world file is a copy. A file made to hand to someone else is a share: `include_hidden=False` leaves the hidden elements out, and with them every file nobody can answer for. Pass the writer a list for each kind it leaves out (`onlyworlds` 0.208.0 or newer) and say each that isn't empty in one sentence, by name:
+
+```python
+hidden, unread, pictures, tool_files = [], [], [], []
+write_world_file("myworld", "myworld.owworld", include_hidden=False, hidden_left_out=hidden,
+                 unread_left_out=unread, media_left_out=pictures, tool_files_left_out=tool_files)
+```
+
+- `hidden_left_out`: hidden elements. An element that links to one keeps an id that leads nowhere now.
+- `unread_left_out`: files under `elements/` or `spatial/` that could not be read as an element, so nobody can tell whether they are hidden. The user may want to mend one and pack again.
+- `media_left_out`: pictures that nothing in the file shows, so a picture only a hidden element shows stays home with it.
+
+The writer changes no text. A hidden element's name may still stand in an open one's description, so before the file goes out, search what travels for the names of the hidden ones and show the user each sentence that holds one; whether it stays is theirs to say. The rules are the standard's, [Handing a world on](https://github.com/OnlyWorlds/schema-dist#handing-a-world-on).
 
 Unpacking writes into a directory that does not exist or is empty. A file the reader refuses raises `WorldFileError` with one reason (`not_openable`, `unsafe_path`, `link`, `method`, `name` and the rest): report the reason, never repair the zip by hand. Readers are graded by schema-dist's `fixtures/owworld/`.
 
@@ -105,11 +117,12 @@ CartoVox makes most of its world itself. The door brings what the user wrote, an
 2. `world.json` has no `api` block and the folder no dot-folder, so nothing needs leaving out on that score: say so, rather than claiming a removal.
 3. ```python
    from onlyworlds import write_world_file, read_world_file
-   left = []
-   write_world_file("hyperion", "hyperion.owworld", include_hidden=False, hidden_left_out=left)
+   hidden, unread, pictures = [], [], []
+   write_world_file("hyperion", "hyperion.owworld", include_hidden=False, hidden_left_out=hidden,
+                    unread_left_out=unread, media_left_out=pictures)
    read_world_file("hyperion.owworld").to_folder("check/hyperion")
    ```
-4. Lint both: `checked 35 element files in 19 types: 0 problems` for the source and for the unpacked copy; `left` is empty, so no hidden element was left out.
+4. Lint both: `checked 35 element files in 19 types: 0 problems` for the source and for the unpacked copy; the three lists are empty, so nothing stayed home.
 5. Tell the user: both lint lines; the slice is "unknown", since `world.json` declares no `exported_as`; the friend unpacks it with the package (`read_world_file(path).to_folder(dir)`) or another reader of the format; the folder opens in Atlas in a Chromium browser, and in Firefox or Safari Atlas opens the `.owworld` itself.
 
 ## The answer says
@@ -118,7 +131,7 @@ Whatever else it holds, the answer to a request through this skill carries these
 
 - Which end is the source of truth after the move (Step 1).
 - For a door, the plan: what became what, what did not map, and each mapping believed rather than read (Step 2).
-- The `api` block and dot-folders, said as present or absent: "say so, rather than claiming a removal" (Step 3; Example, 2). For a file to hand on, how many hidden elements were left out (Step 3).
+- The `api` block and dot-folders, said as present or absent: "say so, rather than claiming a removal" (Step 3; Example, 2). For a file to hand on: how many hidden elements stayed home, which pictures and unread files did, and every open text that still names a hidden element (Step 3).
 - The slice `exported_as` declares, and "unknown" when it is absent (Step 4).
 - The lint's count line for every folder made, the unpacked archive's too (Step 5).
 - Without the package, how to install it: `pip install onlyworlds`, Python 3.12+ (Step 7).
