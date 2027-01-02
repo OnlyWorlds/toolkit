@@ -13,7 +13,7 @@
 | An office | Title | `Office` | | Chair, Secretary, Treasurer, Member; `body` = the Institution, `holders` = who holds it now |
 | Who held an office, when | Relation | `Tenure` | | `actor` the holder, `titles` the office, `start_date`, `end_date`. "Who chaired in March" is a tenure, never `holders` (that is now) |
 | Who sat on the body, when | Relation | `Membership` | | `actor`, `institutions` the body, `start_date`, `end_date` |
-| A rule in force | Law | `Bylaw` or `Policy` | `in force`, `repealed` | `date` adopted, `parent_law` the rule it amends, `author` the body, `adjudicators` the office that rules on it. The founding document, if any, is supertype `Constitution` |
+| A rule in force | Law | `Bylaw` or `Policy` | `in force`, `repealed` | `date` adopted, and it stays so: a repealed rule's `description` opens with when it ended and by whom ("Repealed 2027-03-01 by the board."), since a Law has no end date; `parent_law` the rule it amends, `author` the body, `adjudicators` the office that rules on it. The founding document, if any, is supertype `Constitution` |
 | A motion | Construct | `Motion` | `proposed`, `adopted`, `rejected`, `withdrawn` | a proposal is a made thing; `founder` = the mover |
 | A vote | Relation | `Vote` | `for`, `against`, `abstain` | `actor` the voter, `constructs` the motion, `start_date` the day: one per member per motion |
 | A meeting | Event | `Meeting` | | `start_date`, `characters` present, `institutions` the body |
@@ -223,6 +223,10 @@ In a world open to the public, anyone can read a message that carries no `x_room
 The keeper (the owner or a co-builder) changes two places in the skill by hand (the start skill, where the world has four). The Messages paragraph that begins `A message:` becomes the one in this pack's `skill.md`, with the name filled in where that one holds a placeholder. Online, the line under Connect that begins `- MCP` gains what the pack's line says about `include_room: true`, since a list or a search over MCP leaves a marked message out unless asked. Both go into the skill's Object, read first and written whole (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), and whoever keeps a copy of the skill copies it again.
 
 The messages already written carry no mark. Mark them last, once everyone who keeps a copy of the skill has the new one: an AI that reads by MCP alone no longer lists a marked message until its skill names `include_room`. To find them, page through `GET /narrative?supertype=Message` until `has_more` is false and take each message that comes with no `x_room_of`; in a folder, look in the files under `elements/narrative/`. The keeper adds the mark with one write for each message that has none: online `PATCH /narrative/<id>` with `{"x_room_of": "letter"}` alone, which leaves its other fields as they were; in a folder, `"x_room_of": "letter"` in the message's file. Each then comes up as a change, and one that somebody else sent reads as edited.
+
+## A world set up before toolkit 5.34.0
+
+A repealed rule now says when it ended and by whom, where it said only that it had. The keeper can bring a standing world along by hand; nothing breaks without. In the Charter's rule 5 (online a PATCH of its `description`, built on a fresh GET; in a folder an edit of its file), `a repealed rule gets subtype repealed; its description then opens "Repealed <date> by <whom>."` for `a repealed rule gets subtype repealed.`; the same words in the world skill's row for a rule, as this pack's `skill.md` has them. Then each rule already repealed gets its first sentence, where the record says when.
 
 ## A world set up before toolkit 5.21.0
 

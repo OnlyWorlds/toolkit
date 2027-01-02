@@ -177,7 +177,7 @@ def test_the_names_refused_by_name():
 
 
 SERVER_SET = ("created_at", "updated_at", "change_seq", "world", "created_by", "changed_by", "changed_via",
-              "changed_client", "doors", "known_of")
+              "changed_client", "doors", "came_in", "known_of")
 
 
 def test_the_servers_keys_are_refused():

@@ -242,7 +242,7 @@ def writers_key(k, charter=False):
 # kept as a folder such a key stays in the file and its readers act on it (a `created_by` there makes a
 # message's sender a member no folder lists). SERVED_ONLY: an extension name it refuses on a write.
 SERVER_SET = ("created_at", "updated_at", "change_seq", "world", "created_by", "changed_by", "changed_via",
-              "changed_client", "doors", "known_of")
+              "changed_client", "doors", "came_in", "known_of")
 PASSES = ("hidden",)
 EXTENSION_PREFIXES = ("x_", "atlas_", "shadow_")
 SERVED_ONLY = ("x_served_trimmed",)

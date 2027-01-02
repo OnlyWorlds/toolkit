@@ -68,7 +68,7 @@ The API filters on `name`, `name__icontains`, `supertype`, `subtype`, a type's s
 | An office now | `title` | `Office` | `holders` = now, never a past date |
 | Who held it when | `relation` | `Tenure` | `actor`, `titles`, `start_date`, `end_date` (none: still holds it) |
 | Who sat on the body when | `relation` | `Membership` | `actor`, `institutions`, the two dates |
-| A rule | `law` | `Bylaw` `Policy` `Constitution` | subtype `in force` `repealed`; `date`; `parent_law` the rule it amends |
+| A rule | `law` | `Bylaw` `Policy` `Constitution` | subtype `in force` `repealed` (its `description` then opens with when and by whom); `date` adopted; `parent_law` the rule it amends |
 | A motion; a vote | `construct`; `relation` | `Motion`; `Vote` | motion subtype `proposed` `adopted` `rejected` `withdrawn`; vote subtype `for` `against` `abstain`, `actor` voter, `constructs` motion |
 | A meeting; a decision | `event` | `Meeting`; `Decision` | `start_date`; a decision's `constructs` = its motion |
 | The minutes | `narrative` | `Minutes` | `events`, `laws`, `constructs` it records |
